@@ -491,9 +491,17 @@ export function cueError(power:number,spin:Spin,reach=Infinity){
 }
 /** How far the cue ball travels along `angle` before it meets a ball. */
 export function aimReach(balls:Ball[],angle:number){
- const a=angle*Math.PI/180,dx=Math.sin(a),dz=-Math.cos(a),c=balls[0];let reach=Infinity;
- for(const b of balls){if(b===c||b.potted)continue;const x=b.x-c.x,z=b.z-c.z,t=x*dx+z*dz,h=x*x+z*z-t*t;if(t>0&&h<4*RADIUS*RADIUS)reach=Math.min(reach,t-Math.sqrt(4*RADIUS*RADIUS-h));}
- return reach;
+ return aimContact(balls,angle).reach;
+}
+export function aimContact(balls:Ball[],angle:number){
+ const a=angle*Math.PI/180,dx=Math.sin(a),dz=-Math.cos(a),c=balls[0];
+ let reach=Infinity,ball:Ball|null=null;
+ for(const b of balls){if(b===c||b.potted)continue;const x=b.x-c.x,z=b.z-c.z,t=x*dx+z*dz,h=x*x+z*z-t*t;if(t>0&&h<4*RADIUS*RADIUS){
+   const distance=t-Math.sqrt(4*RADIUS*RADIUS-h);
+   if(distance<reach){reach=distance;ball=b;}
+  }
+ }
+ return {reach,ball};
 }
 export function deliverShot(shot:ComputerShot,random:()=>number=Math.random,errorScale=1,balls?:Ball[]):ComputerShot {
  const gauss=Math.sqrt(-2*Math.log(1-random()))*Math.cos(2*Math.PI*random());

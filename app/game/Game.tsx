@@ -2,7 +2,7 @@
 /* Experience: a playable frame against the computer that feels like standing at the table.
    Reference: televised snooker and modern mobile cue-sports games; original graphics, no branding.
    Structure: the table fills the screen; a slim score strip above, three thumb controls below.
-   Interaction: tap a ball to line it up, drag to adjust, pull the power bar and let go to strike.
+   Interaction: tap a ball to line it up, drag to adjust, set power, then press 出桿 to strike.
    Teaching: the guides show the contact, the object ball's line and where the cue ball finishes,
    so every shot is practice at choosing the next one. Simplified single-frame rules. */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -136,8 +136,11 @@ export default function Game(){
   const prediction=useMemo(()=>canShoot?predictShot(m.balls,angle,power,spin):null,[canShoot,angle,power,spin,m.shots,layout]);
   const legal=(value:number,first:number|null)=>m.target===-1?value>1&&value===first:value===m.target;
   const outcome=!prediction?null:prediction.cueEnd.potted?'inoff':prediction.first===null?'miss':!legal(prediction.first,prediction.first)||prediction.pots.some(p=>!legal(p.value,prediction.first))?'foul':prediction.pots.length?'pot':'safe';
-  const view:TableView=settings.camera==='player'?'player':settings.camera==='top'||topView?'top':canShoot?'aim':'tv';
+  // The camera button temporarily swaps perspectives without changing the saved preference.
+  const overhead=settings.camera==='top'?!topView:topView;
+  const view:TableView=overhead?'top':settings.camera==='player'?'player':canShoot?'aim':'tv';
   function update(change:Partial<Settings>){
+    if(change.camera)setTopView(false);
     const next={...settings,...change};setSettings(next);
     try{localStorage.setItem('snooker-settings',JSON.stringify(next));}catch{}
     if((change.mode&&change.mode!==settings.mode)||(change.frames&&change.frames!==settings.frames))reset(next);
@@ -179,18 +182,32 @@ export default function Game(){
   }
   // Power: drag the bar to set it. Nothing happens until you press 出桿, so
   // you can still fine-tune the aim, spin or power afterwards.
-  const pull=useRef<number|null>(null);
-  function pullTo(event:ReactPointerEvent<HTMLDivElement>){
-    const rect=event.currentTarget.getBoundingClientRect();
-    return Math.max(1,Math.round(clamp((event.clientY-rect.top-rect.height*.08)/(rect.height*.84),0,1)*100));
-  }
+  const pull=useRef<{id:number;y:number;travel:number;value:number}|null>(null);
+  const [precision,setPrecision]=useState(false);
   function pullStart(event:ReactPointerEvent<HTMLDivElement>){
-    if(!canShoot||!event.isPrimary)return;
-    sound.current?.unlock();event.currentTarget.setPointerCapture(event.pointerId);
-    pull.current=event.pointerId;setPulling(true);setPower(pullTo(event));
+    if(!canShoot||!event.isPrimary||event.button!==0||pull.current)return;
+    sound.current?.unlock();
+    const rect=event.currentTarget.getBoundingClientRect();
+    const travel=rect.height*.84,offset=event.clientY-rect.top-rect.height*.08;
+    // Keep the grab point on the knob. Tapping elsewhere jumps to that setting.
+    const value=Math.abs(offset-travel*power/100)<=17?power:clamp(offset/travel*100,1,100);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pull.current={id:event.pointerId,y:event.clientY,travel,value};
+    setPulling(true);setPower(Math.round(value));
   }
-  function pullMove(event:ReactPointerEvent<HTMLDivElement>){if(pull.current===event.pointerId)setPower(pullTo(event));}
-  function pullEnd(event:ReactPointerEvent<HTMLDivElement>){if(pull.current===event.pointerId){pull.current=null;setPulling(false);}}
+  function pullMove(event:ReactPointerEvent<HTMLDivElement>){
+    const drag=pull.current;
+    if(!canShoot||!drag||drag.id!==event.pointerId)return;
+    const slow=event.clientX<event.currentTarget.getBoundingClientRect().left-24||event.shiftKey;
+    setPrecision(slow);
+    drag.value=clamp(drag.value+(event.clientY-drag.y)*100/drag.travel*(slow?.2:1),1,100);
+    drag.y=event.clientY;
+    setPower(Math.round(drag.value));
+  }
+  function pullEnd(event:ReactPointerEvent<HTMLDivElement>){
+    if(pull.current?.id!==event.pointerId)return;
+    pull.current=null;setPulling(false);setPrecision(false);
+  }
   function concede(){
     const m=match.current;if(!canShoot)return;
     concedeFrame(m,0);setConfirmConcede(false);setSheet(null);setReview(null);setNote('');setSnapshot({...m,scores:[...m.scores],frames:[...m.frames]});
@@ -224,7 +241,7 @@ export default function Game(){
     :m.practice&&m.shots===0?m.message
     :m.inHand?'白球在手：拖動白球擺位，或者直接瞄準'
     :m.shots===0?'點一粒球自動瞄準 · 拖動微調 · 右邊設定力度再按出桿':m.message);
-  const readout=outcome==='pot'?'入袋':outcome==='inoff'?'白球落袋':outcome==='foul'?'犯規':outcome==='miss'?'碰唔到球':'';
+  const readout=outcome==='pot'?(settings.assist==='full'&&prediction&&prediction.objectPocket>=0?POCKET_NAMES[prediction.objectPocket]:'入袋'):outcome==='inoff'?'白球落袋':outcome==='foul'?'犯規':outcome==='miss'?'碰唔到球':'';
   const won=(m.frameWinner??(m.scores[0]>m.scores[1]?0:1))===0;
   return <div role="main" className="sg" data-turn={m.turn} onPointerDownCapture={()=>sound.current?.unlock()}>
     <h1 className="sg-sr">3D 桌球</h1>
@@ -251,8 +268,8 @@ export default function Game(){
           <span>枱面 <b>{remaining}</b></span>
         </div>
       </div>
-      <IconButton type="button" label={topView?'返回瞄準視角':'俯瞰全枱'} aria-pressed={topView} className="sg-round" disabled={settings.camera!=='auto'} onClick={()=>setTopView(value=>!value)}>
-        {topView?<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="16" r="3"/><path d="M12 13V4M8 7l4-3 4 3"/></svg>:<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="3" width="11" height="18" rx="1.500"/><path d="M6.500 16h11"/><circle cx="12" cy="8" r="1.200"/></svg>}
+      <IconButton type="button" label={overhead?'返回瞄準視角':'俯瞰全枱'} aria-pressed={overhead} className="sg-round" onClick={()=>setTopView(value=>!value)}>
+        {overhead?<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="16" r="3"/><path d="M12 13V4M8 7l4-3 4 3"/></svg>:<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="3" width="11" height="18" rx="1.500"/><path d="M6.500 16h11"/><circle cx="12" cy="8" r="1.200"/></svg>}
       </IconButton>
     </div>
     <p className="sg-status" role="status" aria-live="polite" data-tone={review&&!note&&!busy&&m.turn===0?'review':undefined}>{status}</p>
@@ -264,36 +281,36 @@ export default function Game(){
         </button>
       </div>
       <div className="sg-aim" data-disabled={!canShoot||undefined}>
-        {prediction?.object&&<div className="sg-read" data-outcome={outcome}>
-          <svg viewBox="0 0 48 26" aria-hidden="true"><circle cx="24" cy="13" r="10" fill={COLOURS[prediction.object.value]}/><circle cx={24+prediction.side*(1-prediction.fraction)*20} cy="13" r="10" className="sg-read-cue"/></svg>
-          <span>{prediction.fraction>.93?'':prediction.side>0?'右':'左'}{thickness(prediction.fraction)}</span>
+        {prediction&&(prediction.object||readout)&&<div className="sg-read" data-outcome={outcome}>
+          {prediction.object&&<><svg viewBox="0 0 48 26" aria-hidden="true"><circle cx="24" cy="13" r="10" fill={COLOURS[prediction.object.value]}/><circle cx={24+prediction.side*(1-prediction.fraction)*20} cy="13" r="10" className="sg-read-cue"/></svg>
+          <span>{prediction.fraction>.93?'':prediction.side>0?'右':'左'}{thickness(prediction.fraction)}</span></>}
           {readout&&<b>{readout}</b>}
         </div>}
-        <div className="sg-fine" role="slider" tabIndex={canShoot?0:-1} aria-label="微調瞄準" aria-valuemin={-180} aria-valuemax={180} aria-valuenow={Math.round(angle*10)/10} aria-valuetext={`${angle.toFixed(2)} 度`} aria-disabled={!canShoot}
+        <div className="sg-fine" role="slider" tabIndex={canShoot?0:-1} aria-label="微調瞄準" aria-valuemin={-180} aria-valuemax={180} aria-valuenow={Math.round(angle*1000)/1000} aria-valuetext={`${angle.toFixed(3)} 度`} aria-disabled={!canShoot}
           style={{backgroundPositionX:fineShift+'px'}}
           onPointerDown={event=>{if(!canShoot)return;event.currentTarget.setPointerCapture(event.pointerId);fine.current={id:event.pointerId,x:event.clientX};}}
           onPointerMove={fineMove} onPointerUp={()=>{fine.current=null;}} onPointerCancel={()=>{fine.current=null;}}
-          onKeyDown={event=>{if(!canShoot||!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();setAngle(value=>wrap(value+(event.key==='ArrowLeft'?-1:1)*(event.shiftKey?.1:.01)));}}>
-          <span aria-hidden="true">‹ 微調 ›</span>
+          onKeyDown={event=>{if(!canShoot||!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();setAngle(value=>wrap(value+(event.key==='ArrowLeft'?-1:1)*(event.shiftKey?.001:.01)));}}>
+          <span aria-hidden="true">‹ 微調 ›</span><output aria-hidden="true">{angle.toFixed(3)}°</output>
         </div>
       </div>
       <div className="sg-strike">
         <div className="sg-power" role="slider" tabIndex={canShoot?0:-1} aria-label="出桿力度" aria-orientation="vertical" aria-valuemin={1} aria-valuemax={100} aria-valuenow={power} aria-valuetext={`${power}% ${powerWord(power)}，約 ${paceLengths(power).toFixed(1)} 個枱長`} aria-disabled={!canShoot} aria-describedby="sg-power-help"
           data-pulling={pulling||undefined} style={{'--sg-power':power/100,'--sg-advice':applied?applied.shot.power/100:-1} as React.CSSProperties}
-          onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={pullEnd}
+          onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={pullEnd} onLostPointerCapture={pullEnd}
           onKeyDown={event=>{
             if(!canShoot)return;
             const change=event.key==='ArrowDown'||event.key==='ArrowRight'?1:event.key==='ArrowUp'||event.key==='ArrowLeft'?-1:0;
             if(change){event.preventDefault();setPower(value=>clamp(value+change*(event.shiftKey?5:1),1,100));}
           }}>
           <span className="sg-power-track" aria-hidden="true"><i className="sg-power-fill"/><i className="sg-power-advice"/><i className="sg-power-knob"/></span>
-          <small id="sg-power-help" className="sg-sr">拖動設定力度，放手後仍可再調整瞄準；按出桿先會擊球。鍵盤：上下鍵調整，Shift 每次五格。</small>
+          <small id="sg-power-help" className="sg-sr">拖動設定力度，向左移出力度條再上下拖可微調，放手後仍可再調整瞄準；按出桿先會擊球。鍵盤：上下鍵調整，Shift 每次五格。</small>
         </div>
-        <Button type="button" variant="featured" className="sg-shoot" disabled={!canShoot} onClick={()=>{sound.current?.unlock();shoot(power);}}>
+        <Button type="button" variant="featured" className="sg-shoot" disabled={!canShoot||pulling} onClick={()=>{sound.current?.unlock();shoot(power);}}>
           <span className="sg-shoot-label">出桿</span><small>{power}%</small>
         </Button>
       </div>
-      {pulling&&<div className="sg-pull" aria-hidden="true"><strong>{power}<small>%</small></strong><span>{powerWord(power)} · 約 {paceLengths(power).toFixed(1)} 枱長</span></div>}
+      {pulling&&<div className="sg-pull" aria-hidden="true"><strong>{power}<small>%</small></strong><span>{precision?'精細微調':'向左拉可微調'}</span><span>{powerWord(power)} · 約 {paceLengths(power).toFixed(1)} 枱長</span></div>}
       {spinOpen&&canShoot&&<>
         <button type="button" className="sg-scrim" aria-label="關閉擊點" onClick={()=>setSpinOpen(false)}/>
         <div className="sg-spin-panel" role="dialog" aria-label="白球擊點">
@@ -355,7 +372,7 @@ export default function Game(){
       <div className="sg-setting"><span>音效</span><SegmentedControl label="音效" value={settings.sound} onChange={value=>update({sound:value as Settings['sound']})} items={[{value:'on',label:'開'},{value:'off',label:'關'}]}/></div>
       <details className="sg-help"><summary>玩法同模擬範圍</summary>
         <p id="table-aim-help"><b>瞄準：</b>點一粒球，球桿會自動對準最易入嘅袋（再點轉袋）；點枱面任何位置就瞄向嗰度。喺枱面拖動可以轉向：慢慢拖係精細調整，快掃係大幅轉向；下面嘅微調尺再細十倍。鍵盤可用左右鍵，Shift 更精細。</p>
-        <p><b>出桿：</b>右邊力度條向下拖設定力度，球桿會跟住拉後；放手之後仍然可以再微調瞄準、擊點同力度，準備好先按「出桿」。力度以枱長計：25% 約半張枱、50% 約兩個枱長、75% 約六個枱長（白球中桿、無阻擋）。左下角白球可以揀高低桿同側旋。</p>
+        <p><b>出桿：</b>右邊力度條向下拖設定力度，向左移出力度條再上下拖可以微調，球桿會跟住拉後；放手之後仍然可以再微調瞄準、擊點同力度，準備好先按「出桿」。力度以枱長計：25% 約半張枱、50% 約兩個枱長、75% 約六個枱長（白球中桿、無阻擋）。左下角白球可以揀高低桿同側旋。</p>
         <p><b>輔助線：</b>白線去到假想球（白球撞到目標球嗰刻嘅位置），金線係目標球路線，淡白線同白圈係白球之後嘅路線同停低位置。袋口發光代表呢個角度同力度入到。你嘅出桿只有好輕微嘅誤差。</p>
         <p><b>規則：</b>先紅後彩，紅球清晒就順序打黃、綠、啡、藍、粉紅、黑。開波同白球落袋之後，白球可以喺 D 區內自由擺位。簡化規則：自動判定彩球目標，冇自由球同犯規重打。成績唔計入球會 ELO。</p>
         <p><b>物理：</b>滑動轉滾動、跟進同拉桿、側旋碰庫、切球嘅「投擲」效應、圓角袋口（輕力可以擦袋角入，大力會彈出）。係數係近似值，未模擬跳球同弧線球。</p>

@@ -17,8 +17,9 @@ export function buildTournamentTable(scene:THREE.Scene,anisotropy:number) {
     const i=(y*512+x)*4;grainPixels.data[i]=71+grain;grainPixels.data[i+1]=36+grain*.6;grainPixels.data[i+2]=27+grain*.4;grainPixels.data[i+3]=255;
   }
   grainCtx.putImageData(grainPixels,0,0);const woodTexture=new THREE.CanvasTexture(grainCanvas);woodTexture.colorSpace=THREE.SRGBColorSpace;woodTexture.anisotropy=anisotropy;
+  woodTexture.wrapS=woodTexture.wrapT=THREE.RepeatWrapping;
   // Deep French-polished mahogany: the clearcoat picks up a crisp reflection of the canopy.
-  const wood=new THREE.MeshPhysicalMaterial({map:woodTexture,color:'#a5604a',roughness:.6,specularIntensity:.35,clearcoat:.45,clearcoatRoughness:.18,envMapIntensity:.35});
+  const wood=new THREE.MeshPhysicalMaterial({map:woodTexture,color:'#ffe1cd',roughness:.48,specularIntensity:.35,clearcoat:.58,clearcoatRoughness:.22,envMapIntensity:.35});
   const gold=new THREE.MeshStandardMaterial({color:'#b39860',metalness:.78,roughness:.36,envMapIntensity:.6});
   // Pocket shields: black hide stretched over cast irons, with a soft sheen.
   const leather=new THREE.MeshPhysicalMaterial({color:'#0e0a08',roughness:.72,specularIntensity:.3,clearcoat:.12,clearcoatRoughness:.4,envMapIntensity:.3});
@@ -69,9 +70,9 @@ export function buildTournamentTable(scene:THREE.Scene,anisotropy:number) {
     ctx.strokeStyle=light<.45?`rgba(40,130,66,${.08+random()*.12})`:`rgba(0,34,12,${.10+random()*.18})`;
     ctx.lineWidth=.6+random()*.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(angle)*len,y+Math.sin(angle)*len);ctx.stroke();
   }
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,6);texture.anisotropy=anisotropy;
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,3);texture.anisotropy=anisotropy;
   const nap=texture.clone();nap.colorSpace=THREE.NoColorSpace;nap.needsUpdate=true;
-  const cloth=new THREE.MeshPhysicalMaterial({color:'#ffffff',map:texture,bumpMap:nap,bumpScale:.00025,roughness:.92,sheen:.3,sheenRoughness:.75,sheenColor:new THREE.Color('#1f6b38'),envMapIntensity:.15});
+  const cloth=new THREE.MeshPhysicalMaterial({color:'#ffffff',map:texture,bumpMap:nap,bumpScale:.0012,roughness:.92,sheen:.3,sheenRoughness:.75,sheenColor:new THREE.Color('#1f6b38'),envMapIntensity:.15});
   // Cushion cloth is the same baize, a shade darker where it wraps the rubber.
   const cushionCloth=cloth.clone();cushionCloth.color=new THREE.Color('#d9e6dc');
   extrude(bed,.04,0,cloth);
@@ -124,7 +125,15 @@ export function buildTournamentTable(scene:THREE.Scene,anisotropy:number) {
   arc(-w,-l,CORNER_NOTCH,deg(cz,-RAIL_IN),deg(-RAIL_IN,cz));
   arc(w,-l,CORNER_NOTCH,deg(-RAIL_IN,-cz),deg(cz,RAIL_IN));
   const capping=rounded(w+RAIL_OUT,l+RAIL_OUT,.075);capping.holes.push(new THREE.Path(inner));
-  extrude(capping,.064,.034,wood,.006);
+  const rail=extrude(capping,.064,.034,wood,.006);
+  // Extrusion UVs are in metres. Run the grain down each board and
+  // change direction at the mitres instead of stretching the edge pixels.
+  const {position,uv}=rail.geometry.attributes;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),z=position.getY(i);
+    const side=Math.abs(x)-w>Math.abs(z)-l;
+    uv.setXY(i,(side?z:x)*.72,(side?x:z)*5);
+  }
   // Deep apron below the rail: one continuous frame, never split at the pockets.
   const apron=rounded(w+RAIL_OUT-.02,l+RAIL_OUT-.02,.06);
   const apronHole=new THREE.Path();apronHole.moveTo(-w-.075,-l-.075);apronHole.lineTo(w+.075,-l-.075);apronHole.lineTo(w+.075,l+.075);apronHole.lineTo(-w-.075,l+.075);apronHole.closePath();
@@ -143,9 +152,13 @@ export function buildTournamentTable(scene:THREE.Scene,anisotropy:number) {
     box(.20,.12,.20,x,-.33,z,wood);
     mesh(new THREE.CylinderGeometry(.084,.084,.012,40),gold,x,-.41,z);
     mesh(new THREE.CylinderGeometry(.1,.11,.02,40),dark,x,-.78,z);
+    // Adjustable brass ferrule and rubber pad meet the carpet at -0.848 m.
+    mesh(new THREE.CylinderGeometry(.076,.082,.042,32),gold,x,-.811,z);
+    mesh(new THREE.CylinderGeometry(.094,.1,.016,32),dark,x,-.84,z);
   }
   const netMaterial=new THREE.LineBasicMaterial({color:'#8b8571',transparent:true,opacity:.38});
   function tube(points:THREE.Vector3[],radius:number,material:THREE.Material){return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),32,radius,6,false),material);}
+  const stitches:THREE.Vector3[]=[];
   for(const [px,z] of POCKETS){
     const corner=z!==0,sx=Math.sign(px),sz=Math.sign(z),x=corner?px:px+sx*back,out=new THREE.Vector2(sx,corner?sz:0).normalize();
     const centre=new THREE.Vector3(x,-.005,z),angle=Math.atan2(out.y,out.x),cut=pocketCut(z);
@@ -155,6 +168,12 @@ export function buildTournamentTable(scene:THREE.Scene,anisotropy:number) {
     const shield=new THREE.Shape(),from=angle-Math.PI*spread,to=angle+Math.PI*spread;
     shield.absarc(x,z,reach,from,to,false);shield.absarc(x,z,cut,to,from,true);shield.closePath();
     extrude(shield,.05,.044,leather,.005);
+    // Waxed thread follows the outer edge of the leather, clear of the throat.
+    const seam=reach-.009,count=Math.round((to-from)*seam/.008);
+    for(let i=0;i<count;i++)for(const step of [.12,.8]){
+      const a=from+(i+step)*(to-from)/count;
+      stitches.push(new THREE.Vector3(x+seam*Math.cos(a),.0493,z+seam*Math.sin(a)));
+    }
     // The cast iron rim shows as a thin dark lip around the drop.
     mesh(new THREE.TorusGeometry(cut+.002,.0035,10,48,Math.PI*2*spread),dark,x,.046,z).rotation.set(Math.PI/2,0,from);
     // A dark, open-ended liner descends below the actual slate opening.
@@ -175,4 +194,6 @@ export function buildTournamentTable(scene:THREE.Scene,anisotropy:number) {
       tube([startPoint,bend,finish],.005,dark);
     }
   }
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(stitches),
+    new THREE.LineBasicMaterial({color:'#987957',transparent:true,opacity:.55})));
 }
