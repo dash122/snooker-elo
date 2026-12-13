@@ -43,32 +43,51 @@ export function rigSnookerPlayer(model:THREE.Group){
       const source=Array.isArray(object.material)?object.material:[object.material];
       // Garment boundaries are authored in the original, unposed mesh coordinates.
       const positions=object.geometry.attributes.position;
-      const garment=new Float32Array(positions.count*3),mask=new Float32Array(positions.count);
-      for(let index=0;index<positions.count;index++){
-        const point=new THREE.Vector3().fromBufferAttribute(positions,index).applyMatrix4(object.matrixWorld).multiplyScalar(100);
-        const {x,y,z}=point;
-        const hands=Math.abs(x)>54&&y<117;
-        const neckSkin=y>150&&Math.abs(x)<7.5;
-        const waistcoat=y>98&&y<146&&Math.abs(x)<(y>132?21:19);
-        const opening=z>0&&y>126&&Math.abs(x)<(y-126)*.42;
-        const colour=new THREE.Color(y<98?'#141419':waistcoat&&!opening?'#111116':'#f2f0e9');
-        garment.set([colour.r,colour.g,colour.b],index*3);mask[index]=hands||neckSkin?0:1;
+      // Interpolate bind-space centimetres, then cut the garments per pixel.
+      // This keeps the V, lapels and buttons attached through spine deformation.
+      const tailoring=new THREE.BufferAttribute(new Float32Array(positions.count*3),3);
+      const point=new THREE.Vector3();
+      for(let i=0;i<positions.count;i++){
+        point.fromBufferAttribute(positions,i).applyMatrix4(object.matrixWorld).multiplyScalar(100);
+        tailoring.setXYZ(i,point.x,point.y,point.z);
       }
-      object.geometry.setAttribute('formalColour',new THREE.BufferAttribute(garment,3));
-      object.geometry.setAttribute('formalMask',new THREE.BufferAttribute(mask,1));
+      object.geometry.setAttribute('tailoring',tailoring);
       object.material=source.map(material=>{
         const original=material as THREE.MeshPhongMaterial;
         const skin=material.name.includes('head'),hair=material.name.includes('opacity');
-        const next=new THREE.MeshStandardMaterial({name:material.name,map:original.map,color:0xffffff,roughness:skin?.63:.88,metalness:0,side:hair?THREE.DoubleSide:THREE.FrontSide,transparent:hair,alphaTest:hair?.45:0});
-        if(original.map)original.map.colorSpace=THREE.SRGBColorSpace;
+        const next=new THREE.MeshStandardMaterial({name:material.name,map:original.map,color:0xffffff,roughness:skin?.63:.88,metalness:0,side:hair?THREE.DoubleSide:THREE.FrontSide,alphaToCoverage:hair,alphaTest:hair?.42:0});
+        if(original.map){original.map.colorSpace=THREE.SRGBColorSpace;original.map.anisotropy=4;}
         if(material.name.includes('body')){
           next.onBeforeCompile=shader=>{
-            shader.vertexShader='attribute vec3 formalColour; attribute float formalMask; varying vec3 vFormalColour; varying float vFormalMask;\n'+shader.vertexShader;
-            shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFormalColour=formalColour; vFormalMask=formalMask;');
-            shader.fragmentShader='varying vec3 vFormalColour; varying float vFormalMask;\n'+shader.fragmentShader;
-            shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(vFormalMask>0.5){float weave=clamp(dot(diffuseColor.rgb,vec3(0.2126,0.7152,0.0722))*2.2,0.48,1.1); diffuseColor.rgb=vFormalColour*weave;}');
+            shader.vertexShader='attribute vec3 tailoring; varying vec3 suit;\n'+shader.vertexShader
+              .replace('#include <begin_vertex>','#include <begin_vertex>\nsuit=tailoring;');
+            shader.fragmentShader='varying vec3 suit;\n'+shader.fragmentShader
+              .replace('#include <map_fragment>',`#include <map_fragment>
+                float widthCM=abs(suit.x);
+                float heightCM=suit.y;
+                bool hand=widthCM>54.0 && heightCM<117.0;
+                bool neck=heightCM>150.0 && widthCM<7.5;
+                if(!hand && !neck){
+                  float folds=clamp(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))*2.1,.46,1.12);
+                  vec3 fabric=vec3(.88,.86,.80);
+                  if(heightCM<98.0) fabric=vec3(.011,.012,.018);
+                  if(heightCM>96.0 && heightCM<146.0 && widthCM<19.0+smoothstep(130.0,138.0,heightCM)*2.0){
+                    bool front=suit.z>0.0;
+                    float edge=widthCM-(heightCM-126.0)*.43;
+                    if(!front || edge>0.0){
+                      fabric=vec3(.012,.022,.032);
+                      if(front && heightCM>124.0 && edge<2.4) fabric*=2.1;
+                      if(front && heightCM<126.0 && widthCM<.14) fabric*=.42;
+                      if(front && heightCM>99.0 && heightCM<125.0){
+                        float d=length(vec2(suit.x-.72,mod(heightCM-99.0,5.2)-2.6));
+                        fabric=mix(fabric,vec3(.24,.18,.085),1.0-smoothstep(.48,.65,d));
+                      }
+                    }
+                  }
+                  diffuseColor.rgb=fabric*folds;
+                }`);
           };
-          next.customProgramCacheKey=()=>'championship-formalwear-v1';
+          next.customProgramCacheKey=()=>'championship-formalwear-v2';
         }
         // The original Phong materials exaggerate skin highlights under stadium lights.
         original.dispose();return next;
@@ -189,7 +208,11 @@ export function rigSnookerPlayer(model:THREE.Group){
     // The hand rig carries separate finger joints: leave the bridge open, curl the grip.
     for(const side of ['L','R']) for(let finger=1;finger<=4;finger++) for(const suffix of ['', '1','2']) {
       const joint=bone(`${side}_Finger${finger}${suffix}`);
-      if(joint)joint.rotateZ((side==='R'||extended ? .7 : .10)*amount);
+      if(!joint)continue;
+      // The index closes gently, with progressively more curl toward the little finger.
+      const curl=suffix==='1'?.88:suffix==='2'?.52:.63;
+      const gripping=side==='R'||extended;
+      joint.rotateZ((gripping?curl+(finger-2)*.04:.10)*amount);
     }
     for(const side of ['L','R']){
       const thigh=bone(`${side}_Thigh`),calf=bone(`${side}_Calf`),foot=bone(`${side}_Foot`);
@@ -217,7 +240,7 @@ export function rigSnookerPlayer(model:THREE.Group){
     bowTie.visible=true;root.userData.player=player;
     return {distance,extension:cueExtension(distance-gripBaseZ-RADIUS),bridgeDistance:distance-bridgeZ-RADIUS-.060,grip:hand.localToWorld(gripAnchor.clone()),restHandle:bone('L_Hand').getWorldPosition(new THREE.Vector3()),extended};
   }
-  return {root,update};
+  return {root,update,feet:[bone('L_Foot'),bone('R_Foot')]};
 }
 
 export type PlayerAvatar=Awaited<ReturnType<typeof loadPlayerAvatar>>;

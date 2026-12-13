@@ -46,7 +46,7 @@ export default function Table(props:Props) {
     const scene=new THREE.Scene(),view=new THREE.PerspectiveCamera(39,1,.01,30);
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     scene.fog=new THREE.Fog('#100f16',9,20);
-    scene.add(new THREE.HemisphereLight('#e5e8ee','#101018',.22));
+    scene.add(new THREE.HemisphereLight('#e5e8ee','#73727d',.36));
     // A prefiltered room supplies real material reflections, especially on balls/rails.
     // Reflections come from what a match table actually sees: a dark arena and a
     // bright rectangular canopy of lights directly overhead. That canopy is the
@@ -80,7 +80,10 @@ export default function Table(props:Props) {
     }
     const light=new THREE.SpotLight('#fff7e8',42,12,.60,.7,2);light.position.set(-.2,4.7,.4);light.target.position.set(0,0,0);
     light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.bias=-.00015;light.shadow.normalBias=.008;light.shadow.radius=3;light.shadow.camera.near=.3;light.shadow.camera.far=9;scene.add(light,light.target);
-    const fill=new THREE.DirectionalLight('#d5e2ff',.28);fill.position.set(3,2,4);scene.add(fill);
+    const fill=new THREE.DirectionalLight('#d5e2ff',.38);fill.position.set(3,2,4);scene.add(fill);
+    // Grazing key separates the player's silhouette and apron from the stands.
+    const rimLight=new THREE.DirectionalLight('#ffead4',.57);
+    rimLight.position.set(-5,1.35,2);scene.add(rimLight);
     let avatar:PlayerAvatar|undefined,cancelled=false;
     function dispose(object:THREE.Object3D){
       const textures=new Set<THREE.Texture>();
@@ -107,8 +110,31 @@ export default function Table(props:Props) {
     shadowGradient.addColorStop(0,'rgba(0,0,0,.44)');shadowGradient.addColorStop(.4,'rgba(0,0,0,.20)');shadowGradient.addColorStop(1,'rgba(0,0,0,0)');shadowCtx.fillStyle=shadowGradient;shadowCtx.fillRect(0,0,64,64);
     const contactMaterial=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false});
     const contacts=live.current.balls.map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(RADIUS*3.6,RADIUS*3.6),contactMaterial);m.rotation.x=-Math.PI/2;scene.add(m);return m;});
+    const floorShade=new THREE.Mesh(new THREE.PlaneGeometry(3.6,5.9),contactMaterial);
+    floorShade.rotation.x=-Math.PI/2;floorShade.position.y=-.847;scene.add(floorShade);
+    const shoeShadows=[0,1].map(index=>{
+      const shade=new THREE.Mesh(new THREE.PlaneGeometry(.39,.62),contactMaterial);
+      shade.rotation.x=-Math.PI/2;shade.visible=false;scene.add(shade);
+      return {shade,index};
+    });
     // Phenolic resin balls: hard, mirror-polished, a crisp reflection of the canopy.
-    const meshes=live.current.balls.map(b=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(RADIUS,48,32),new THREE.MeshPhysicalMaterial({color:COLOURS[b.value],roughness:.1,metalness:0,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:2.2,ior:1.55}));mesh.castShadow=true;scene.add(mesh);return mesh;});
+    const ballGeometry=new THREE.SphereGeometry(RADIUS,48,32);
+    const resin=COLOURS.map(color=>{
+      const material=new THREE.MeshPhysicalMaterial({color,roughness:.14,clearcoat:.8,clearcoatRoughness:.06,envMapIntensity:1.65,ior:1.55});
+      // The lower hemisphere reflects the baize. Use the world normal so
+      // the green bounce stays underneath as the ball rolls and spins.
+      material.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+          float below=smoothstep(0.0,.95,-transformDirectionByInverseViewMatrix(normal,viewMatrix).y);
+          outgoingLight=mix(outgoingLight,outgoingLight*vec3(.51,.72,.55)+vec3(.003,.018,.006),below);
+          #include <opaque_fragment>`);
+      };
+      return material;
+    });
+    const meshes=live.current.balls.map(b=>{
+      const mesh=new THREE.Mesh(ballGeometry,resin[b.value]);
+      mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;
+    });
     // Aiming aids, drawn flat on the cloth: the line to the ghost ball, where the
     // object ball goes, and where the cue ball travels and comes to rest.
     function overlay(color:string,opacity:number,geometry:THREE.BufferGeometry=new THREE.BufferGeometry()){
@@ -324,7 +350,16 @@ export default function Table(props:Props) {
       const offset=cueContactOffset(angle,shotSpin);
       const contactDepth=Math.sqrt(Math.max(0,RADIUS**2-offset.x**2-offset.z**2-(CUE_HEIGHT+offset.y-RADIUS)**2));
       const avatarPose=avatar?.update(origin,angle,address,withdrawal+contactDepth-RADIUS,state.aiming?0:state.stroke?.player??0,shotPower,offset);
-      if(avatar)avatar.root.visible=mode!=='aim';
+      if(avatar){
+        avatar.root.visible=mode!=='aim';
+        for(const {shade,index} of shoeShadows){
+          shade.visible=avatar.root.visible;
+          if(!shade.visible)continue;
+          avatar.feet[index].getWorldPosition(shade.position);
+          shade.position.y=-.846;shade.rotation.z=avatar.root.rotation.y;
+          shade.translateY(-.07);
+        }
+      }
       cue.visible=state.aiming||performing;
       // Guides follow the prediction the HUD already computed for this aim.
       const guide=state.aiming?state.prediction:null;

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {rack,predictShot} from '../lib/snooker-game.ts';
 import {nearestAim} from '../lib/snooker-aim.ts';
 const ball=(value,x,z,potted=false)=>({id:value,value,x,z,potted,vx:0,vz:0});
 test('nearest aim selects a legal red and ignores closer colours and potted reds',()=>{
@@ -18,4 +19,11 @@ test('the opening aim prefers a ball the cue ball can actually reach',()=>{
   assert.equal(nearestAim(balls,1),45);
   // Fully snookered: fall back to the nearest legal ball.
   assert.equal(nearestAim(balls.slice(0,3),1),0);
+});
+
+test('the default break-off contacts a red without going in off',()=>{
+  const balls=rack();
+  const shot=predictShot(balls,nearestAim(balls,1),45,{top:0,side:0});
+  assert.equal(shot.first,1);
+  assert.equal(shot.cueEnd.potted,false);
 });
