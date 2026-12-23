@@ -2,7 +2,7 @@
 import { createContext,useCallback,useContext,useEffect,useId,useMemo,useState,type FormEvent,type ReactNode } from "react";
 import { useT } from "../components/I18nProvider";
 import { Button,InlineNotice } from "../components/ui/Primitives";
-import { MATCH_TAG_PRESETS,PLAYER_TAG_PRESETS,TAG_MAX_LENGTH,canTagMatch,groupMatchTags,matchParticipants,summarisePlayerTags,validateTagLabel,type MatchTag,type TagGroup } from "../../lib/match-tags";
+import { MATCH_TAG_PRESETS,PLAYER_TAG_PRESETS,TAG_MAX_LENGTH,canTagMatch,editTagGroup,groupMatchTags,matchParticipants,removeTagGroup,summarisePlayerTags,validateTagLabel,type MatchTag,type TagGroup,type TagRef } from "../../lib/match-tags";
 import type { Match } from "./model";
 
 /* 比賽標籤 on the client. One fetch per visit fills every match card; adding or taking back a tag is
@@ -16,9 +16,11 @@ type MatchTagsValue={
   all:MatchTag[];
   add:(matchId:string,playerId:string|null,label:string)=>Promise<string|null>;
   remove:(tag:MatchTag)=>Promise<string|null>;
+  /** Reword or re-aim a chip for everyone who added it; `to` null removes it. */
+  change:(from:TagRef,to:Pick<TagRef,"playerId"|"label">|null)=>Promise<string|null>;
 };
 
-const EMPTY:MatchTagsValue={enabled:false,isAdmin:false,byMatch:new Map(),all:[],add:async()=>null,remove:async()=>null};
+const EMPTY:MatchTagsValue={enabled:false,isAdmin:false,byMatch:new Map(),all:[],add:async()=>null,remove:async()=>null,change:async()=>null};
 const MatchTagsContext=createContext<MatchTagsValue>(EMPTY);
 export const useMatchTags=()=>useContext(MatchTagsContext);
 
@@ -66,12 +68,23 @@ export function MatchTagsProvider({signedIn,viewerId,isAdmin,children}:{signedIn
       return t("未能移除標籤。");
     }
   },[t]);
+  const change=useCallback(async(from:TagRef,to:Pick<TagRef,"playerId"|"label">|null)=>{
+    try{
+      const response=await fetch("/api/match-tags",{method:to?"PATCH":"DELETE",headers:{"content-type":"application/json"},body:JSON.stringify(to?{...from,to}:from)});
+      const body=await response.json().catch(()=>({})) as {error?:string};
+      if(!response.ok)return body.error??t("未能更新標籤");
+      setTags(current=>to?editTagGroup(current,from,to):removeTagGroup(current,from));
+      return null;
+    }catch{
+      return t("未能更新標籤");
+    }
+  },[t]);
   const value=useMemo<MatchTagsValue>(()=>{
     const byMatch=new Map<string,MatchTag[]>();
     const visible=signedIn?tags:[];
     for(const tag of visible){const list=byMatch.get(tag.matchId);if(list)list.push(tag);else byMatch.set(tag.matchId,[tag]);}
-    return {enabled:signedIn&&enabled,viewerId,isAdmin,byMatch,all:visible,add,remove};
-  },[signedIn,tags,enabled,viewerId,isAdmin,add,remove]);
+    return {enabled:signedIn&&enabled,viewerId,isAdmin,byMatch,all:visible,add,remove,change};
+  },[signedIn,tags,enabled,viewerId,isAdmin,add,remove,change]);
   return <MatchTagsContext.Provider value={value}>{children}</MatchTagsContext.Provider>;
 }
 
@@ -96,7 +109,7 @@ export function MatchTagStrip({match,name}:{match:Match;name:(id:string)=>string
  *  there — a picker where one tap adds a tag and a second tap takes it back. */
 export function MatchTagSection({match,name}:{match:Match;name:(id:string)=>string}){
   const t=useT();
-  const {enabled,byMatch,viewerId,isAdmin,add,remove}=useMatchTags();
+  const {enabled,byMatch,viewerId,isAdmin,add,remove,change}=useMatchTags();
   const headingId=useId(),inputId=useId(),hintId=useId();
   const participants=useMemo(()=>matchParticipants(match),[match]);
   const editable=enabled&&canTagMatch(match,viewerId,isAdmin);
@@ -104,6 +117,9 @@ export function MatchTagSection({match,name}:{match:Match;name:(id:string)=>stri
   const [subject,setSubject]=useState<string>("");
   const [draft,setDraft]=useState("");
   const [error,setError]=useState("");
+  const [editing,setEditing]=useState(false);
+  const [picked,setPicked]=useState<TagGroup|null>(null);
+  const [saving,setSaving]=useState(false);
   const groups=useMemo(()=>groupMatchTags(byMatch.get(match.id)??[],viewerId,participants),[byMatch,match.id,viewerId,participants]);
   if(!enabled)return null;
   const subjects:{value:string;label:string}[]=[{value:"",label:t("整場比賽")},...participants.map(id=>({value:id,label:name(id)}))];
@@ -123,16 +139,46 @@ export function MatchTagSection({match,name}:{match:Match;name:(id:string)=>stri
     setDraft("");
     await toggle(subjectId,checked.label,null);
   };
+  /* Editing borrows the composer's subject and text field: pick a chip, change what it says or who it
+     is about, save. A preset typed in the viewer's language goes back to its stored key. */
+  const pick=(group:TagGroup)=>{setPicked(group);setSubject(group.playerId??"");setDraft(t(group.label));setError("")};
+  const stopEditing=()=>{setEditing(false);setPicked(null);setSubject("");setDraft("");setError("")};
+  const applyChange=async(to:Pick<TagRef,"playerId"|"label">|null)=>{
+    if(!picked)return;
+    setSaving(true);setError("");
+    const failure=await change({matchId:match.id,playerId:picked.playerId,label:picked.label},to);
+    setSaving(false);
+    if(failure){setError(failure);return}
+    setPicked(null);setSubject("");setDraft("");
+    if(!to&&groups.length<=1)setEditing(false);
+  };
+  const saveEdit=async(event:FormEvent)=>{
+    event.preventDefault();
+    if(!picked)return;
+    const typed=draft.trim();
+    const preset=[...PLAYER_TAG_PRESETS,...MATCH_TAG_PRESETS].find(item=>t(item.label)===typed);
+    const label=typed===t(picked.label)?picked.label:preset?.label;
+    if(label){await applyChange({playerId:subjectId,label});return}
+    const checked=validateTagLabel(draft);
+    if(!checked.ok){setError(t(checked.error));return}
+    await applyChange({playerId:subjectId,label:checked.label});
+  };
   const presets=subject?PLAYER_TAG_PRESETS:MATCH_TAG_PRESETS;
   return <section className="match-tags" aria-labelledby={headingId}>
     <div className="match-tags__head">
       <span id={headingId} className="match-sheet__label">{t("標籤")}</span>
-      {editable&&!composing&&<Button type="button" variant="quiet" className="match-tags__add" onClick={()=>setComposing(true)}>{t("＋ 加標籤")}</Button>}
+      {editable&&!composing&&!editing&&<div className="match-tags__actions">
+        {groups.length>0&&<Button type="button" variant="quiet" className="match-tags__add" onClick={()=>{setError("");setEditing(true)}}>{t("編輯標籤")}</Button>}
+        <Button type="button" variant="quiet" className="match-tags__add" onClick={()=>{setError("");setComposing(true)}}>{t("＋ 加標籤")}</Button>
+      </div>}
+      {editable&&editing&&<Button type="button" variant="quiet" className="match-tags__add" disabled={saving} onClick={stopEditing}>{t("完成")}</Button>}
     </div>
     {sections.length?sections.map(section=><div className="match-tags__group" key={section.value||"match"}>
       <span className="match-tags__subject">{section.label}</span>
       <div className="match-tags__chips">{section.groups.map(group=>{
         const text=<>{t(group.label)}{group.count>1&&<b>×{group.count}</b>}</>;
+        if(editable&&editing)return <button type="button" key={group.label} disabled={saving} className={`match-tag is-editable tone-${group.tone}${picked?.label===group.label&&picked.playerId===group.playerId?" is-picked":""}`}
+          aria-pressed={picked?.label===group.label&&picked.playerId===group.playerId} aria-label={t("編輯標籤「{label}」", {label: t(group.label)})} onClick={()=>pick(group)}>{text}</button>;
         return editable
           ?<button type="button" key={group.label} className={`match-tag tone-${group.tone}${group.mine?" is-mine":""}`} aria-pressed={Boolean(group.mine)}
             aria-label={group.mine?t("取消你的標籤「{label}」", {label: t(group.label)}):t("同意標籤「{label}」", {label: t(group.label)})}
@@ -140,7 +186,22 @@ export function MatchTagSection({match,name}:{match:Match;name:(id:string)=>stri
           :<span key={group.label} className={`match-tag tone-${group.tone}`}>{text}</span>;
       })}</div>
     </div>):<p className="match-tags__empty">{editable?t("尚未有標籤。可記下遲到、袋口緊等情況，方便日後約戰參考。"):t("尚未有標籤。")}</p>}
-    {!editable&&match.status!=="void"&&<p className="match-tags__hint">{t("只有參與這場比賽的球員可加標籤。")}</p>}
+    {editable&&editing&&!picked&&sections.length>0&&<p className="match-tags__hint">{t("點選標籤即可修改或移除。")}</p>}
+    {editable&&editing&&picked&&<form className="match-tags__composer" onSubmit={saveEdit}>
+      <div className="match-tags__custom">
+        <label htmlFor={inputId} className="match-tags__field-label">{t("標籤內容")}</label>
+        <div className="match-tags__custom-row"><input id={inputId} value={draft} aria-invalid={error?true:undefined} aria-describedby={picked.count>1?hintId:undefined} onChange={event=>{setDraft(event.target.value);setError("")}}/></div>
+      </div>
+      <span className="match-tags__field-label" id={`${headingId}-edit-target`}>{t("標籤對象")}</span>
+      <div className="match-tags__targets" role="group" aria-labelledby={`${headingId}-edit-target`}>{subjects.map(item=>
+        <button type="button" key={item.value||"match"} className="ds-filter-chip" aria-pressed={subject===item.value} onClick={()=>{setSubject(item.value);setError("")}}>{item.label}</button>)}</div>
+      {picked.count>1&&<small id={hintId} className="match-tags__hint">{t("有 {n} 人加了這個標籤，修改或移除會一併更新。", {n: picked.count})}</small>}
+      <div className="match-tags__edit-actions">
+        <Button type="button" variant="danger" disabled={saving} onClick={()=>void applyChange(null)}>{t("移除")}</Button>
+        <Button type="submit" disabled={saving||!draft.trim()}>{t("儲存")}</Button>
+      </div>
+    </form>}
+    {!editable&&match.status!=="void"&&<p className="match-tags__hint">{t("只有參與這場比賽的球員或管理員可編輯標籤。")}</p>}
     {editable&&composing&&<form className="match-tags__composer" onSubmit={submit}>
       <span className="match-tags__field-label" id={`${headingId}-target`}>{t("標籤對象")}</span>
       <div className="match-tags__targets" role="group" aria-labelledby={`${headingId}-target`}>{subjects.map(item=>

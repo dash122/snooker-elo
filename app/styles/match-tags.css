@@ -38,6 +38,10 @@
 .match-tags__custom-row input:focus-visible{outline:2px solid var(--ds-focus);outline-offset:1px}
 .match-tags__custom-row input[aria-invalid="true"]{border-color:var(--ds-danger)}
 .match-tags__custom-row .ds-button{min-height:var(--control-md)}
+.match-tags__actions{display:flex;gap:var(--sp-1)}
+.match-tags__edit-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.match-tag.is-editable::after{content:"✎";opacity:.7}
+.match-tag.is-picked{border-color:var(--ds-accent-action);box-shadow:inset 0 0 0 1px var(--ds-accent-action)}
 .match-tags__done{display:flex;justify-content:flex-end}
 
 /* Profile. */
