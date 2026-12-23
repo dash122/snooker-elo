@@ -16,7 +16,7 @@
 .match-search .player-combobox input::placeholder{color:var(--ds-text-secondary);font-weight:400}
 .match-search .match-player-chip{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--control-sm);padding:0 var(--sp-1) 0 var(--sp-3);border-radius:var(--radius-pill);background:var(--ds-canvas-muted);color:var(--ds-text-primary);font-size:var(--fs-sm);font-weight:650}
 .match-search .match-player-chip.compare{background:var(--ds-success-wash)}
-.match-search .match-player-chip .ds-icon-button{min-height:var(--control-sm);min-width:var(--control-sm);border:0;background:transparent;color:var(--ds-text-tertiary)}
+.match-search .match-player-chip .ds-icon-button{min-height:var(--control-sm);min-width:var(--control-sm);border:0;background:transparent}
 .match-filter-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
 .match-filter-row .board-filter{flex:none}
 .match-filter-row .board-filter__trigger{min-height:var(--control-sm);padding:0 var(--sp-3)}
@@ -33,16 +33,15 @@
 .match-board .scoreline{margin-top:0}
 .match-board .scoreline.with-elo{row-gap:var(--sp-1)}
 .match-board:after{display:none}
-.match-summary-row{display:flex;align-items:center;min-height:0;margin-top:var(--sp-2);padding-bottom:0;color:var(--ds-text-secondary);font-size:var(--fs-caption)}
+.match-summary-row{display:flex;align-items:center;min-height:0;margin-top:var(--sp-2);padding-bottom:0;font-size:var(--fs-caption)}
 /* The whole card opens details. Share and the › indicator sit top-right, spaced apart so a tap
    meant for one doesn't land on the other; share is the bigger, distinct target, › stays quiet. */
 .match{cursor:pointer}
 .match:active:not(:has(button:active)){transform:scale(.99)}
 .match-top-actions{display:flex;flex:none;align-items:center;gap:var(--sp-3);margin-left:auto}
-.match .match-top .card-tool.share{width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);color:var(--ds-text-tertiary)}
-.match .match-top .card-tool.details{width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);max-width:none;margin-right:calc(var(--sp-2) * -1);background:transparent;color:var(--ds-text-tertiary)}
+.match .match-top .card-tool.share{width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm)}
+.match .match-top .card-tool.details{width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);max-width:none;margin-right:calc(var(--sp-2) * -1);background:transparent}
 .match-top .card-tool.details i{width:.5rem;height:.5rem;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateX(-.1rem) rotate(45deg)}
-.match:hover .match-top .card-tool.details{color:var(--ds-text-primary)}
 
 /* Match detail sheet. */
 .ds-sheet.match-sheet{display:grid;gap:var(--sp-4);padding:0 0 var(--sp-5)}
@@ -121,8 +120,30 @@
 @keyframes match-odds-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.match-sheet__odds-bar i{animation:none}}
 
-/* Light-card colours for the card's secondary rows (the dark-board versions live in cup.css). */
-.match-net-breaks{color:var(--gold-on-light);font-weight:700}
-.match-team-roster button{border:1px solid var(--ds-border-subtle);background:var(--ds-surface-secondary);color:var(--ds-text-secondary)}
-.match-team-roster button:hover{border-color:var(--ds-border-hover);color:var(--ds-text-primary)}
-.match-summary-row:hover .match-expand-toggle,.match-summary-row:focus-visible .match-expand-toggle{background:var(--ds-surface-secondary);color:var(--ds-text-primary)}
+
+/* Dark baize board for every match card (cup ties restyle it in cup.css). */
+.match-board{background:linear-gradient(135deg,var(--baize) 0%,var(--baize-deep) 100%);color:white;border-top:1px solid rgba(227,178,60,.16);box-shadow:inset 0 1px 0 rgba(255,226,161,.18)}
+.match .match-board .match-when{color:var(--ds-icon-muted)}
+.match .match-board .card-tool{color:rgba(255,255,255,.55)}
+.match .match-board .card-tool:hover{background:rgba(255,255,255,.14);color:white}
+.match .match-board .card-tool.danger:hover{background:var(--match-danger-hover-wash);color:var(--match-danger-hover-text)}
+.match .match-board .pill{background:rgba(255,255,255,.14);color:var(--mint)}
+.match .match-board .scoreline-name.winner{color:white}
+.match .match-board .scoreline-name.loser,.match .match-board .scoreline-name.drawn{color:var(--ds-text-muted-teal)}
+.match .match-board .scoreline>b.winner{background:var(--ball-yellow);color:var(--baize-deep)}
+.match .match-board .scoreline>b.loser{color:var(--match-loser-text);background:transparent}
+.match .match-board .scoreline>b.drawn{color:var(--ds-text-on-brand-secondary)}
+.match .match-board .scoreline-elo.positive{color:var(--ds-positive-soft)}
+.match .match-board .scoreline-elo.negative{color:var(--match-negative-on-dark)}
+.match .match-board .scoreline-delta{border-color:rgba(255,255,255,.24)}
+.match .match-board .scoreline-delta.positive{color:var(--ds-positive-soft);border-color:var(--ds-positive-soft)}
+.match .match-board .scoreline-delta.negative{color:var(--match-negative-on-dark);border-color:var(--match-negative-on-dark)}
+.match .match-board .scoreline-net{color:white}
+.match .match-board .scoreline>em{color:var(--match-em-text)}
+.match .match-top .card-tool:is(.share,.details){color:rgba(255,255,255,.55)}
+.match:hover .match-top .card-tool.details{color:white}
+.match .match-summary-row{color:var(--ds-icon-muted)}
+.match .match-net-breaks{color:var(--gold-on-dark)}
+.match .match-team-roster button{border:1px solid var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand-secondary)}
+.match .match-team-roster button:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:white}
+.match-summary-row:hover .match-expand-toggle,.match-summary-row:focus-visible .match-expand-toggle{background:rgba(255,255,255,.12);color:white}

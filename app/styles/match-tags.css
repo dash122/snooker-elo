@@ -48,5 +48,5 @@
 @media(prefers-reduced-motion:reduce){.match-tags button.match-tag{transition:none}.match-tags button.match-tag:active{transform:none}}
 
 /* Cup ties keep their dark board, so the card strip switches to on-dark washes there. */
-.match.is-cup .match-tag-strip .match-tag{border-color:var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand)}
-.match.is-cup .match-tag-strip .match-tag b{color:var(--ds-text-on-brand-secondary)}
+.match .match-tag-strip .match-tag{border-color:var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand)}
+.match .match-tag-strip .match-tag b{color:var(--ds-text-on-brand-secondary)}
