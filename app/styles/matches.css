@@ -107,10 +107,14 @@
 .match-sheet__odds-legend{display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--fs-caption);font-variant-numeric:tabular-nums}
 .match-sheet__tile b{font-size:var(--fs-body);font-weight:800}
 .match-sheet__tile small{color:var(--ds-text-secondary);font-size:var(--fs-caption)}
-.match-sheet__breaks>div{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);font-weight:700}
-.match-sheet__breaks>div>span{margin-inline-end:var(--sp-1)}
-.match-sheet__breaks b{display:inline-grid;place-items:center;min-width:2rem;height:2rem;padding-inline:var(--sp-2);border-radius:var(--radius-pill);background:var(--ball-yellow);color:var(--baize-deep);font-size:var(--fs-sm);font-weight:800;font-variant-numeric:tabular-nums}
-.match-sheet__breaks b.century{background:linear-gradient(135deg,#f2ddb0,#d9b45e)}
+.match-sheet__breaks-player{display:grid;gap:var(--sp-2)}
+.match-sheet__breaks-player+.match-sheet__breaks-player{padding-top:var(--sp-3);border-top:1px solid var(--ds-border-muted)}
+.match-sheet__breaks p{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-3);font-size:var(--fs-sm)}
+.match-sheet__breaks p small{flex:none;color:var(--ds-text-secondary);font-size:var(--fs-caption)}
+.match-sheet__breaks ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.25rem,1fr));gap:var(--sp-2);margin:0;padding:0;list-style:none}
+.match-sheet__breaks li{display:grid;place-items:center;height:2.25rem;border:1px solid var(--ds-border-muted);border-radius:var(--radius-pill);background:var(--ds-surface-primary);font-size:var(--fs-sm);font-weight:800;font-variant-numeric:tabular-nums}
+.match-sheet__breaks li.top{border-color:transparent;background:var(--ball-yellow);color:var(--baize-deep)}
+.match-sheet__breaks li.century{border-color:transparent;background:linear-gradient(135deg,#f2ddb0,#d9b45e);color:var(--baize-deep)}
 .match-sheet__added,.match-sheet__note{margin-block:0;color:var(--ds-text-secondary);font-size:var(--fs-caption)}
 .match-sheet__added{text-align:center}
 .match-sheet.is-cup .match-sheet__tag{background:#ead9ae}
