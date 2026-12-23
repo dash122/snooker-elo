@@ -86,6 +86,24 @@ export function canRemoveTag(tag: Pick<MatchTag, "authorId">, viewerId: string |
   return isAdmin || Boolean(viewerId && tag.authorId === viewerId);
 }
 
+/** One chip: every member's copy of a label on one subject of one match. */
+export type TagRef = { matchId: string; playerId: string | null; label: string };
+
+const isCopyOf = (tag: MatchTag, ref: TagRef) => tag.matchId === ref.matchId && tag.playerId === ref.playerId && tag.label === ref.label;
+
+export function removeTagGroup(tags: MatchTag[], ref: TagRef): MatchTag[] { return tags.filter(tag => !isCopyOf(tag, ref)); }
+
+/** Rewords or re-aims a chip for everyone who added it. Where a member already has the target tag,
+ *  their two copies merge into one, so nobody is counted twice. Mirrors `editMatchTag` on the server. */
+export function editTagGroup(tags: MatchTag[], from: TagRef, to: Pick<TagRef, "playerId" | "label">): MatchTag[] {
+  if (from.playerId === to.playerId && from.label === to.label) return tags;
+  const target = { ...to, matchId: from.matchId };
+  const already = new Set(tags.filter(tag => isCopyOf(tag, target)).map(tag => tag.authorId));
+  return tags
+    .filter(tag => !(isCopyOf(tag, from) && already.has(tag.authorId)))
+    .map(tag => isCopyOf(tag, from) ? { ...tag, ...to } : tag);
+}
+
 export type TagGroup = { label: string; playerId: string | null; count: number; mine: MatchTag | null; tone: TagTone; ids: string[] };
 
 /** Folds one match's tags into one chip per (subject, label): the count, and the viewer's own copy

@@ -2197,4 +2197,10 @@ export const enStrings: Record<string, string> = {
   "球友標籤": "Clubmate tags",
   "{n} 場比賽": "{n} matches",
   "由同場球員在賽後加上，按場次計算。": "Added by players from the same match, counted once per match.",
+  "只有參與這場比賽的球員或管理員可編輯標籤。": "Only players in this match or admins can edit tags.",
+  "編輯標籤": "Edit tags",
+  "編輯標籤「{label}」": "Edit tag \"{label}\"",
+  "點選標籤即可修改或移除。": "Tap a tag to change or remove it.",
+  "標籤內容": "Tag text",
+  "有 {n} 人加了這個標籤，修改或移除會一併更新。": "{n} people added this tag. Changing or removing it updates it for all of them.",
 };

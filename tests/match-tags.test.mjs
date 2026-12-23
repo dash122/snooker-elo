@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import {
-  TAG_MAX_LENGTH, canRemoveTag, canTagMatch, groupMatchTags, matchParticipants, normaliseTagLabel, summarisePlayerTags, tagTone, validateTagLabel,
+  TAG_MAX_LENGTH, canRemoveTag, canTagMatch, editTagGroup, groupMatchTags, removeTagGroup, matchParticipants, normaliseTagLabel, summarisePlayerTags, tagTone, validateTagLabel,
 } from "../lib/match-tags.ts";
 
 const tag = (id, matchId, playerId, label, authorId) => ({ id, matchId, playerId, label, authorId, createdAt: "2026-12-01T00:00:00.000Z" });
@@ -85,4 +85,17 @@ test("the migration enforces one copy per author per subject and the length limi
   await assert.rejects(insert(null, "球".repeat(13)));
   await pg.exec("DELETE FROM state_players WHERE id='p2'");
   assert.equal((await pg.query("SELECT count(*)::int AS n FROM match_tags")).rows[0].n, 1, "a deleted player's tags, written or received, go with them");
+});
+
+test("editing a chip changes every copy, keeps authors, and merges with an existing target", () => {
+  const tags = [
+    tag("1", "m1", "p2", "遲到", "p1"), tag("2", "m1", "p2", "遲到", "p2"),
+    tag("3", "m1", "p2", "準時", "p2"), tag("4", "m2", "p2", "遲到", "p1"),
+  ];
+  const from = { matchId: "m1", playerId: "p2", label: "遲到" };
+  assert.deepEqual(editTagGroup(tags, from, { playerId: "p2", label: "準時" }).map(x => [x.id, x.label, x.authorId]),
+    [["1", "準時", "p1"], ["3", "準時", "p2"], ["4", "遲到", "p1"]]);
+  assert.deepEqual(editTagGroup(tags, from, { playerId: null, label: "遲到" }).filter(x => x.playerId === null).map(x => x.id), ["1", "2"]);
+  assert.equal(editTagGroup(tags, from, { playerId: "p2", label: "遲到" }), tags);
+  assert.deepEqual(removeTagGroup(tags, from).map(x => x.id), ["3", "4"]);
 });
