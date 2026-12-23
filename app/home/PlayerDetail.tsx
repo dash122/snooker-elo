@@ -4,6 +4,7 @@ import { isEntertainmentMode } from "../../lib/entertainment-match";
 import { ShareGlyph } from "../ShareSheet";
 import { honourText } from "../../lib/match-share";
 import { useT } from "../components/I18nProvider";
+import { PlayerTagSummary } from "./MatchTags";
 import { playerHonours } from "../../lib/tournament";
 import { Button,IconButton,SlidingToggleGroup } from "../components/ui/Primitives";
 import { calendarDateLabel,monthShortLabel,monthYearLabel } from "../../lib/i18n/format";
@@ -238,5 +239,6 @@ export function PlayerDetail({player,rank,data,onCompare,onViewAllMatches,onMatc
     <BreakStats player={player} data={data}/>
     <RecentMatches points={trendPoints} onViewAll={onViewAllMatches} onMatch={onMatch}/>
     <RivalrySnapshot player={player} data={data} onCompare={onCompare}/>
+    <PlayerTagSummary playerId={player.id}/>
     <PlayerPlayCta player={player} onFindOpponent={onFindOpponent}/>
   </div></>}

@@ -20,6 +20,7 @@ import { INTL_LOCALE,type Locale } from "../../lib/i18n/locales";
 import type { Translator } from "../../lib/i18n/translate";
 import { type Player,type MatchMode,type Match,type Tournament,type AppState,suggestedHandicap,suggestedHandicapAtRating,matchMode,isParticipant,teamMemberIds,teamLabel,today } from "./model";
 import { SearchIcon,FilterIcon,fadeHex,monthGroupLabel,HeadToHeadMatrix } from "./Leaderboard";
+import { MatchTagSection,MatchTagStrip } from "./MatchTags";
 
 
 export function Matches({squad,scopeMenu,data,canManageMatch,canManageCup,onEdit,onVoid,onShare,onPlayer,view,setView,pair,setPair,highlight,isAdmin,onCreateTournament,onEditTournament,onDeleteTournament,ownPlayerId,onSignUpTournament,onSetArrivalTime,onRecordSlot,onArrange,onWalkover,onEditRoster,onShuffleRoster,onReorderRoster,onRefresh}:{squad:MySquad|null;scopeMenu:ReactNode;data:AppState;canManageMatch:(match:Match)=>boolean;canManageCup:(tournament:Tournament)=>boolean;onEdit:(m:Match)=>void;onVoid:(m:Match)=>void;onShare:(m:Match)=>void;onPlayer:(player:Player)=>void;view:"history"|"calendar"|"cup"|"matrix";setView:(view:"history"|"calendar"|"cup"|"matrix")=>void;pair:{a:string;b:string};setPair:(pair:{a:string;b:string})=>void;highlight:string|null;isAdmin:boolean;onCreateTournament:()=>void;onEditTournament:(tournament:Tournament)=>void;onDeleteTournament:(tournament:Tournament)=>void;ownPlayerId?:string;onSignUpTournament:(id:string,arrivalTime?:string)=>void;onSetArrivalTime:(tournamentId:string,arrivalTime:string)=>void;onRecordSlot:(tournament:Tournament,slot:BracketSlot<Match>)=>void;onArrange:(opponentId:string)=>void;onWalkover:(tournament:Tournament,slot:BracketSlot<Match>,winnerId:string)=>void;onEditRoster:(tournament:Tournament,outgoingId:string,incomingId:string)=>void;onShuffleRoster:(tournament:Tournament)=>void;onReorderRoster:(tournament:Tournament,draggedId:string,targetId:string)=>void;onRefresh:()=>void}) {
@@ -972,6 +973,7 @@ export function MatchCard({data,match:m,canManage,name,onPlayer,onEdit,onVoid,on
       eloLeft={isEntertainmentMode(m.mode)?undefined:{before:m.beforeA,after:m.afterA,delta:m.deltaA}} eloRight={isEntertainmentMode(m.mode)?undefined:{before:m.beforeB,after:m.afterB,delta:m.deltaB??-m.deltaA}}/>
     {isEntertainmentMode(m.mode)&&<div className="match-team-rosters">{(["A","B"] as const).map(side=><div className={`match-team-roster ${side==="B"?"right":""}`} key={side}>{teamMemberIds(m,side).map(id=>{const player=data.players.find(item=>item.id===id);return <button type="button" key={id} onClick={()=>onPlayer(id)} aria-label={t("查看 {v} 的球員卡", {v: name(id)})}><PlayerBadge player={player??{short:"?"}}/><span>{name(id)}</span></button>})}</div>)}</div>}
     {!!breaksByPlayer.length&&<div className="match-summary-row"><span className="match-net-breaks">★ {t("單桿")}{t.locale==="en"?": ":"："}{breaksByPlayer.map((group,index)=><Fragment key={group.playerId}>{index>0&&" / "}{name(group.playerId)} {group.values.join(", ")}</Fragment>)}</span></div>}
+    <MatchTagStrip match={m} name={name}/>
     </div>
     {/* Portalled: the card lifts with a transform on hover, which would otherwise become the
         containing block for the sheet's fixed overlay and clip it to the card. */}
@@ -988,6 +990,7 @@ export function MatchCard({data,match:m,canManage,name,onPlayer,onEdit,onVoid,on
       {isEntertainmentMode(m.mode)&&<p className="match-sheet__note">{t("娛樂賽記錄；不影響四位球員的 ELO 或統計。")}</p>}
       <div className="match-sheet__tile"><span className="match-sheet__label">{t("本場讓分")}</span><b>{handicapText(m.actual)}</b><small>{t("賽前建議：{v}", {v: handicapText(recommendedActual)})}</small></div>
       {!!breaksByPlayer.length&&<div className="match-sheet__breaks"><span className="match-sheet__label">{t("單桿")}</span>{breaksByPlayer.map(group=><div key={group.playerId}><span>{name(group.playerId)}</span>{group.values.map((value,index)=><b key={index} className={value>=100?"century":""}>{value}</b>)}</div>)}</div>}
+      <MatchTagSection match={m} name={name}/>
       <p className="match-sheet__added">{t("加入日期")} · {new Date(m.createdAt).toLocaleString(INTL_LOCALE[t.locale])}</p>
       <div className="match-sheet__actions">
         {m.status!=="void"&&<Button variant="secondary" onClick={()=>{setOpen(false);onShare(m)}}>{t("分享")}</Button>}

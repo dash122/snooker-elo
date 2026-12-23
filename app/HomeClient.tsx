@@ -27,6 +27,7 @@ import { Matches,cupFor,ConfirmDeleteMatch } from "./home/Matches";
 import { Players,SettingsView } from "./home/Players";
 import { MatchForm,SettingsForm } from "./home/MatchForm";
 import { PlayerDetail } from "./home/PlayerDetail";
+import { MatchTagsProvider } from "./home/MatchTags";
 
 export default function Home({user,initialData}:{user:{displayName:string;email:string;role:"admin"|"member";statePlayerId?:string;needsOnboarding?:boolean}|null;initialData?:AppState|null}) {
   const t=useT();
@@ -853,7 +854,7 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
     return t("{playBadge} 項待處理", {playBadge});
   };
 
-  return <><style>{`.read-only .card-tools,.read-only .hero.small > .primary{display:none}`}</style><AppShell signedIn={Boolean(user)}>
+  return <><style>{`.read-only .card-tools,.read-only .hero.small > .primary{display:none}`}</style><MatchTagsProvider signedIn={Boolean(user)} viewerId={ownPlayerId} isAdmin={Boolean(isAdmin)}><AppShell signedIn={Boolean(user)}>
     <div className={`pull-refresh${refreshing?" spinning":""}`} style={{height:refreshing?PULL_THRESHOLD:pullDistance,opacity:refreshing||pullDistance>0?1:0}} aria-hidden="true">
       <span/>
     </div>
@@ -980,5 +981,5 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
         <Button variant="quiet" onClick={()=>setRegularPrompt(null)}>{t("而家唔使")}</Button>
       </div>
     </div>}
-  </AppShell></>;
+  </AppShell></MatchTagsProvider></>;
 }

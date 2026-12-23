@@ -1,0 +1,52 @@
+/* 比賽標籤 — member-written tags on a match card, in the match sheet and on a player profile.
+   Light-surface tokens only: the card header is moving to a light surface. */
+
+.match-tag{display:inline-flex;align-items:center;gap:var(--sp-1);padding:var(--sp-1) var(--sp-2-5);border:1px solid var(--ds-border-subtle);border-radius:var(--radius-pill);background:var(--ds-surface-secondary);color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:650;line-height:1.3;white-space:nowrap}
+.match-tag b{color:var(--ds-text-tertiary);font-weight:800;font-variant-numeric:tabular-nums}
+.match-tag.tone-positive{border-color:var(--ds-success-wash-border);background:var(--ds-success-wash);color:var(--ds-success)}
+.match-tag.tone-caution{border-color:transparent;background:var(--ds-warning-wash);color:var(--ds-warning-wash-text)}
+.match-tag.tone-positive b,.match-tag.tone-caution b{color:inherit;opacity:.75}
+.match-tag.is-more{background:transparent;color:var(--ds-text-tertiary)}
+
+/* Card: one quiet row under the scoreline. Not tappable on its own; the card opens the sheet. */
+.match-tag-strip{display:flex;flex-wrap:wrap;gap:var(--sp-1-5);margin:var(--sp-2) 0 0;padding:0;list-style:none}
+
+/* Sheet section. */
+.match-tags{display:grid;gap:var(--sp-3);padding:var(--sp-4);border-radius:var(--radius-md);background:var(--ds-surface-secondary)}
+.match-tags__head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--control-sm)}
+.match-tags__add{min-height:var(--control-sm)}
+.match-tags__group{display:grid;gap:var(--sp-1-5)}
+.match-tags__subject{color:var(--ds-text-tertiary);font-size:var(--fs-caption);font-weight:700}
+.match-tags__chips,.match-tags__presets,.match-tags__targets{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.match-tags .match-tag{background:var(--ds-surface-primary)}
+.match-tags .match-tag.tone-positive{background:var(--ds-success-wash)}
+.match-tags .match-tag.tone-caution{background:var(--ds-warning-wash)}
+.match-tags button.match-tag{min-height:var(--control-sm);padding-inline:var(--sp-3);font-size:var(--fs-sm);cursor:pointer;transition:box-shadow var(--ds-duration-fast) var(--ds-ease-standard),transform var(--ds-duration-fast) var(--ds-ease-standard)}
+.match-tags button.match-tag:hover{border-color:var(--ds-border-strong)}
+.match-tags button.match-tag:active{transform:scale(.96)}
+.match-tags button.match-tag:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
+/* Your own tag: a filled check so "I said this" reads without colour alone. */
+.match-tag.is-mine{border-color:var(--ds-accent-action);box-shadow:inset 0 0 0 1px var(--ds-accent-action)}
+.match-tag.is-mine::before{content:"✓";font-weight:800}
+.match-tags__empty,.match-tags__hint{margin:0;color:var(--ds-text-tertiary);font-size:var(--fs-caption);line-height:1.5}
+.match-tags__composer{display:grid;gap:var(--sp-2-5);padding-top:var(--sp-3);border-top:1px solid var(--ds-border-subtle)}
+.match-tags__targets .ds-filter-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.match-tags__custom{display:grid;gap:var(--sp-1-5)}
+.match-tags__field-label{margin-bottom:calc(var(--sp-1) * -1);color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:700}
+.match-tags__custom-row{display:flex;gap:var(--sp-2)}
+.match-tags__custom-row input{flex:1;min-width:0;min-height:var(--control-md);padding:0 var(--sp-3);border:1px solid var(--ds-border-subtle);border-radius:var(--ds-radius-control);background:var(--ds-surface-primary);color:var(--ds-text-primary);font-size:var(--fs-input)}
+.match-tags__custom-row input:focus-visible{outline:2px solid var(--ds-focus);outline-offset:1px}
+.match-tags__custom-row input[aria-invalid="true"]{border-color:var(--ds-danger)}
+.match-tags__custom-row .ds-button{min-height:var(--control-md)}
+.match-tags__done{display:flex;justify-content:flex-end}
+
+/* Profile. */
+.player-tags__list{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:0;padding:0;list-style:none}
+.player-tags__list .match-tag{padding:var(--sp-1-5) var(--sp-3);font-size:var(--fs-sm)}
+.player-tags__note{margin:var(--sp-2) 0 0;color:var(--ds-text-tertiary);font-size:var(--fs-caption)}
+
+@media(prefers-reduced-motion:reduce){.match-tags button.match-tag{transition:none}.match-tags button.match-tag:active{transform:none}}
+
+/* Cup ties keep their dark board, so the card strip switches to on-dark washes there. */
+.match.is-cup .match-tag-strip .match-tag{border-color:var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand)}
+.match.is-cup .match-tag-strip .match-tag b{color:var(--ds-text-on-brand-secondary)}
