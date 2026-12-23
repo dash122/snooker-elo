@@ -4,6 +4,7 @@ import { CupMark,Empty,PlayerBadge,PlayerCombobox,Scoreline,avatarHex } from "..
 import CupBracketChart,{ storyBracket,type BracketChartData } from "../CupBracketChart";
 import { type MySquad } from "../Squads";
 import { isEntertainmentMode } from "../../lib/entertainment-match";
+import { groupBreaks } from "../../lib/breaks";
 import { cupShareCta,cupShareMessage,cupShareState,cupShareUrl,cupUrgency,whatsappLink } from "../../lib/cup-share";
 import { ShareGlyph } from "../ShareSheet";
 import CupShareButtons from "../CupShareButtons";
@@ -935,11 +936,7 @@ export function MatchCard({data,match:m,canManage,name,onPlayer,onEdit,onVoid,on
     if(!highlighted)return;
     card.current?.scrollIntoView({behavior:"smooth",block:"center"});
   },[highlighted]);
-  const breaksByPlayer=(m.highBreaks??[]).filter(item=>item.value>0).reduce((groups,item)=>{
-    const group=groups.find(g=>g.playerId===item.playerId);
-    if(group)group.values.push(item.value);else groups.push({playerId:item.playerId,values:[item.value]});
-    return groups;
-  },[] as {playerId:string;values:number[]}[]);
+  const breaksByPlayer=groupBreaks(m.highBreaks,[...teamMemberIds(m,"A"),...teamMemberIds(m,"B")]);
   const leftLabel = isEntertainmentMode(m.mode) ? teamLabel(m,data,"A") : name(m.a);
   const rightLabel = isEntertainmentMode(m.mode) ? teamLabel(m,data,"B") : name(m.b);
   const preMatchLeftElo=m.beforeA2==null?m.beforeA:(m.beforeA+m.beforeA2)/2;
@@ -989,7 +986,7 @@ export function MatchCard({data,match:m,canManage,name,onPlayer,onEdit,onVoid,on
         <div className="match-sheet__odds-legend"><b>{leftLabel} {Math.round(m.expectedA*100)}%</b><b>{100-Math.round(m.expectedA*100)}% {rightLabel}</b></div></div>}
       {isEntertainmentMode(m.mode)&&<p className="match-sheet__note">{t("娛樂賽記錄；不影響四位球員的 ELO 或統計。")}</p>}
       <div className="match-sheet__tile"><span className="match-sheet__label">{t("本場讓分")}</span><b>{handicapText(m.actual)}</b><small>{t("賽前建議：{v}", {v: handicapText(recommendedActual)})}</small></div>
-      {!!breaksByPlayer.length&&<div className="match-sheet__breaks"><span className="match-sheet__label">{t("單桿")}</span>{breaksByPlayer.map(group=><div key={group.playerId}><span>{name(group.playerId)}</span>{group.values.map((value,index)=><b key={index} className={value>=100?"century":""}>{value}</b>)}</div>)}</div>}
+      {!!breaksByPlayer.length&&<div className="match-sheet__breaks"><span className="match-sheet__label">{t("單桿")}</span>{breaksByPlayer.map(group=><div key={group.playerId} className="match-sheet__breaks-player"><p><b>{name(group.playerId)}</b><small>{t("共 {breaks} 桿記錄", {breaks: group.values.length})}</small></p><ol>{group.values.map((value,index)=><li key={index} className={value>=100?"century":index===0?"top":undefined}>{value}</li>)}</ol></div>)}</div>}
       <MatchTagSection match={m} name={name}/>
       <p className="match-sheet__added">{t("加入日期")} · {new Date(m.createdAt).toLocaleString(INTL_LOCALE[t.locale])}</p>
       <div className="match-sheet__actions">
@@ -1103,7 +1100,7 @@ export function ConfirmDeleteMatch({match,data,onCancel,onConfirm}:{match:Match;
       <small>{t("比賽日期 {playedOn}", {playedOn: match.playedOn})}</small>
       <div className="confirm-scoreline"><span>{leftLabel}</span><b>{match.scoreA}</b><em>–</em><b>{match.scoreB}</b><span>{rightLabel}</span></div>
       <p>{match.actual>0?t("{leftLabel} 讓 {actual} 分", {leftLabel, actual: match.actual}):match.actual<0?t("{rightLabel} 讓 {v} 分", {rightLabel, v: Math.abs(match.actual)}):t("沒有讓分")} · ELO {match.deltaA>=0?"+":""}{Math.round(match.deltaA)} / {-match.deltaA>=0?"+":""}{Math.round(-match.deltaA)}</p>
-      {!!match.highBreaks?.length&&<div className="match-breaks"><span>{t("單桿")}</span>{match.highBreaks.map((item,index)=><b key={`${item.playerId}-${index}`}>{name(item.playerId)} {item.value}</b>)}</div>}
+      {!!match.highBreaks?.length&&<div className="match-breaks"><span>{t("單桿")}</span>{groupBreaks(match.highBreaks,[match.a,match.b]).flatMap(group=>group.values.map((value,index)=><b key={`${group.playerId}-${index}`}>{name(group.playerId)} {value}</b>))}</div>}
     </div>
     {later>1&&<p className="confirm-impact">{t("此賽事之後還有")} <b>{later-1}</b>  {t("場比賽會一併重新計算。")}</p>}
     <div className="confirm-actions"><Button variant="secondary" className="confirm-cancel" onClick={onCancel}>{t("保留賽事")}</Button><Button variant="danger" className="confirm-delete" onClick={onConfirm}>{t("刪除賽事")}</Button></div>
