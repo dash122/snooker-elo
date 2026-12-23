@@ -207,24 +207,6 @@
   background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.055) 42%,transparent 54%);mix-blend-mode:screen}
 .match.is-cup .match-board>*{position:relative;z-index:1}
 .match.is-cup .match-board .match-when{color:rgba(239,242,241,.68)}
-/* Cup ties keep the dark board; ordinary results are light (matches.css), so the board is now the cup's own marker. */
-.match.is-cup .match-board{color:white}
-.match.is-cup .match-board .card-tool{color:rgba(255,255,255,.55)}
-.match.is-cup .match-board .card-tool:hover{background:rgba(255,255,255,.14);color:white}
-.match.is-cup .match-board .card-tool.danger:hover{background:var(--match-danger-hover-wash);color:var(--match-danger-hover-text)}
-.match.is-cup .match-board .pill{background:rgba(255,255,255,.14);color:var(--mint)}
-.match.is-cup .match-board .scoreline-name.winner{color:white}
-.match.is-cup .match-board .scoreline-name.loser,.match.is-cup .match-board .scoreline-name.drawn{color:var(--ds-text-muted-teal)}
-.match.is-cup .match-board .scoreline>b.winner{background:var(--ball-yellow);color:var(--baize-deep)}
-.match.is-cup .match-board .scoreline>b.loser{color:var(--match-loser-text);background:transparent}
-.match.is-cup .match-board .scoreline>b.drawn{color:var(--ds-text-on-brand-secondary)}
-.match.is-cup .match-board .scoreline-elo.positive{color:var(--ds-positive-soft)}
-.match.is-cup .match-board .scoreline-elo.negative{color:var(--match-negative-on-dark)}
-.match.is-cup .match-board .scoreline-delta{border-color:rgba(255,255,255,.24)}
-.match.is-cup .match-board .scoreline-delta.positive{color:var(--ds-positive-soft);border-color:var(--ds-positive-soft)}
-.match.is-cup .match-board .scoreline-delta.negative{color:var(--match-negative-on-dark);border-color:var(--match-negative-on-dark)}
-.match.is-cup .match-board .scoreline-net{color:white}
-.match.is-cup .match-board .scoreline>em{color:var(--match-em-text)}
 .match.is-cup .match-body{color:var(--ds-text-primary);background:var(--ds-surface-primary);
   box-shadow:inset 0 1px rgba(18,61,55,.06)}
 .match.is-cup .match-body .elo-impact{background:var(--ds-canvas-functional);color:var(--ds-text-primary)}
@@ -414,9 +396,3 @@
 .h2h-matrix-rowhead{gap:calc(var(--sp-1-5) * var(--matrix-zoom,1))}
 .h2h-matrix-rowhead>.h2h-matrix-player-trigger{gap:calc(var(--sp-1-5) * var(--matrix-zoom,1))}
 .h2h-pairs{margin:calc(var(--sp-4) * -1 - var(--sp-2-5) + var(--sp-1)) 0 0;padding-inline:var(--sp-1);color:var(--ds-text-secondary);font-size:var(--fs-caption);font-variant-numeric:tabular-nums}
-.match.is-cup .match-top .card-tool:is(.share,.details){color:rgba(255,255,255,.55)}
-.match.is-cup:hover .match-top .card-tool.details{color:white}
-.match.is-cup .match-summary-row{color:var(--ds-icon-muted)}
-.match.is-cup .match-net-breaks{color:var(--gold-on-dark)}
-.match.is-cup .match-team-roster button{border-color:var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand-secondary)}
-.match.is-cup .match-team-roster button:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:white}
