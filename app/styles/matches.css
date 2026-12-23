@@ -116,3 +116,9 @@
 .match-sheet.is-cup .match-sheet__tag{background:#ead9ae}
 @keyframes match-odds-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.match-sheet__odds-bar i{animation:none}}
+
+/* Light-card colours for the card's secondary rows (the dark-board versions live in cup.css). */
+.match-net-breaks{color:var(--gold-on-light);font-weight:700}
+.match-team-roster button{border:1px solid var(--ds-border-subtle);background:var(--ds-surface-secondary);color:var(--ds-text-secondary)}
+.match-team-roster button:hover{border-color:var(--ds-border-hover);color:var(--ds-text-primary)}
+.match-summary-row:hover .match-expand-toggle,.match-summary-row:focus-visible .match-expand-toggle{background:var(--ds-surface-secondary);color:var(--ds-text-primary)}
