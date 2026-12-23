@@ -19,3 +19,12 @@
 @media (max-width: 380px) {
   .app-header-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* Header actions never wrap their labels: on phones the game link drops to its icon (the label stays
+   for screen readers) and the account/sign-in labels truncate instead of breaking onto two lines. */
+.app-game-link > span, .app-signin-link > span { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+.app-game-link svg { flex: none; }
+@media (max-width: 599px) {
+  .app-game-link { width: var(--control-md); padding-inline: 0; }
+  .app-game-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .app-signin-link { padding-inline: var(--sp-3); }
+}

@@ -22,7 +22,7 @@ export function AppHeader({user,loadStatus,saving,onSettings}:{
       {user?.needsOnboarding&&<a className="onboarding-alert-link" href="/onboarding?reminder=1" aria-label={t("完成會員問卷")} title={t("完成會員問卷")}>⚠️</a>}
     </div>
     <div className="app-header-actions">
-      <ButtonLink variant="secondary" href="/game">3D 桌球</ButtonLink>
+      <ButtonLink variant="secondary" className="app-game-link" href="/game"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5.5"/></svg><span className="app-game-label">3D 桌球</span></ButtonLink>
       <span className={`app-header-status${loadStatus==="failed"?" is-error":""}`} role="status" aria-live="polite">
         {loadStatus==="failed"?t("載入失敗"):loadStatus==="loading"?t("載入中…"):saving?t("儲存中…"):null}
       </span>
