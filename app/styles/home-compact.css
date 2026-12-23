@@ -176,6 +176,8 @@
 
 /* Two explicit scopes; squad identity stays visible above its content. */
 .ds-app-shell .board-scope-switch { margin-top: var(--sp-2); }
+/* Two choices do not need the full content width on desktop. */
+@media (min-width: 821px) { .ds-app-shell .board-scope-switch { max-width: 24rem; } }
 .ds-app-shell .board-heading { min-width: 0; }
 .ds-app-shell .board-title { margin: 0; font-size: var(--fs-h2); letter-spacing: -.02em; }
 .ds-app-shell .board-sub { margin-top: var(--sp-1); }

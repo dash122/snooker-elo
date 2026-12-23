@@ -33,16 +33,16 @@
 .match-board .scoreline{margin-top:0}
 .match-board .scoreline.with-elo{row-gap:var(--sp-1)}
 .match-board:after{display:none}
-.match-summary-row{display:flex;align-items:center;min-height:0;margin-top:var(--sp-2);padding-bottom:0;color:var(--mint);font-size:var(--fs-caption)}
+.match-summary-row{display:flex;align-items:center;min-height:0;margin-top:var(--sp-2);padding-bottom:0;color:var(--ds-text-secondary);font-size:var(--fs-caption)}
 /* The whole card opens details. Share and the › indicator sit top-right, spaced apart so a tap
    meant for one doesn't land on the other; share is the bigger, distinct target, › stays quiet. */
 .match{cursor:pointer}
 .match:active:not(:has(button:active)){transform:scale(.99)}
 .match-top-actions{display:flex;flex:none;align-items:center;gap:var(--sp-3);margin-left:auto}
-.match .match-top .card-tool.share{width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);color:var(--ds-icon-muted)}
-.match .match-top .card-tool.details{width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);max-width:none;margin-right:calc(var(--sp-2) * -1);background:transparent;color:var(--ds-icon-muted)}
+.match .match-top .card-tool.share{width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);color:var(--ds-text-tertiary)}
+.match .match-top .card-tool.details{width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);max-width:none;margin-right:calc(var(--sp-2) * -1);background:transparent;color:var(--ds-text-tertiary)}
 .match-top .card-tool.details i{width:.5rem;height:.5rem;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateX(-.1rem) rotate(45deg)}
-.match:hover .match-top .card-tool.details{color:white}
+.match:hover .match-top .card-tool.details{color:var(--ds-text-primary)}
 
 /* Match detail sheet. */
 .ds-sheet.match-sheet{display:grid;gap:var(--sp-4);padding:0 0 var(--sp-5)}

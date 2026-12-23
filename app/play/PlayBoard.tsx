@@ -238,7 +238,8 @@ export default function PlayBoard(props: PlayBoardProps) {
             </>
           )}
 
-          <div className="play-publish-row"><SectionLabel sticky={false}>{t("約戰市集")}</SectionLabel><Button type="button" onClick={() => setComposer({ key: Date.now(), init: { date: data.date } })}>{t("發佈")}</Button></div>
+          {/* An empty day offers both actions in its empty state, so the publish row would only repeat one of them. */}
+          {!empty && <div className="play-publish-row"><SectionLabel sticky={false}>{t("約戰市集")}</SectionLabel><Button type="button" onClick={() => setComposer({ key: Date.now(), init: { date: data.date } })}>{t("發佈")}</Button></div>}
 
           {market.sessions.length > 0 && (
             <>
@@ -263,7 +264,8 @@ export default function PlayBoard(props: PlayBoardProps) {
 
           {empty && <EmptyState title={t("這天暫時沒有人約球")} description={t("發佈一場約戰，或公開你的有空時間。")} action={<div className="play-actions">
             {alternativeDay && <Button type="button" variant="secondary" onClick={() => pickDate(alternativeDay.date)}>{t("查看 {day} 的活動", { day: dayLabel(alternativeDay.date, data.tz, locale, today) })}</Button>}
-            <Button type="button" onClick={() => setComposer({ key: Date.now(), init: { mode: "want", date: data.date } })}>{t("我想打球")}</Button>
+            <Button type="button" variant="secondary" onClick={() => setComposer({ key: Date.now(), init: { mode: "want", date: data.date } })}>{t("我想打球")}</Button>
+            <Button type="button" onClick={() => setComposer({ key: Date.now(), init: { date: data.date } })}>{t("發佈約戰")}</Button>
           </div>} />}
         </>
       )}
