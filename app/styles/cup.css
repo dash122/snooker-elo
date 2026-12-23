@@ -417,3 +417,6 @@
 .match.is-cup .match-top .card-tool:is(.share,.details){color:rgba(255,255,255,.55)}
 .match.is-cup:hover .match-top .card-tool.details{color:white}
 .match.is-cup .match-summary-row{color:var(--ds-icon-muted)}
+.match.is-cup .match-net-breaks{color:var(--gold-on-dark)}
+.match.is-cup .match-team-roster button{border-color:var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand-secondary)}
+.match.is-cup .match-team-roster button:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:white}
