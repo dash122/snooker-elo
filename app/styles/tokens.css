@@ -49,6 +49,9 @@
     /* The two sides of a match in explanatory charts: stronger player and weaker player. Blue and orange
        stay apart under every common colour-vision deficiency and keep 3:1 against --ds-surface-primary. */
     --ds-series-strong:#2a78d6;--ds-series-weak:#eb6834;--ds-series-strong-wash:#dce9f9;--ds-series-weak-wash:#fbe3d8;
+    /* The object balls, as identity marks in 球會夜, 每月賽季 and the year wrap-up. */
+    --ds-ball-red:#b3202f;--ds-ball-yellow:#e4b92f;--ds-ball-green:#1f8a5a;--ds-ball-brown:#8a5a34;
+    --ds-ball-blue:#2d6fb5;--ds-ball-pink:#d9779b;--ds-ball-black:#1b2320;--ds-ball-white:#f2ede2;
     --ds-radius-control:.75rem;--ds-radius-card:1.25rem;--ds-radius-sheet:1.5rem;
     /* --- Elevation — six steps, one hue -----------------------------------
        Replaces ~60 hand-typed green drop shadows that had each been invented

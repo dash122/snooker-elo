@@ -11,7 +11,7 @@
     "declaration-property-value-allowed-list": [
       {
         "font-size": [
-          "/^var\\(--fs-(label|caption|sm|body|lead|h3|stat|h2|input|display|display-lg)\\)$/",
+          "/^var\\(--fs-(label|caption|sm|body|lead|h3|stat|h2|input|display|display-lg|score|score-lg)\\)$/",
           "inherit",
           "/^clamp\\(/"
         ]

@@ -20,7 +20,10 @@ export function AddToHomeScreen(){
     const visits=state.visits+1;
     write({...state,visits});
     if(!shouldPromptAddToHomeScreen({state,visits,now:Date.now()}))return;
-    const timer=window.setTimeout(()=>setOpen(true),4000); // let the page settle before interrupting
+    const timer=window.setTimeout(()=>{
+      // Let the page settle first, and never land on top of a sheet the member is already reading.
+      if(!document.querySelector("[data-overlay-backdrop]"))setOpen(true);
+    },4000);
     return()=>window.clearTimeout(timer);
   },[]);
 
