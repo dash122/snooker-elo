@@ -43,6 +43,7 @@ import "./styles/version-history.css";
 import "./styles/matches.css";
 import "./styles/match-scoreboard.css";
 import "./styles/match-tags.css";
+import "./styles/home-summary.css";
 import "./styles/segmented.css";
 import "./styles/profile-progress.css";
 import "./styles/player-profile.css";
