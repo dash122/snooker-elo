@@ -2348,4 +2348,7 @@ export const enStrings: Record<string, string> = {
   "賽後畫面：每場比賽後即時查看排名、對賽紀錄及下一個目標。": "After each match: see your ranking, head-to-head and next target straight away.",
   "球會夜：選好在場球友，連續記錄並查看今晚榜單。": "Club Night: pick who's here, record as you play and see tonight's table.",
   "每月賽季：進步最大、最高單桿、最多對手及最佳對手戲。": "Monthly Season: most improved, highest break, most opponents and best rivalry.",
+  "ELO 變動": "ELO Change",
+  "賽後 ELO": "ELO After",
+  "對賽勝場": "Head-to-Head Wins",
 };

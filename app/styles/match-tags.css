@@ -1,5 +1,5 @@
 /* 比賽標籤 — member-written tags on a match card, in the match sheet and on a player profile.
-   Light-surface tokens only: the card header is moving to a light surface. */
+   The match page restates the surface tokens for its dark ground (match-scoreboard.css). */
 
 .match-tag{display:inline-flex;align-items:center;gap:var(--sp-1);padding:var(--sp-1) var(--sp-2-5);border:1px solid var(--ds-border-subtle);border-radius:var(--radius-pill);background:var(--ds-surface-secondary);color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:650;line-height:1.3;white-space:nowrap}
 .match-tag b{color:var(--ds-text-tertiary);font-weight:800;font-variant-numeric:tabular-nums}
@@ -51,6 +51,6 @@
 
 @media(prefers-reduced-motion:reduce){.match-tags button.match-tag{transition:none}.match-tags button.match-tag:active{transform:none}}
 
-/* Cup ties keep their dark board, so the card strip switches to on-dark washes there. */
+/* On a card the strip sits on the dark scoreboard. */
 .match .match-tag-strip .match-tag{border-color:var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand)}
 .match .match-tag-strip .match-tag b{color:var(--ds-text-on-brand-secondary)}

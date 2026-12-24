@@ -133,21 +133,6 @@ export function CountUp({value}:{value:number}){
   return <>{shown}</>;
 }
 
-export function Scoreline({left,right,scoreLeft,scoreRight,eloLeft,eloRight,onLeftClick,onRightClick,animate=false}:{animate?:boolean;left:string;right:string;scoreLeft:number;scoreRight:number;eloLeft?:{before:number;after:number;delta:number};eloRight?:{before:number;after:number;delta:number};onLeftClick?:()=>void;onRightClick?:()=>void}) {
-  const t = useT();
-  const leftWins=scoreLeft>scoreRight,rightWins=scoreRight>scoreLeft,drawn=scoreLeft===scoreRight;
-  const side=(wins:boolean)=>drawn?"drawn":wins?"winner":"loser";
-  return <div className={`scoreline${eloLeft||eloRight?" with-elo":""}`} role="group" aria-label={t("{left} {scoreLeft} 比 {scoreRight} {right}{v}", {left, scoreLeft, scoreRight, right, v: drawn?t("，和局"):t("，{v} 勝", {v: leftWins?left:right})})}>
-    {onLeftClick?<button type="button" className={`scoreline-name ${side(leftWins)}`} onClick={onLeftClick}>{left}</button>:<span className={`scoreline-name ${side(leftWins)}`}>{left}</span>}
-    <b className={side(leftWins)}>{animate?<CountUp value={scoreLeft}/>:scoreLeft}</b>
-    <em aria-hidden="true">–</em>
-    <b className={side(rightWins)}>{animate?<CountUp value={scoreRight}/>:scoreRight}</b>
-    {onRightClick?<button type="button" className={`scoreline-name right ${side(rightWins)}`} onClick={onRightClick}>{right}</button>:<span className={`scoreline-name right ${side(rightWins)}`}>{right}</span>}
-    {eloLeft&&<small className={`scoreline-delta ${eloLeft.delta>=0?"positive":"negative"}`}>ELO {eloLeft.delta>=0?"+":""}{Math.round(eloLeft.delta)} <i aria-hidden="true">→</i> {Math.round(eloLeft.after)}</small>}
-    {eloRight&&<small className={`scoreline-delta right ${eloRight.delta>=0?"positive":"negative"}`}>ELO {eloRight.delta>=0?"+":""}{Math.round(eloRight.delta)} <i aria-hidden="true">→</i> {Math.round(eloRight.after)}</small>}
-  </div>;
-}
-
 /** The club's trophy mark, at whatever size its container gives it.
  *
  *  Drawn rather than typed, and defined once. An emoji would render as whichever colour emoji font
