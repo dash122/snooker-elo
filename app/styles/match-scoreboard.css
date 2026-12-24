@@ -14,17 +14,17 @@
 /* --- Card ------------------------------------------------------------------ */
 .match{cursor:pointer}
 .match:active:not(:has(button:active)){transform:scale(.99)}
-.match>.match-board{padding:var(--sp-2) var(--sp-4) var(--sp-2-5);box-shadow:inset 0 0 0 1px var(--ds-inverse-border)}
-.match .match-top{position:relative;justify-content:center;min-height:var(--sp-4-5);padding-inline:var(--sp-5)}
-.match .match-when{justify-content:center;gap:var(--sp-1) var(--sp-2);line-height:1.4;color:var(--ds-text-on-brand);font-weight:500}
-.match .match-top .card-tool.details{position:absolute;inset-block-start:calc(var(--sp-2) * -1);inset-inline-end:calc(var(--sp-3) * -1);width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);max-width:none;background:transparent;color:var(--ds-text-on-brand)}
+.match>.match-board{padding:var(--sp-2) var(--sp-4) var(--sp-3);box-shadow:inset 0 0 0 1px var(--ds-inverse-border)}
+.match .match-top{position:relative;justify-content:center;min-height:var(--sp-4-5);padding-inline:var(--control-sm)}
+.match .match-when{justify-content:center;line-height:1.4;color:var(--ds-text-on-brand);font-weight:500}
+.match .match-top .card-tool.details{position:absolute;inset-block-start:calc(var(--sp-2) * -1);inset-inline-end:calc(var(--sp-2) * -1);width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);max-width:none;background:transparent;color:var(--ds-text-on-brand)}
 .match .match-top .card-tool.details:hover{background:var(--ds-inverse-wash)}
 .match-top .card-tool.details i{width:.5rem;height:.5rem;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateX(-.1rem) rotate(45deg)}
 .match .match-board .pill{background:var(--ds-inverse-wash);color:var(--ds-text-on-brand)}
 .match.just-saved .match-board .just-saved-pill{background:var(--ds-accent-primary);color:var(--ds-text-on-accent)}
 
 .board-line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--sp-3)}
-.board-name{display:grid;gap:0;min-width:0;min-height:var(--control-md);align-content:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start}
+.board-name{display:grid;gap:var(--sp-1);min-width:0;min-height:var(--control-md);align-content:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start}
 .board-name.right{text-align:end}
 button.board-name{cursor:pointer}
 .board-name b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--fs-lead);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
@@ -35,11 +35,10 @@ button.board-name{cursor:pointer}
 .board-name small.positive{color:var(--ds-positive-soft)}
 .board-name small.negative{color:var(--match-negative-on-dark)}
 .board-name:focus-visible,.match-sheet__side:focus-visible{outline:2px solid var(--ds-focus);outline-offset:3px;border-radius:var(--radius-xs)}
-.match .match-net-breaks{color:var(--gold-on-dark);text-align:center}
+.match .match-net-breaks{margin:var(--sp-1-5) 0 0;line-height:1.4;color:var(--ds-text-on-brand);font-size:var(--fs-caption);font-weight:500;text-align:center}
 .match .match-tag-strip{justify-content:center}
 /* Keeps the cup and doubles chips clear of the gold box. */
 .match .board-line{margin-top:var(--sp-1)}
-.match-board .board-score{font-size:var(--fs-score)}
 :is(.match-board,.match-sheet__board) .match-team-roster button{border:1px solid var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand)}
 .match-team-roster .player-badge{white-space:nowrap;letter-spacing:-.04em}
 
@@ -119,7 +118,7 @@ b.match-sheet__side.winner::before,.match-sheet__side.winner b::before{content:"
   .match-sheet .ds-dialog-close,.match-sheet__share{inset-block-start:calc(var(--sp-3) + var(--ds-safe-top))}
 }
 /* On a phone the names need the width more than the digits do; the gold box carries the result. */
-@media(max-width:599px){.board-line{gap:var(--sp-2)}.board-score{gap:var(--sp-1-5)}.match-board .board-score{font-size:var(--fs-display-lg)}}
+@media(max-width:599px){.board-line{gap:var(--sp-2)}.board-score{gap:var(--sp-1-5)}.match-board .board-score{font-size:var(--fs-score)}}
 @media(max-width:380px){.match-sheet__board .board-score{font-size:var(--fs-score-lg)}}
 @keyframes match-odds-fill{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.match-sheet__odds-bar i{animation:none}}
