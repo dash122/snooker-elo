@@ -1,11 +1,10 @@
 import { createPortal } from "react-dom";
-import { Fragment,useEffect,useRef,useState,type CSSProperties } from "react";
-import { AVATAR_COLOURS,CountUp,CupMark,DEFAULT_AVATAR,PlayerBadge,avatarHex } from "../UiBits";
+import { Fragment,useEffect,useRef,useState } from "react";
+import { CountUp,CupMark,PlayerBadge } from "../UiBits";
 import { ShareGlyph } from "../ShareSheet";
 import { useT } from "../components/I18nProvider";
 import { Sheet } from "../components/ui/Overlay";
 import { Button,IconButton } from "../components/ui/Primitives";
-import { boardColours } from "../../lib/board-colours";
 import { groupBreaks } from "../../lib/breaks";
 import { isEntertainmentMode } from "../../lib/entertainment-match";
 import { calendarDateLabel } from "../../lib/i18n/format";
@@ -35,25 +34,20 @@ function shortMatchDate(playedOn:string,locale:Locale){
   return calendarDateLabel(y,mo,d.slice(0,2),locale,Number(y)!==new Date().getFullYear());
 }
 
-const PALETTE=AVATAR_COLOURS.map(option=>option.id);
 const signed=(value:number)=>{const rounded=Math.round(value);return rounded>0?`+${rounded}`:rounded<0?`−${Math.abs(rounded)}`:"0"};
 const outcome=(own:number,other:number)=>own===other?"drawn":own>other?"winner":"loser";
 
-type Side={key:"A"|"B";label:string;members:string[];player?:Player;colour:string;score:number;result:string;before:number;after:number;delta:number};
+type Side={key:"A"|"B";label:string;members:string[];player?:Player;score:number;result:string;before:number;after:number;delta:number};
 
 function matchSides(match:Match,data:AppState,name:(id:string)=>string):[Side,Side]{
   const doubles=isEntertainmentMode(match.mode),find=(id:string)=>data.players.find(player=>player.id===id);
-  const [colourA,colourB]=boardColours(find(match.a)??{id:match.a},find(match.b)??{id:match.b},PALETTE,DEFAULT_AVATAR);
   return [
-    {key:"A",label:doubles?teamLabel(match,data,"A"):name(match.a),members:teamMemberIds(match,"A"),player:find(match.a),colour:colourA,
+    {key:"A",label:doubles?teamLabel(match,data,"A"):name(match.a),members:teamMemberIds(match,"A"),player:find(match.a),
       score:match.scoreA,result:outcome(match.scoreA,match.scoreB),before:match.beforeA,after:match.afterA,delta:match.deltaA},
-    {key:"B",label:doubles?teamLabel(match,data,"B"):name(match.b),members:teamMemberIds(match,"B"),player:find(match.b),colour:colourB,
+    {key:"B",label:doubles?teamLabel(match,data,"B"):name(match.b),members:teamMemberIds(match,"B"),player:find(match.b),
       score:match.scoreB,result:outcome(match.scoreB,match.scoreA),before:match.beforeB,after:match.afterB,delta:match.deltaB??-match.deltaA},
   ];
 }
-
-/** Both sides' colours, read by the glow and the forecast bar in match-scoreboard.css. */
-const boardStyle=([a,b]:[Side,Side])=>({"--side-a":avatarHex(a.colour),"--side-b":avatarHex(b.colour)}) as CSSProperties;
 
 function scoreLabel(t:Translator,[a,b]:[Side,Side]){
   const v=a.score===b.score?t("，和局"):t("，{v} 勝", {v: a.score>b.score?a.label:b.label});
@@ -71,7 +65,7 @@ function TeamRosters({sides,players,name,onPlayer}:{sides:[Side,Side];players:Pl
 
 type MatchCardProps={data:AppState;match:Match;canManage:boolean;name:(id:string)=>string;onPlayer:(id:string)=>void;onEdit:(m:Match)=>void;onVoid:(m:Match)=>void;onShare:(m:Match)=>void};
 
-/** A result as a scoreboard: the frame count leads, and each side lights the board in its own colour.
+/** A result as a scoreboard: the frame count leads, and the winner's sits in the gold box.
  *  Everything past who, how many and the ELO swing lives on the match page one tap away. */
 export function MatchCard({highlighted=false,...props}:MatchCardProps&{highlighted?:boolean}) {
   const {data,match:m,name,onPlayer}=props;
@@ -90,12 +84,12 @@ export function MatchCard({highlighted=false,...props}:MatchCardProps&{highlight
     // The whole card opens the match page; the › button below is the visible cue and the keyboard
     // route. Player names keep their own meaning.
     onClick={event=>{if(!(event.target as HTMLElement).closest("button,a,input,select,textarea"))setOpen(true)}}>
-    <div className="match-board" style={boardStyle(sides)}>
+    <div className="match-board">
       <div className="match-top"><span className="match-when"><time dateTime={m.playedOn} title={m.playedOn}>{shortMatchDate(m.playedOn,t.locale)}</time>{cup&&<small className={`match-cup-badge${cup.round?" has-round":""}`} title={cup.round?`${cup.name} · ${cup.round}`:cup.name}><CupMark/>{cup.round&&<b>{cup.round}</b>}<span>{cup.name}</span></small>}{doubles&&<small className="match-entertainment-badge">{t("潮拍 2v2 · 不計 ELO")}</small>}{highlighted&&<span className="pill just-saved-pill">{t("剛剛記錄")}</span>}{m.status==="void"&&<span className="pill">{t("已作廢")}</span>}{m.entryMode==="aggregate"&&<span className="pill muted">{t("歷史匯總")}</span>}</span>
         <IconButton className="card-tool details" label={t("查看比賽詳情")} aria-haspopup="dialog" onClick={()=>setOpen(true)}><i aria-hidden="true"/></IconButton></div>
       <div className="board-line" role="group" aria-label={scoreLabel(t,sides)}>
         {sides.map(side=>{
-          const text=<><b>{side.label}</b>{!doubles&&<small>ELO {signed(side.delta)}</small>}</>;
+          const text=<><b>{side.label}</b>{!doubles&&<small className={side.delta<0?"negative":"positive"}>ELO {signed(side.delta)}</small>}</>;
           return <Fragment key={side.key}>{side.key==="B"&&<Score sides={sides}/>}
             {doubles?<span className={`board-name ${side.result}${side.key==="B"?" right":""}`}>{text}</span>
               :<button type="button" className={`board-name ${side.result}${side.key==="B"?" right":""}`} onClick={()=>onPlayer(side.members[0])}>{text}</button>}</Fragment>;
@@ -130,18 +124,18 @@ function MatchPage({data,match:m,canManage,name,onPlayer,onEdit,onVoid,onShare,s
   ];
   const leave=(then:(match:Match)=>void)=>()=>{onClose();then(m)};
   return <Sheet open title={t("{leftLabel} 對 {rightLabel}", {leftLabel:a.label,rightLabel:b.label})} onClose={onClose} className={`match-sheet${cup?" is-cup":""}`}>
-    <div className="match-sheet__board" style={boardStyle(sides)}>
+    <div className="match-sheet__board">
       {m.status!=="void"&&<IconButton type="button" className="match-sheet__share" label={t("分享")} onClick={leave(onShare)}><ShareGlyph kind="share"/></IconButton>}
       <p className="match-sheet__meta"><time dateTime={m.playedOn}>{m.playedOn}</time>{cup&&<span>{cup.round?`${cup.name} · ${cup.round}`:cup.name}</span>}{doubles&&<span>{t("潮拍 2v2 · 不計 ELO")}</span>}{m.status==="void"&&<span>{t("已作廢")}</span>}</p>
       <div role="group" aria-label={scoreLabel(t,sides)}><Score animate sides={sides}/></div>
       <div className="match-sheet__sides">{sides.map(side=>doubles
-        ?<b key={side.key} className="match-sheet__side">{side.label}</b>
-        :<button type="button" key={side.key} className="match-sheet__side" onClick={()=>onPlayer(side.members[0])} aria-label={t("查看 {v} 的球員卡", {v: side.label})}><PlayerBadge player={{short:side.player?.short,avatar:side.player?.avatar,colour:side.colour}}/><b>{side.label}</b></button>)}</div>
+        ?<b key={side.key} className={`match-sheet__side ${side.result}`}>{side.label}</b>
+        :<button type="button" key={side.key} className={`match-sheet__side ${side.result}`} onClick={()=>onPlayer(side.members[0])} aria-label={t("查看 {v} 的球員卡", {v: side.label})}><PlayerBadge player={side.player??{short:"?"}}/><b>{side.label}</b></button>)}</div>
       {doubles&&<TeamRosters sides={sides} players={data.players} name={name} onPlayer={onPlayer}/>}
       {whitewash&&<span className="match-sheet__tag">{t("完勝")}</span>}
     </div>
     {doubles?<p className="match-sheet__note">{t("娛樂賽記錄；不影響四位球員的 ELO 或統計。")}</p>:<div className="match-sheet__facts">
-      <div className="match-sheet__odds" style={boardStyle(sides)}><span className="match-sheet__label">{t("預測局數比例")}</span>
+      <div className="match-sheet__odds"><span className="match-sheet__label">{t("預測局數比例")}</span>
         <div className="match-sheet__odds-legend"><b>{share}%</b><b>{100-share}%</b></div>
         <div className="match-sheet__odds-bar" role="img" aria-label={`${a.label} ${share}% · ${b.label} ${100-share}%`}><i style={{width:`${share}%`}}/><i/></div></div>
       <dl>{facts.map(fact=><div key={fact.label}><dt>{fact.label}</dt><dd><span className="ds-sr-only">{a.label} </span>{fact.a}</dd><dd><span className="ds-sr-only">{b.label} </span>{fact.b}</dd></div>)}</dl>

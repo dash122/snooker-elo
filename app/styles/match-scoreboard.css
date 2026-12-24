@@ -1,18 +1,14 @@
 /* The match scoreboard: the card in every match list and the match page it opens.
-   `--side-a` and `--side-b` are set by app/home/MatchCard.tsx from the two players' colours. */
+   The board is one plain dark ground so names read the same on every card; gold means the winner. */
 
 /* --- The board, shared by the card and the page ---------------------------- */
-.match-board,.match-sheet__board{position:relative;isolation:isolate;color:var(--ds-text-on-brand);background:linear-gradient(135deg,var(--baize) 0%,var(--baize-deep) 100%)}
-/* The glow sits under the text and over the board, so a cup tie keeps its charcoal behind it. */
-.match-board::before,.match-sheet__board::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(circle at 0% 50%,var(--side-a),transparent 62%),radial-gradient(circle at 100% 50%,var(--side-b),transparent 62%)}
-.match.is-cup .match-board::before,.match-sheet.is-cup .match-sheet__board::before{opacity:.62}
-.match.void .match-board::before{opacity:.3}
+.match-board,.match-sheet__board{position:relative;color:var(--ds-text-on-brand);background:linear-gradient(135deg,var(--baize) 0%,var(--baize-deep) 100%)}
 .match-board:after{display:none}
 
-.board-score{display:flex;align-items:center;justify-content:center;gap:var(--sp-3);font-family:var(--font-display);font-size:var(--fs-score-lg);line-height:1;font-variant-numeric:tabular-nums}
-.board-score b{font-weight:600}
-.board-score .loser{opacity:.55}
+.board-score{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);font-family:var(--font-display);font-size:var(--fs-score-lg);line-height:1;font-variant-numeric:tabular-nums}
+.board-score b{min-width:1.05em;padding:.04em .16em .08em;border-radius:.16em;font-weight:600;text-align:center}
+.board-score .winner{background:var(--ball-yellow);color:var(--baize-deep)}
+.board-score .loser{color:var(--ds-text-muted-teal)}
 .board-score>i{width:.16em;height:.045em;border-radius:var(--radius-pill);background:currentColor;opacity:.45}
 
 /* --- Card ------------------------------------------------------------------ */
@@ -33,6 +29,11 @@
 button.board-name{cursor:pointer}
 .board-name b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--fs-lead);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .board-name small{font-family:var(--font-display);font-size:var(--fs-body);font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
+.board-name.winner b{font-weight:900}
+:is(.board-name,.match-sheet__side):is(.loser,.drawn){color:var(--ds-text-on-brand-secondary)}
+.board-name.loser b{font-weight:500}
+.board-name small.positive{color:var(--ds-positive-soft)}
+.board-name small.negative{color:var(--match-negative-on-dark)}
 .board-name:focus-visible,.match-sheet__side:focus-visible{outline:2px solid var(--ds-focus);outline-offset:3px;border-radius:var(--radius-xs)}
 .match .match-net-breaks{margin:var(--sp-2) 0 0;color:var(--ds-text-on-brand);font-size:var(--fs-caption);font-weight:500;text-align:center}
 .match .match-tag-strip{justify-content:center}
@@ -64,13 +65,18 @@ button.board-name{cursor:pointer}
 .match-sheet__share .share-glyph{border-radius:0;background:none;color:inherit}
 .match-sheet__meta{min-height:var(--control-md);margin:0;padding:var(--sp-2-5) calc(var(--control-md) + var(--sp-1)) 0;font-size:var(--fs-sm);text-align:center}
 .match-sheet__meta span::before{content:" · "}
-.match-sheet__board .board-score{gap:var(--sp-5-5);font-size:var(--fs-score-hero)}
+.match-sheet__board .board-score{gap:var(--sp-3);font-size:var(--fs-score-hero)}
 .match-sheet__sides{display:flex;justify-content:space-between;gap:var(--sp-4)}
 .match-sheet__side{display:grid;flex:0 1 9rem;justify-items:center;align-content:start;gap:var(--sp-2);min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center}
 button.match-sheet__side{cursor:pointer}
+b.match-sheet__side{display:block}
 .match-sheet__side .player-badge{display:grid;place-items:center;width:4.5rem;height:4.5rem;overflow:hidden;border-radius:50%;box-shadow:0 0 0 3px var(--ds-text-on-brand);color:var(--ds-text-on-brand);font-size:var(--fs-h3);font-style:normal;font-weight:700}
 .match-sheet__side .player-badge img{width:100%;height:100%;object-fit:cover}
 .match-sheet__side b,b.match-sheet__side{font-size:var(--fs-h3);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.match-sheet__side.winner .player-badge{box-shadow:0 0 0 4px var(--ball-yellow)}
+.match-sheet__side.loser .player-badge{box-shadow:0 0 0 2px var(--ds-inverse-border)}
+b.match-sheet__side.winner::before,.match-sheet__side.winner b::before{content:"♛ " / "";color:var(--ball-yellow)}
+.match-sheet__side.loser b,b.match-sheet__side.loser{font-weight:500}
 .match-sheet__tag{justify-self:center;padding:var(--sp-1) var(--sp-3);border-radius:var(--radius-pill);background:var(--ds-accent-primary);color:var(--ds-text-on-accent);font-size:var(--fs-caption);font-weight:700}
 .match-sheet.is-cup .match-sheet__board{background:radial-gradient(circle at 52% -30%,rgba(238,222,181,.16),transparent 50%),linear-gradient(135deg,#202528 0%,#0d1012 46%,#171b1d 72%,#050607 100%);box-shadow:inset 0 -1px 0 rgba(225,211,174,.3)}
 .match-sheet.is-cup .match-sheet__meta{color:var(--ds-accent-soft)}
@@ -81,8 +87,8 @@ button.match-sheet__side{cursor:pointer}
 .match-sheet__odds-legend{display:flex;justify-content:space-between;font-family:var(--font-display);font-size:var(--fs-h2);line-height:1.2;font-variant-numeric:tabular-nums}
 .match-sheet__odds-legend b{font-weight:600}
 .match-sheet__odds-bar{display:flex;gap:var(--sp-1);height:.625rem}
-.match-sheet__odds-bar i{border-radius:var(--radius-pill);background:color-mix(in srgb,var(--side-a) 55%,white);transform-origin:left;animation:match-odds-fill 900ms var(--ds-ease-toggle) both .2s}
-.match-sheet__odds-bar i+i{flex:1;background:color-mix(in srgb,var(--side-b) 55%,white);transform-origin:right}
+.match-sheet__odds-bar i{border-radius:var(--radius-pill);background:var(--ds-text-on-brand);transform-origin:left;animation:match-odds-fill 900ms var(--ds-ease-toggle) both .2s}
+.match-sheet__odds-bar i+i{flex:1;background:var(--ds-text-muted-teal);transform-origin:right}
 .match-sheet__facts dl{margin:0}
 .match-sheet__facts dl>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--sp-3);padding-block:var(--sp-3);border-top:1px solid var(--ds-border-subtle)}
 .match-sheet__facts dl>div:last-child{border-bottom:1px solid var(--ds-border-subtle)}
@@ -109,7 +115,8 @@ button.match-sheet__side{cursor:pointer}
   .match-sheet__board{padding-top:calc(var(--sp-3) + var(--ds-safe-top))}
   .match-sheet .ds-dialog-close,.match-sheet__share{inset-block-start:calc(var(--sp-3) + var(--ds-safe-top))}
 }
-/* A two-digit score and a long name do not both fit a narrow phone at full size. */
-@media(max-width:380px){.board-line,.board-score{gap:var(--sp-2)}.match-board .board-score{font-size:var(--fs-score)}}
+/* On a phone the names need the width more than the digits do; the gold box carries the result. */
+@media(max-width:599px){.board-line{gap:var(--sp-2)}.board-score{gap:var(--sp-1-5)}.match-board .board-score{font-size:var(--fs-score)}}
+@media(max-width:380px){.match-sheet__board .board-score{font-size:var(--fs-score-lg)}}
 @keyframes match-odds-fill{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.match-sheet__odds-bar i{animation:none}}
