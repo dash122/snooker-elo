@@ -6,7 +6,7 @@ import { SquadIntro,defaultSquadId,type MySquad } from "../Squads";
 import { isEntertainmentMode } from "../../lib/entertainment-match";
 import { breakNudge,type BreakNudge } from "../../lib/break-nudge";
 import { useT } from "../components/I18nProvider";
-import { Button,SegmentedControl,Skeleton,Surface } from "../components/ui/Primitives";
+import { Skeleton,Surface } from "../components/ui/Primitives";
 import { TabList,TabPanel } from "../components/ui/Tabs";
 import { msg } from "../../lib/i18n/translate";
 import { Menu } from "../components/ui/Menu";
@@ -14,6 +14,7 @@ import { monthShortLabel,monthYearLabel } from "../../lib/i18n/format";
 import type { Translator } from "../../lib/i18n/translate";
 import { type Player,type Match,type AppState,games,suggestedHandicap,trailingStat,sortPlayers,matchMode,eloTrendSeries,recentDeltaDays,today,thirtyDaysAgo,isInPastThirtyDays,isInPastTenDays } from "./model";
 import { shiftMonth } from "./Matches";
+import { HomeBanner } from "./HomeSummary";
 
 
 export type BreakRecord={player:Player;opponent:string;value:number;date:string;createdAt:string;key:string};
@@ -88,17 +89,6 @@ export function breakNudgeCopy(t: Translator, nudge:BreakNudge){
     case "open":return {big:t("任何"),title:t("近30日單桿榜尚餘 {openSlots} 位", {openSlots: nudge.openSlots}),sub:t("任何單桿即可上榜"),hint:t("任何單桿即可上榜")};
   }
 }
-/* A welcome-back line inside the hero rather than an alert under it: a quiet greeting whose second
-   half is the day's high-break target, and that opens the 30-day break board. */
-export function HeroWelcome({name,nudge,onOpen}:{name:string;nudge:BreakNudge;onOpen:()=>void}){
-  const t = useT();
-  const copy=breakNudgeCopy(t, nudge);
-  return <button type="button" className="hero-welcome" onClick={onOpen}>
-    <span className="hero-welcome-name">{t("歡迎回來，{name}", {name})}</span>
-    <span className="hero-welcome-line"><b>{copy.title}</b>{copy.sub&&<small>{copy.sub}</small>}</span>
-    <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>
-  </button>;
-}
 export type BoardScope={squads:MySquad[];onSelect:(id:string|null)=>void;onMore:()=>void;onManage:()=>void;onCreate:()=>void;isAdmin:boolean};
 export const BREAK_VIEWS=[{value:"players",label:msg("球員最高")},{value:"overall",label:msg("歷史")},{value:"recent",label:msg("近30日")},{value:"monthly",label:msg("每月")}] as const;
 export type BreakView=typeof BREAK_VIEWS[number]["value"];
@@ -112,17 +102,32 @@ export const ClearIcon=()=><svg aria-hidden="true" viewBox="0 0 16 16" width="12
 export function FilterChip({label,clearLabel,onClear}:{label:ReactNode;clearLabel:string;onClear:()=>void}){
   return <button type="button" className="board-chip" aria-label={clearLabel} onClick={onClear}><span>{label}</span><ClearIcon/></button>;
 }
-export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlayer,onMatch,onRivalry,onClubScope,season,seasonRequest}:{season:ReactNode;seasonRequest:string|null;ranked:Player[];data:AppState;ownPlayerId?:string;squad:MySquad|null;scope:BoardScope;onClubScope:()=>void;onRecord:()=>void;onPlayer:(p:Player)=>void;onMatch:(match:Match)=>void;onRivalry:(first:Player,second:Player)=>void}) {
-  const homeTabsId=useId();
+/** Places gained or lost per player once the given matches are taken back out of today's table. */
+function rankMovement(table:Player[],recent:Match[]){
+  const before=table.map(p=>({id:p.id,name:p.name,rating:p.rating-recent.reduce((sum,m)=>m.a===p.id?sum+m.deltaA:m.b===p.id?sum-m.deltaA:sum,0)}))
+    .sort((a,b)=>b.rating-a.rating||a.name.localeCompare(b.name));
+  const priorRank=new Map(before.map((p,i)=>[p.id,i+1]));
+  return new Map(table.map((p,i)=>[p.id,(priorRank.get(p.id)??i+1)-(i+1)]));
+}
+export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlayer,onMatch,onRivalry,season,seasonRequest,news}:{news:ReactNode;season:ReactNode;seasonRequest:string|null;ranked:Player[];data:AppState;ownPlayerId?:string;squad:MySquad|null;scope:BoardScope;onRecord:()=>void;onPlayer:(p:Player)=>void;onMatch:(match:Match)=>void;onRivalry:(first:Player,second:Player)=>void}) {
+  const homeTabsId=useId(),squadTabsId=useId();
   const t = useT();
   const [squadIntro,setSquadIntro]=useState(false);
-  const [sort,setSort]=useState<SortKey>("rank"),[dir,setDir]=useState<"asc"|"desc">("asc"),[breakView,setBreakView]=useState<BreakView>("players"),[homeViewRaw,setHomeView]=useState<"ranking"|"breaks"|"recent"|"season"|"squad"|"matrix">(seasonRequest?"season":"ranking"),[query,setQuery]=useState("");
+  const [sort,setSort]=useState<SortKey>("rank"),[dir,setDir]=useState<"asc"|"desc">("asc"),[breakView,setBreakView]=useState<BreakView>("players"),[clubView,setClubView]=useState<"ranking"|"breaks"|"recent"|"season">(seasonRequest?"season":"ranking"),[squadView,setSquadView]=useState<"ranking"|"squad"|"matrix">("ranking"),[query,setQuery]=useState("");
   // A shared season link or the month-end highlight asks for the season view; each request is a new month.
   const [seenRequest,setSeenRequest]=useState(seasonRequest);
-  if(seasonRequest!==seenRequest){setSeenRequest(seasonRequest);if(seasonRequest)setHomeView("season")}
-  const homeView=(squad?["ranking","squad","matrix"]:["ranking","season","breaks","recent"]).includes(homeViewRaw)?homeViewRaw:"ranking";
+  if(seasonRequest!==seenRequest){setSeenRequest(seasonRequest);if(seasonRequest)setClubView("season")}
+  // 球隊 is one of the home tabs; a squad's own views live inside it.
+  const homeView=squad||squadIntro?"squad":clubView;
+  const showHomeView=(value:string)=>{
+    setQuery("");
+    if(value!=="squad"){setSquadIntro(false);if(squad)scope.onSelect(null);setClubView(value as typeof clubView);return}
+    if(squad||squadIntro)return;
+    setSquadView("ranking");
+    const id=defaultSquadId(scope.squads);
+    if(id)scope.onSelect(id);else setSquadIntro(true);
+  };
   const confirmed=data.matches.filter(m=>m.status==="confirmed");
-  const month=confirmed.filter(m=>m.playedOn.slice(0,7)===today.slice(0,7)).length,total=confirmed.length;
   // A squad view is the same table filtered to its members, re-ranked among themselves.
   const squadIds=useMemo(()=>squad?new Set(squad.members.map(member=>member.playerId)):null,[squad]);
   const squadRecordById=useMemo(()=>squadIds?squadRecords(data.matches,squadIds):null,[squadIds,data.matches]);
@@ -149,13 +154,7 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
   const movement=useMemo(()=>{
     const recent=confirmed.filter(m=>squad?isInPastThirtyDays(m.playedOn):isInPastTenDays(m.playedOn));
     if(!recent.length)return {map:new Map<string,number>(),active:false};
-    const before=visibleRanked.map(p=>{
-      const swing=recent.filter(m=>m.a===p.id||m.b===p.id)
-        .reduce((sum,m)=>sum+(m.a===p.id?m.deltaA:-m.deltaA),0);
-      return {id:p.id,rating:p.rating-swing,name:p.name};
-    }).sort((a,b)=>b.rating-a.rating||a.name.localeCompare(b.name));
-    const priorRank=new Map(before.map((p,i)=>[p.id,i+1]));
-    return {map:new Map(visibleRanked.map((p,i)=>[p.id,(priorRank.get(p.id)??i+1)-(i+1)])),active:true};
+    return {map:rankMovement(visibleRanked,recent),active:true};
   },[confirmed,visibleRanked,squad]);
   const breakRecords=useMemo(()=>{
     const playerById=new Map(data.players.map(player=>[player.id,player]));
@@ -176,47 +175,11 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
   const nudge=useMemo(()=>ownPlayerId&&data.players.some(player=>player.id===ownPlayerId)
     ?breakNudge(breakRecords.recent.map(record=>({playerId:record.player.id,value:record.value,date:record.date})),ownPlayerId,today):null,[breakRecords.recent,data.players,ownPlayerId]);
   const ownPlayer=ownPlayerId?data.players.find(player=>player.id===ownPlayerId):undefined;
-  const openNudge=()=>{setBreakView("recent");setHomeView("breaks");if(squad)onClubScope()};
   const sortBy=(key:SortKey)=>{if(sort===key)setDir(x=>x==="asc"?"desc":"asc");else{setSort(key);setDir(key==="rank"||key==="name"?"asc":"desc")}};
-  /* A compact hero: one headline line, the welcome-back nudge when there is one, and the club's numbers
-     as a single quiet row. The record action stays for wide screens; on phones the bottom bar's ＋ owns it. */
-  return <><section className="hero home-hero"><div><h1>{t("讓每一局，")}<span>{t("都推動進步。")}</span></h1>
-      {nudge&&ownPlayer&&<HeroWelcome name={ownPlayer.name} nudge={nudge} onOpen={openNudge}/>}
-      <div className="podium-stats">
-        <span><b>{ranked.length}</b><small>{t("活躍球員")}</small></span>
-        <span><b>{month}</b><small>{t("本月比賽")}</small></span>
-        <span><b>{total}</b><small>{t("歷來總場數")}</small></span>
-      </div>
-    </div><Button className="hero-action" onClick={onRecord}><span aria-hidden="true" className="hero-action-icon">＋</span><b>{t("記錄新賽果")}</b><small>{t("更新排名與近期狀態")}</small></Button></section>
-    <div className="board-scope-switch">
-      <SegmentedControl label={t("檢視範圍")} value={squad||squadIntro?"squad":"club"}
-        items={[{value:"club",label:t("全會")},{value:"squad",label:t("球隊")}]}
-        onChange={value=>{setQuery("");setHomeView("ranking");if(value==="club"){setSquadIntro(false);scope.onSelect(null)}else{const id=defaultSquadId(scope.squads);if(id)scope.onSelect(id);else setSquadIntro(true)}}}/>
-    </div>
-    {squadIntro&&!squad?<SquadIntro signedIn={Boolean(ownPlayerId)} isAdmin={scope.isAdmin} onBrowse={scope.onMore} onCreate={scope.onCreate} onClub={()=>{setSquadIntro(false);scope.onSelect(null)}}/>:<>
-    {squad&&<div className="board-head">
-      <div className="board-heading">
-      <Menu className="board-scope" label={t("切換球隊")} align="start" triggerClassName="board-scope__trigger"
-        trigger={()=><><span className="board-scope__title">{squad.name}</span><ChevronDown/></>}
-        sections={[
-          {title:t("我的球隊"),items:scope.squads.map(item=>({key:item.id,label:item.name,checked:squad.id===item.id,detail:t("{count} 位隊員", {count:item.memberCount}),onSelect:()=>{setQuery("");scope.onSelect(item.id)}}))},
-          {items:[{key:"more",label:t("瀏覽所有球隊"),onSelect:scope.onMore}]},
-        ]}/>
-      <p className="board-sub">{t("{count} 位隊員", {count:squad.memberCount})}</p>
-      </div>
-      {(squad.role||scope.isAdmin)&&<button type="button" className="ds-button ds-button--secondary board-manage" onClick={scope.onManage}><GearIcon/><span>{squad.role==="host"?t("管理球隊"):t("球隊資料")}</span></button>}
-    </div>}
-    <TabList id={homeTabsId} as="nav" className="page-tabs home-view-nav board-view-tabs" label={squad?t("球隊內容"):t("首頁內容")} value={homeView} onChange={value=>setHomeView(value as typeof homeView)} items={squad?[
-      {value:"ranking",label:<span>{t("排行榜")}</span>},
-      {value:"squad",label:<span>{t("數據")}</span>},
-      {value:"matrix",label:<span>{t("對賽矩陣")}</span>},
-    ]:[
-      {value:"ranking",label:<span>{t("排行榜")}</span>},
-      {value:"season",label:<span>{t("賽季")}</span>},
-      {value:"breaks",label:<span>{t("最高單桿")}</span>},
-      {value:"recent",label:<span>{t("數據")}</span>},
-    ]}/>
-    <TabPanel id={homeTabsId} value="ranking" active={homeView==="ranking"}>
+  // The member's own standing is always the club one, even while a squad's table is open below.
+  const ownRank=ownPlayer?ranked.findIndex(player=>player.id===ownPlayer.id)+1:0;
+  const ownMove=useMemo(()=>ownPlayerId?rankMovement(ranked,confirmed.filter(m=>isInPastTenDays(m.playedOn))).get(ownPlayerId)??0:0,[ownPlayerId,ranked,confirmed]);
+  const ranking=<>
     <section className={`home-view-panel ranking-panel${squad?" squad-scope":""}`} aria-labelledby="ranking-title">
       <h2 id="ranking-title" className="ds-sr-only">{t("目前排名")}</h2>
     <div className="board-toolbar">
@@ -244,8 +207,18 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
         {trailing?<span className="elo"><b className={trailing.cls}>{trailing.big}</b><small>{trailing.sub}</small></span>
         :<span className="elo"><b>{Math.round(p.rating)}</b><small className={swing>=0?"positive":"negative"}>{swing>=0?"+":""}{Math.round(swing)}</small><em className="elo-suggested">{suggested}</em></span>}</button>})}
 </>}</Surface>
-    </section></TabPanel>
-    {!squad&&<TabPanel id={homeTabsId} value="breaks" active={homeView==="breaks"} as="section" className="home-view-panel break-records-panel">
+    </section></>;
+  return <><HomeBanner own={ownPlayer&&ownRank>0?{player:ownPlayer,rank:ownRank,move:ownMove,swing:recentDeltaDays(ownPlayer,data,10)}:null} playerCount={ranked.length} monthCount={confirmed.filter(m=>m.playedOn.slice(0,7)===today.slice(0,7)).length} onOwn={onPlayer} onRecord={onRecord}/>
+    {news}
+    <TabList id={homeTabsId} as="nav" className="page-tabs home-view-nav board-view-tabs" label={t("首頁內容")} value={homeView} onChange={showHomeView} items={[
+      {value:"ranking",label:<span>{t("排行榜")}</span>},
+      {value:"season",label:<span>{t("賽季")}</span>},
+      {value:"breaks",label:<span>{t("最高單桿")}</span>},
+      {value:"recent",label:<span>{t("數據")}</span>},
+      {value:"squad",label:<span>{t("球隊")}</span>},
+    ]}/>
+    <TabPanel id={homeTabsId} value="ranking" active={homeView==="ranking"}>{ranking}</TabPanel>
+    <TabPanel id={homeTabsId} value="breaks" active={homeView==="breaks"} as="section" className="home-view-panel break-records-panel">
       <h2 id="break-records-title" className="ds-sr-only">{t("最高單桿紀錄")}</h2>
     <div className="board-head">
       <div className="board-heading">
@@ -256,12 +229,33 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
     </div>
       {breakView==="monthly"?<MonthlyBreakChart months={breakRecords.monthly}/>:<>{breakView==="recent"&&nudge&&breakNudgeCopy(t, nudge).hint&&<p className="break-nudge-hint">{breakNudgeCopy(t, nudge).hint}</p>}<BreakRankList records={displayedBreaks}/>
       <p className="chart-summary">{breakView==="players"?t("每位球員只顯示其最高單桿。"):breakView==="overall"?t("按所有已確認賽事的單桿記錄排名，同一球員可重複上榜。"):t("{thirtyDaysAgo} 至 {today} 的最高單桿，每位球員只顯示其最高單桿。", {thirtyDaysAgo, today})}</p></>}
-    </TabPanel>}
-    {squad&&<>
-    <TabPanel id={homeTabsId} value="squad" active={homeView==="squad"}><SquadStatsPanel squad={squad} players={data.players} matches={data.matches} ownPlayerId={ownPlayerId} onPlayer={id=>{const player=data.players.find(p=>p.id===id);if(player)onPlayer(player)}} onPair={(first,second)=>{const one=data.players.find(p=>p.id===first),two=data.players.find(p=>p.id===second);if(one&&two)onRivalry(one,two)}}/><TrendSection players={ranked.filter(p=>squadIds?.has(p.id))} data={data}/></TabPanel>
-    <TabPanel id={homeTabsId} value="matrix" active={homeView==="matrix"}><HeadToHeadMatrix squad={squad} data={data} ownPlayerId={ownPlayerId} onOpenPair={(first,second)=>{const one=data.players.find(p=>p.id===first),two=data.players.find(p=>p.id===second);if(one&&two)onRivalry(one,two)}}/></TabPanel></>}
-    {!squad&&<TabPanel id={homeTabsId} value="season" active={homeView==="season"}>{season}</TabPanel>}
-    {!squad&&<TabPanel id={homeTabsId} value="recent" active={homeView==="recent"}><TrendSection players={ranked} data={data}/><ThirtyDayStats data={data} onPlayer={onPlayer} onMatch={onMatch} onRivalry={onRivalry}/></TabPanel>}</>}</>;
+    </TabPanel>
+    <TabPanel id={homeTabsId} value="season" active={homeView==="season"}>{season}</TabPanel>
+    <TabPanel id={homeTabsId} value="recent" active={homeView==="recent"}><TrendSection players={ranked} data={data}/><ThirtyDayStats data={data} onPlayer={onPlayer} onMatch={onMatch} onRivalry={onRivalry}/></TabPanel>
+    <TabPanel id={homeTabsId} value="squad" active={homeView==="squad"}>
+    {!squad?<SquadIntro signedIn={Boolean(ownPlayerId)} isAdmin={scope.isAdmin} onBrowse={scope.onMore} onCreate={scope.onCreate} onClub={()=>showHomeView("ranking")}/>:<>
+    <div className="board-head">
+      <div className="board-heading">
+      <Menu className="board-scope" label={t("切換球隊")} align="start" triggerClassName="board-scope__trigger"
+        trigger={()=><><span className="board-scope__title">{squad.name}</span><ChevronDown/></>}
+        sections={[
+          {title:t("我的球隊"),items:scope.squads.map(item=>({key:item.id,label:item.name,checked:squad.id===item.id,detail:t("{count} 位隊員", {count:item.memberCount}),onSelect:()=>{setQuery("");scope.onSelect(item.id)}}))},
+          {items:[{key:"more",label:t("瀏覽所有球隊"),onSelect:scope.onMore}]},
+        ]}/>
+      <p className="board-sub">{t("{count} 位隊員", {count:squad.memberCount})}</p>
+      </div>
+      {(squad.role||scope.isAdmin)&&<button type="button" className="ds-button ds-button--secondary board-manage" onClick={scope.onManage}><GearIcon/><span>{squad.role==="host"?t("管理球隊"):t("球隊資料")}</span></button>}
+    </div>
+    <TabList id={squadTabsId} className="ds-toggle-control squad-view-tabs" label={t("球隊內容")} value={squadView} onChange={value=>setSquadView(value as typeof squadView)} items={[
+      {value:"ranking",label:t("排行榜")},
+      {value:"squad",label:t("數據")},
+      {value:"matrix",label:t("對賽矩陣")},
+    ]}/>
+    <TabPanel id={squadTabsId} value="ranking" active={squadView==="ranking"}>{ranking}</TabPanel>
+    <TabPanel id={squadTabsId} value="squad" active={squadView==="squad"}><SquadStatsPanel squad={squad} players={data.players} matches={data.matches} ownPlayerId={ownPlayerId} onPlayer={id=>{const player=data.players.find(p=>p.id===id);if(player)onPlayer(player)}} onPair={(first,second)=>{const one=data.players.find(p=>p.id===first),two=data.players.find(p=>p.id===second);if(one&&two)onRivalry(one,two)}}/><TrendSection players={ranked.filter(p=>squadIds?.has(p.id))} data={data}/></TabPanel>
+    <TabPanel id={squadTabsId} value="matrix" active={squadView==="matrix"}><HeadToHeadMatrix squad={squad} data={data} ownPlayerId={ownPlayerId} onOpenPair={(first,second)=>{const one=data.players.find(p=>p.id===first),two=data.players.find(p=>p.id===second);if(one&&two)onRivalry(one,two)}}/></TabPanel>
+    </>}
+    </TabPanel></>;
 }
 
 /** The Elo trend chart, which used to hide behind a ranking toggle, now heads the Stats tab. */
@@ -277,15 +271,7 @@ export function HomeLoadingSkeleton() {
   const t = useT();
   return <section className="home-loading-skeleton" aria-busy="true" aria-label={t("正在載入球會資料")}>
     <span className="sr-only">{t("正在載入球會資料")}</span>
-    <div className="home-loading-hero" aria-hidden="true">
-      <div className="home-loading-hero-copy">
-        <Skeleton width="8rem" height=".75rem" />
-        <Skeleton width="min(24rem, 80%)" height="clamp(3.8rem, 9vw, 5.2rem)" className="home-loading-title" />
-        <Skeleton width="min(30rem, 90%)" height="1rem" />
-        <div className="home-loading-stats"><Skeleton width="5rem" height="2.2rem" /><Skeleton width="5rem" height="2.2rem" /><Skeleton width="5rem" height="2.2rem" /></div>
-      </div>
-      <Skeleton width="13rem" height="4.5rem" className="home-loading-action" />
-    </div>
+    <div className="home-loading-strip" aria-hidden="true"><Skeleton height="8rem"/></div>
     <div className="home-loading-tabs" aria-hidden="true"><Skeleton width="5.5rem" height="1rem" /><Skeleton width="7rem" height="1rem" /><Skeleton width="7rem" height="1rem" /></div>
     <section className="home-loading-panel" aria-hidden="true">
       <div className="home-loading-panel-head"><div><Skeleton width="7rem" height=".75rem" /><Skeleton width="8rem" height="1.9rem" /><Skeleton width="min(26rem, 90%)" height=".9rem" /></div><Skeleton width="14rem" height="2.75rem" className="home-loading-toggle" /></div>

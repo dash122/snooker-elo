@@ -1,41 +1,5 @@
-/* Home declutter — the leaderboard should start in the first screenful on a phone.
-   Loaded after clubhouse-refinement.css; selectors carry `.home-hero` so they outrank its hero rules
-   without !important. */
-
-/* Hero: one headline line, the club numbers as a single quiet row. */
-.ds-app-shell .app-page-leaderboard > .hero.home-hero {
-  min-height: 0;
-  padding: var(--sp-5) var(--sp-5) var(--sp-4);
-}
-.ds-app-shell .app-page-leaderboard > .hero.home-hero h1 {
-  font-size: var(--fs-display);
-  line-height: 1.15;
-}
-.ds-app-shell .app-page-leaderboard > .hero.home-hero h1 span:lang(en) { margin-inline-start: .25em; }
-.ds-app-shell .app-page-leaderboard > .hero.home-hero .podium-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1) var(--sp-4);
-  margin-top: var(--sp-3);
-  padding-top: 0;
-  border-top: 0;
-}
-.ds-app-shell .app-page-leaderboard > .hero.home-hero .podium-stats > span {
-  display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: var(--sp-1);
-}
-.ds-app-shell .app-page-leaderboard > .hero.home-hero .podium-stats b { font-size: var(--fs-body); }
-.ds-app-shell .app-page-leaderboard > .hero.home-hero .podium-stats small {
-  font-size: var(--fs-caption);
-  color: var(--ds-text-on-brand-secondary);
-}
-
-/* Phones: the bottom bar's ＋ already records a match, so the hero doesn't repeat it. */
-@media (max-width: 820px) {
-  .ds-app-shell .app-page-leaderboard > .hero.home-hero .hero-action { display: none; }
-}
+/* Home declutter — the leaderboard should start as early as possible on a phone.
+   Loaded after clubhouse-refinement.css. */
 
 /* Ranking and break panels: the tab above already names the view, so the panel drops its own card
    chrome on phones and the table is the only surface. */
@@ -174,10 +138,6 @@
 .ds-app-shell .ranking-panel.squad-scope .table-card .person .player-record { flex: none; }
 .ds-app-shell .ranking-panel .table-card .person b { row-gap: 0; }
 
-/* Two explicit scopes; squad identity stays visible above its content. */
-.ds-app-shell .board-scope-switch { margin-top: var(--sp-2); }
-/* Two choices do not need the full content width on desktop. */
-@media (min-width: 821px) { .ds-app-shell .board-scope-switch { max-width: 24rem; } }
 .ds-app-shell .board-heading { min-width: 0; }
 .ds-app-shell .board-title { margin: 0; font-size: var(--fs-h2); letter-spacing: -.02em; }
 .ds-app-shell .board-sub { margin-top: var(--sp-1); }
@@ -186,19 +146,20 @@
 .ds-app-shell .ranking-panel { padding: 0; border: 0; background: transparent; box-shadow: none; }
 .ds-app-shell .ranking-panel .table-card { box-shadow: none; }
 
-/* Content navigation is a light underline; scope above remains a segmented choice. */
+/* The one row of home tabs, 球隊 included. Widths follow the labels so five fit a small phone. */
 .ds-app-shell .app-page-leaderboard > .board-view-tabs {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
   display: flex; width: 100%; min-height: var(--control-md); height: auto; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); padding: 0;
   border: 0; border-bottom: 1px solid var(--ds-border-subtle); border-radius: 0;
   background: var(--ds-canvas-functional); box-shadow: none;
 }
 .ds-app-shell .app-page-leaderboard > .board-view-tabs > button {
-  flex: 1 1 0; min-width: 0; min-height: var(--control-md); height: var(--control-md); padding: var(--sp-2) var(--sp-1);
-  border-radius: 0; font-weight: 500; color: var(--ds-text-secondary);
+  flex: 1 1 auto; min-width: 0; min-height: var(--control-md); height: var(--control-md); padding: var(--sp-2) var(--sp-1);
+  border-radius: 0; font-size: var(--fs-body); font-weight: 500; color: var(--ds-text-secondary);
 }
 .ds-app-shell .app-page-leaderboard > .board-view-tabs > button.active { color: var(--ds-accent-action); font-weight: 700; }
 .ds-app-shell .app-page-leaderboard > .board-view-tabs > .sliding-toggle-thumb {
-  top: auto; bottom: 0; height: 2px; border-radius: var(--radius-2xs); background: var(--ds-accent-action); box-shadow: none;
+  top: auto; bottom: 0; height: 3px; border-radius: var(--radius-2xs); background: var(--ds-accent-action); box-shadow: none;
 }
 .ds-app-shell .app-page-leaderboard > .board-view-tabs > button.active::after,
 .ds-app-shell .app-page-leaderboard > .board-view-tabs > button.active span::after { content: none; }

@@ -1,6 +1,5 @@
-import { createPortal } from "react-dom";
 import { Fragment,useCallback,useEffect,useId,useMemo,useRef,useState,type ChangeEvent,type ReactNode,type TouchEvent as ReactTouchEvent } from "react";
-import { CupMark,Empty,PlayerBadge,PlayerCombobox,Scoreline,avatarHex } from "../UiBits";
+import { CupMark,Empty,PlayerBadge,PlayerCombobox,avatarHex } from "../UiBits";
 import CupBracketChart,{ storyBracket,type BracketChartData } from "../CupBracketChart";
 import { type MySquad } from "../Squads";
 import { isEntertainmentMode } from "../../lib/entertainment-match";
@@ -10,18 +9,17 @@ import { ShareGlyph } from "../ShareSheet";
 import CupShareButtons from "../CupShareButtons";
 import { type StoryPerson } from "../../lib/story-card";
 import { useT } from "../components/I18nProvider";
-import { buildBracket,cupMatches,currentRoundLabel,formatTournamentDateTime,matchRoundLabel,opponentIn,playerEliminated,playerSlot,rosterOrder,roundLabel,signupsClosed,type Bracket,type BracketSlot } from "../../lib/tournament";
+import { buildBracket,cupMatches,currentRoundLabel,formatTournamentDateTime,opponentIn,playerEliminated,playerSlot,rosterOrder,roundLabel,signupsClosed,type Bracket,type BracketSlot } from "../../lib/tournament";
 import { Button,ChipGroup,IconButton,InlineNotice,SectionLabel,SlidingToggleGroup,Surface } from "../components/ui/Primitives";
 import { TabList,TabPanel } from "../components/ui/Tabs";
-import { Sheet,ConfirmDialog } from "../components/ui/Overlay";
+import { ConfirmDialog } from "../components/ui/Overlay";
 import { msg } from "../../lib/i18n/translate";
 import { Menu } from "../components/ui/Menu";
-import { calendarDateLabel,monthYearLabel } from "../../lib/i18n/format";
-import { INTL_LOCALE,type Locale } from "../../lib/i18n/locales";
+import { monthYearLabel } from "../../lib/i18n/format";
 import type { Translator } from "../../lib/i18n/translate";
-import { type Player,type MatchMode,type Match,type Tournament,type AppState,suggestedHandicap,suggestedHandicapAtRating,matchMode,isParticipant,teamMemberIds,teamLabel,today } from "./model";
+import { type Player,type MatchMode,type Match,type Tournament,type AppState,suggestedHandicap,matchMode,isParticipant,teamLabel,today } from "./model";
 import { SearchIcon,FilterIcon,fadeHex,monthGroupLabel,HeadToHeadMatrix } from "./Leaderboard";
-import { MatchTagSection,MatchTagStrip } from "./MatchTags";
+import { MatchCard } from "./MatchCard";
 
 
 export function Matches({squad,scopeMenu,data,canManageMatch,canManageCup,onEdit,onVoid,onShare,onPlayer,view,setView,pair,setPair,highlight,isAdmin,onCreateTournament,onEditTournament,onDeleteTournament,ownPlayerId,onSignUpTournament,onSetArrivalTime,onRecordSlot,onArrange,onWalkover,onEditRoster,onShuffleRoster,onReorderRoster,onRefresh}:{squad:MySquad|null;scopeMenu:ReactNode;data:AppState;canManageMatch:(match:Match)=>boolean;canManageCup:(tournament:Tournament)=>boolean;onEdit:(m:Match)=>void;onVoid:(m:Match)=>void;onShare:(m:Match)=>void;onPlayer:(player:Player)=>void;view:"history"|"calendar"|"cup"|"matrix";setView:(view:"history"|"calendar"|"cup"|"matrix")=>void;pair:{a:string;b:string};setPair:(pair:{a:string;b:string})=>void;highlight:string|null;isAdmin:boolean;onCreateTournament:()=>void;onEditTournament:(tournament:Tournament)=>void;onDeleteTournament:(tournament:Tournament)=>void;ownPlayerId?:string;onSignUpTournament:(id:string,arrivalTime?:string)=>void;onSetArrivalTime:(tournamentId:string,arrivalTime:string)=>void;onRecordSlot:(tournament:Tournament,slot:BracketSlot<Match>)=>void;onArrange:(opponentId:string)=>void;onWalkover:(tournament:Tournament,slot:BracketSlot<Match>,winnerId:string)=>void;onEditRoster:(tournament:Tournament,outgoingId:string,incomingId:string)=>void;onShuffleRoster:(tournament:Tournament)=>void;onReorderRoster:(tournament:Tournament,draggedId:string,targetId:string)=>void;onRefresh:()=>void}) {
@@ -902,100 +900,6 @@ export function TournamentBracketChart({bracket,name,ownPlayerId,isAdmin,canMana
         :<b className="is-pending">{t("待定")}</b>}
     </div>
   </div>;
-}
-
-// Collapsed by default: who played, the score, and each player's own ELO
-// swing — the facts a user scans for. Edit/delete controls and the deeper
-// math (before→after, predicted ratio, handicap detail) stay one tap away.
-/** The competition a match belonged to, named and staged, or null for an ordinary club game.
- *
- *  One derivation for every surface: the share sheet, the story card and the match card's own badge
- *  all call it, so a tie can never be a semi-final in one place and unlabelled in another. */
-export function cupFor(t: Translator, match:Match,data:AppState){
-  if(!match.tournamentId)return null;
-  const tournament=data.tournaments.find(item=>item.id===match.tournamentId);
-  if(!tournament)return null;
-  return {name:tournament.name,round:matchRoundLabel(t, tournament.signups?.length??0,match.tournamentRound)};
-}
-
-/** `8月1日` / `1 Aug` — the year only appears once the match is from a different year than today.
- *  Matches sit under month headings, so the full ISO date was repeating what the list already says. */
-export function shortMatchDate(playedOn:string,locale:Locale){
-  const [y,mo,d]=playedOn.split("-");
-  if(!y||!mo||!d)return playedOn;
-  return calendarDateLabel(y,mo,d.slice(0,2),locale,Number(y)!==new Date().getFullYear());
-}
-
-export function MatchCard({data,match:m,canManage,name,onPlayer,onEdit,onVoid,onShare,highlighted=false}:{data:AppState;match:Match;canManage:boolean;name:(id:string)=>string;onPlayer:(id:string)=>void;onEdit:(m:Match)=>void;onVoid:(m:Match)=>void;onShare:(m:Match)=>void;highlighted?:boolean}) {
-  const t = useT();
-  const [open,setOpen]=useState(false);
-  // Scrolling to the card beats trusting it to be at the top: a backdated
-  // result, or an ascending sort, can drop it anywhere in the month groups.
-  const card=useRef<HTMLElement|null>(null);
-  useEffect(()=>{
-    if(!highlighted)return;
-    card.current?.scrollIntoView({behavior:"smooth",block:"center"});
-  },[highlighted]);
-  const breaksByPlayer=groupBreaks(m.highBreaks,[...teamMemberIds(m,"A"),...teamMemberIds(m,"B")]);
-  const leftLabel = isEntertainmentMode(m.mode) ? teamLabel(m,data,"A") : name(m.a);
-  const rightLabel = isEntertainmentMode(m.mode) ? teamLabel(m,data,"B") : name(m.b);
-  const preMatchLeftElo=m.beforeA2==null?m.beforeA:(m.beforeA+m.beforeA2)/2;
-  const preMatchRightElo=m.beforeB2==null?m.beforeB:(m.beforeB+m.beforeB2)/2;
-  const recommendedActual=suggestedHandicapAtRating(preMatchRightElo,data)-suggestedHandicapAtRating(preMatchLeftElo,data);
-  const handicapText=(actual:number)=>
-    actual>0?t("{leftLabel} 每局讓 {rightLabel} {actual} 分", {leftLabel, rightLabel, actual})
-    :actual<0?t("{rightLabel} 每局讓 {leftLabel} {v} 分", {rightLabel, leftLabel, v: Math.abs(actual)})
-    :t("不設讓分");
-  /* A cup tie used to be indistinguishable from a Tuesday night frame in this list, which is the
-     one place a member scrolls looking for the game they remember. It gets a gold edge on the board
-     and a chip naming the round — the edge does the finding, the chip does the telling, and neither
-     costs a row. */
-  const cup=cupFor(t, m,data);
-  const decisive=m.status!=="void"&&Math.min(m.scoreA,m.scoreB)===0&&Math.max(m.scoreA,m.scoreB)>=3;
-  return <article ref={card} className={`match ${m.status}${isEntertainmentMode(m.mode)?" entertainment":""}${cup?" is-cup":""}${highlighted?" just-saved":""}`}
-    // The whole card opens the details sheet; the › button below is the visible cue and the keyboard
-    // route. Taps on the card's own buttons (share, player names) keep their own meaning.
-    onClick={event=>{if(!(event.target as HTMLElement).closest("button,a,input,select,textarea"))setOpen(true)}}>
-    <div className="match-board"><div className="match-top"><span className="match-when"><time dateTime={m.playedOn} title={m.playedOn}>{shortMatchDate(m.playedOn,t.locale)}</time>{cup&&<small className={`match-cup-badge${cup.round?" has-round":""}`} title={cup.round?`${cup.name} · ${cup.round}`:cup.name}><CupMark/>{cup.round&&<b>{cup.round}</b>}<span>{cup.name}</span></small>}{isEntertainmentMode(m.mode)&&<small className="match-entertainment-badge">{t("潮拍 2v2 · 不計 ELO")}</small>}{highlighted&&<span className="pill just-saved-pill">{t("剛剛記錄")}</span>}{m.status==="void"&&<span className="pill">{t("已作廢")}</span>}{m.entryMode==="aggregate"&&<span className="pill muted">{t("歷史匯總")}</span>}</span>
-      {/* Sharing sits with the card's own tools rather than behind the expander: the urge to show a
-          result off lasts about as long as the walk back to the table, and a share hidden one tap
-          down is a share that does not happen. Offered to every reader, not only to whoever may
-          edit the card — a clubmate posting your win is worth more than you posting it. A voided
-          match is excluded; it is not a result any more. */}
-      {/* The › sits outside .card-tools, which read-only (signed-out) views hide: everyone can open details. */}
-      <span className="match-top-actions">
-        <IconButton className="card-tool details" label={t("查看比賽詳情")} aria-haspopup="dialog" onClick={()=>setOpen(true)}><i aria-hidden="true"/></IconButton>
-      </span></div>
-    <Scoreline left={leftLabel} right={rightLabel} onLeftClick={isEntertainmentMode(m.mode)?undefined:()=>onPlayer(m.a)} onRightClick={isEntertainmentMode(m.mode)?undefined:()=>onPlayer(m.b)} scoreLeft={m.scoreA} scoreRight={m.scoreB}
-      eloLeft={isEntertainmentMode(m.mode)?undefined:{before:m.beforeA,after:m.afterA,delta:m.deltaA}} eloRight={isEntertainmentMode(m.mode)?undefined:{before:m.beforeB,after:m.afterB,delta:m.deltaB??-m.deltaA}}/>
-    {isEntertainmentMode(m.mode)&&<div className="match-team-rosters">{(["A","B"] as const).map(side=><div className={`match-team-roster ${side==="B"?"right":""}`} key={side}>{teamMemberIds(m,side).map(id=>{const player=data.players.find(item=>item.id===id);return <button type="button" key={id} onClick={()=>onPlayer(id)} aria-label={t("查看 {v} 的球員卡", {v: name(id)})}><PlayerBadge player={player??{short:"?"}}/><span>{name(id)}</span></button>})}</div>)}</div>}
-    {!!breaksByPlayer.length&&<div className="match-summary-row"><span className="match-net-breaks">★ {t("單桿")}{t.locale==="en"?": ":"："}{breaksByPlayer.map((group,index)=><Fragment key={group.playerId}>{index>0&&" / "}{name(group.playerId)} {group.values.join(", ")}</Fragment>)}</span></div>}
-    <MatchTagStrip match={m} name={name}/>
-    </div>
-    {/* Portalled: the card lifts with a transform on hover, which would otherwise become the
-        containing block for the sheet's fixed overlay and clip it to the card. */}
-    {open&&createPortal(<Sheet open title={t("{leftLabel} 對 {rightLabel}", {leftLabel, rightLabel})} onClose={()=>setOpen(false)} className={`match-sheet${cup?" is-cup":""}`}>
-      <div className="match-sheet__board">
-        <p className="match-sheet__meta"><time dateTime={m.playedOn}>{m.playedOn}</time>{cup&&<> · {cup.round?`${cup.name} · ${cup.round}`:cup.name}</>}{isEntertainmentMode(m.mode)&&<> · {t("潮拍 2v2 · 不計 ELO")}</>}{m.status==="void"&&<> · {t("已作廢")}</>}</p>
-  <Scoreline animate left={leftLabel} right={rightLabel} onLeftClick={isEntertainmentMode(m.mode)?undefined:()=>onPlayer(m.a)} onRightClick={isEntertainmentMode(m.mode)?undefined:()=>onPlayer(m.b)} scoreLeft={m.scoreA} scoreRight={m.scoreB}/>
-        {!isEntertainmentMode(m.mode)&&<div className="match-sheet__elo">{([{label:leftLabel,before:m.beforeA,after:m.afterA,delta:m.deltaA},{label:rightLabel,before:m.beforeB,after:m.afterB,delta:m.deltaB??-m.deltaA}]).map((side,index)=><div key={index} className={`match-sheet__elo-side ${index?"right ":""}${side.delta>=0?"positive":"negative"}`}><b>ELO {side.delta>=0?"+":""}{Math.round(side.delta)}</b><span>{Math.round(side.before)} <i aria-hidden="true">→</i> {Math.round(side.after)}</span></div>)}</div>}
-        {decisive&&<span className="match-sheet__tag">{t("完勝")}</span>}
-      </div>
-      {!isEntertainmentMode(m.mode)&&<div className="match-sheet__odds"><span className="match-sheet__label">{t("預測局數比例")}</span>
-        <div className="match-sheet__odds-bar" role="img" aria-label={`${leftLabel} ${Math.round(m.expectedA*100)}% · ${rightLabel} ${100-Math.round(m.expectedA*100)}%`}><i style={{width:`${Math.round(m.expectedA*100)}%`}}/></div>
-        <div className="match-sheet__odds-legend"><b>{leftLabel} {Math.round(m.expectedA*100)}%</b><b>{100-Math.round(m.expectedA*100)}% {rightLabel}</b></div></div>}
-      {isEntertainmentMode(m.mode)&&<p className="match-sheet__note">{t("娛樂賽記錄；不影響四位球員的 ELO 或統計。")}</p>}
-      <div className="match-sheet__tile"><span className="match-sheet__label">{t("本場讓分")}</span><b>{handicapText(m.actual)}</b><small>{t("賽前建議：{v}", {v: handicapText(recommendedActual)})}</small></div>
-      {!!breaksByPlayer.length&&<div className="match-sheet__breaks"><span className="match-sheet__label">{t("單桿")}</span>{breaksByPlayer.map(group=><div key={group.playerId} className="match-sheet__breaks-player"><p><b>{name(group.playerId)}</b><small>{t("共 {breaks} 桿記錄", {breaks: group.values.length})}</small></p><ol>{group.values.map((value,index)=><li key={index} className={value>=100?"century":index===0?"top":undefined}>{value}</li>)}</ol></div>)}</div>}
-      <MatchTagSection match={m} name={name}/>
-      <p className="match-sheet__added">{t("加入日期")} · {new Date(m.createdAt).toLocaleString(INTL_LOCALE[t.locale])}</p>
-      <div className="match-sheet__actions">
-        {m.status!=="void"&&<Button variant="secondary" onClick={()=>{setOpen(false);onShare(m)}}>{t("分享")}</Button>}
-        {canManage&&<Button variant="secondary" onClick={()=>{setOpen(false);onEdit(m)}}>{t("編輯")}</Button>}
-        {canManage&&<Button variant="danger" onClick={()=>{setOpen(false);onVoid(m)}}>{t("刪除")}</Button>}
-      </div>
-    </Sheet>,document.body)}
-  </article>;
 }
 
 export function EloChange({before,after,delta}:{before:number;after:number;delta:number}){
