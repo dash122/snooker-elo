@@ -85,7 +85,7 @@ export function MatchCard({highlighted=false,...props}:MatchCardProps&{highlight
     // route. Player names keep their own meaning.
     onClick={event=>{if(!(event.target as HTMLElement).closest("button,a,input,select,textarea"))setOpen(true)}}>
     <div className="match-board">
-      <div className="match-top"><span className="match-when"><time dateTime={m.playedOn} title={m.playedOn}>{shortMatchDate(m.playedOn,t.locale)}</time>{cup&&<small className={`match-cup-badge${cup.round?" has-round":""}`} title={cup.round?`${cup.name} · ${cup.round}`:cup.name}><CupMark/>{cup.round&&<b>{cup.round}</b>}<span>{cup.name}</span></small>}{doubles&&<small className="match-entertainment-badge">{t("潮拍 2v2 · 不計 ELO")}</small>}{highlighted&&<span className="pill just-saved-pill">{t("剛剛記錄")}</span>}{m.status==="void"&&<span className="pill">{t("已作廢")}</span>}{m.entryMode==="aggregate"&&<span className="pill muted">{t("歷史匯總")}</span>}</span>
+      <div className="match-top"><span className="match-when"><time dateTime={m.playedOn} title={m.playedOn}>{shortMatchDate(m.playedOn,t.locale)}</time>{cup&&<small className={`match-cup-badge${cup.round?" has-round":""}`} title={cup.round?`${cup.name} · ${cup.round}`:cup.name}><CupMark/>{cup.round&&<b>{cup.round}</b>}<span>{cup.name}</span></small>}{doubles&&<small className="match-entertainment-badge">{t("潮拍 2v2 · 不計 ELO")}</small>}{highlighted&&<span className="pill just-saved-pill">{t("剛剛記錄")}</span>}{m.status==="void"&&<span className="pill">{t("已作廢")}</span>}{m.entryMode==="aggregate"&&<span className="pill muted">{t("歷史匯總")}</span>}{!!breaks.length&&<span className="match-net-breaks">{t("單桿")} {breaks.map((group,index)=><Fragment key={group.playerId}>{index>0&&" / "}{name(group.playerId)} {group.values.join(", ")}</Fragment>)}</span>}</span>
         <IconButton className="card-tool details" label={t("查看比賽詳情")} aria-haspopup="dialog" onClick={()=>setOpen(true)}><i aria-hidden="true"/></IconButton></div>
       <div className="board-line" role="group" aria-label={scoreLabel(t,sides)}>
         {sides.map(side=>{
@@ -96,7 +96,6 @@ export function MatchCard({highlighted=false,...props}:MatchCardProps&{highlight
         })}
       </div>
       {doubles&&<TeamRosters sides={sides} players={data.players} name={name} onPlayer={onPlayer}/>}
-      {!!breaks.length&&<p className="match-net-breaks">{t("單桿")} {breaks.map((group,index)=><Fragment key={group.playerId}>{index>0&&" / "}{name(group.playerId)} {group.values.join(", ")}</Fragment>)}</p>}
       <MatchTagStrip match={m} name={name}/>
     </div>
     {/* Portalled: the card lifts with a transform on hover, which would otherwise become the

@@ -42,7 +42,7 @@ Plus three fixed sizes that don't step:
 | `--fs-display` | 32px | hero headings, empty-state glyphs |
 | `--fs-display-lg` | 38px | the primary ranking hero only |
 | `--fs-score` | 48px | the frame count on the match-entry scoreboard |
-| `--fs-score-lg` | 64px | the frame count on phones, and on match cards on wider screens |
+| `--fs-score-lg` | 64px | the frame count on phones |
 | `--fs-score-hero` | 112px | the frame count at the top of a match page |
 
 Nothing resolves below 11px. It isn't legible on a phone — **but the scale only holds where
