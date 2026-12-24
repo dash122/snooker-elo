@@ -22,7 +22,7 @@ import type { Translator } from "../lib/i18n/translate";
  *  supplies its own heading (the `Sheet` primitive's `title` prop) can match it exactly
  *  instead of drifting into its own copy of this string. */
 export function shareSheetTitle(t: Translator, kind: StoryCard["kind"]) {
-  return kind === "result" ? t("分享今場賽果") : t("分享我嘅紀錄");
+  return kind === "result" ? t("分享今場賽果") : kind === "recap" ? t("分享回顧") : t("分享我嘅紀錄");
 }
 
 export default function ShareSheet({ card, message, url, title, heading = true }: { card: StoryCard; message: string; url: string; title: string; heading?: boolean }) {
@@ -66,7 +66,7 @@ export default function ShareSheet({ card, message, url, title, heading = true }
     <div className="share-actions">
       <button type="button" className="share-btn whatsapp" onClick={toWhatsApp}>
         <ShareGlyph kind="whatsapp" />
-        <span><b>{t("WhatsApp 分享")}</b><small>{t("連結會顯示賽果預覽")}</small></span>
+        <span><b>{t("WhatsApp 分享")}</b><small>{card.kind === "recap" ? t("傳送文字摘要及連結") : t("連結會顯示賽果預覽")}</small></span>
       </button>
       <button type="button" className="share-btn instagram" disabled={busy} onClick={() => void toStory()}>
         <ShareGlyph kind="instagram" />
@@ -79,7 +79,7 @@ export default function ShareSheet({ card, message, url, title, heading = true }
     </div>
 
     {note && <p className="share-sheet-note" role="status">{note}</p>}
-    <p className="share-sheet-foot">{t("連結唔使登入都睇到，收到嘅人一撳就見到賽果。")}</p>
+    {card.kind !== "recap" && <p className="share-sheet-foot">{t("連結唔使登入都睇到，收到嘅人一撳就見到賽果。")}</p>}
   </div>;
 }
 

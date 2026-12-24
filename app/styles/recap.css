@@ -1,0 +1,102 @@
+/* The after-match screen, 球會夜, 每月賽季 and the Christmas wrap-up (app/recap). They share one mark:
+   a lit object ball, standing for "something happened". */
+.ball{display:inline-block;flex:none;width:1.25rem;height:1.25rem;border-radius:var(--radius-pill);background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--ds-text-on-danger) 75%,var(--ball)) 0 8%,var(--ball) 34%,color-mix(in srgb,var(--ds-ball-black) 45%,var(--ball)) 100%)}
+.ball--red{--ball:var(--ds-ball-red)}.ball--yellow{--ball:var(--ds-ball-yellow)}.ball--green{--ball:var(--ds-ball-green)}.ball--brown{--ball:var(--ds-ball-brown)}
+.ball--blue{--ball:var(--ds-ball-blue)}.ball--pink{--ball:var(--ds-ball-pink)}.ball--black{--ball:var(--ds-ball-black)}.ball--white{--ball:var(--ds-ball-white)}
+:is(.after-match,.night) .is-up{color:var(--ds-success)}:is(.after-match,.night) .is-down{color:var(--ds-danger)}
+
+/* --- Home highlights ------------------------------------------------------ */
+.club-news{display:grid;overflow:hidden;border:1px solid var(--ds-border-subtle);border-radius:var(--radius-lg);background:var(--ds-surface-primary)}
+.club-news__row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--control-lg);padding:var(--sp-2) var(--sp-4);border:0;background:transparent;color:var(--ds-text-primary);font:inherit;text-align:left;cursor:pointer}
+.club-news__row+.club-news__row{border-top:1px solid var(--ds-border-subtle)}
+.club-news__row:hover{background:var(--ds-surface-secondary)}.club-news__row:focus-visible{outline:3px solid var(--ds-focus);outline-offset:-3px}
+.club-news__row b,.club-news__row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club-news__row b{font-size:var(--fs-sm)}.club-news__row small{color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:var(--fw-secondary)}
+.club-news__row svg{color:var(--ds-text-tertiary)}
+
+/* --- After the match ------------------------------------------------------ */
+.ds-sheet.after-match{display:grid;gap:var(--sp-4)}
+.after-match>h2{margin-block:0;font-size:var(--fs-h2)}
+.after-match__score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--sp-3);padding:var(--sp-5) var(--sp-3);border-radius:var(--radius-lg);background:var(--ds-surface-featured);color:var(--ds-text-on-brand);text-align:center}
+.after-match__score>span{display:grid;justify-items:center;gap:var(--sp-2);min-width:0}.after-match__score small{max-width:100%;overflow-wrap:anywhere;font-size:var(--fs-sm)}
+.after-match__score>b{font-size:var(--fs-score);line-height:1;font-variant-numeric:tabular-nums}.after-match__score>b i{margin-inline:var(--sp-1);color:var(--ds-icon-muted);font-style:normal}
+.after-match__rating{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.after-match__rating em{font-size:var(--fs-sm);font-style:normal;white-space:nowrap}
+.after-match__feats{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.after-match__hook{margin:0;padding:var(--sp-3) var(--sp-4);border-radius:var(--radius-md);background:var(--ds-highlight-wash);font-size:var(--fs-lead);font-weight:700;line-height:1.45}
+.after-match__hook small{display:block;color:var(--ds-accent-text);font-size:var(--fs-caption);font-weight:700}
+.after-match__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}.after-match__actions>:last-child{grid-column:1/-1}.after-match__actions>:first-child:nth-last-child(2){grid-column:1/-1}
+
+/* --- Club night ----------------------------------------------------------- */
+.ds-sheet.night{display:grid;align-content:start;gap:var(--sp-4)}.night>h2{margin-block:0}.night section{display:grid;gap:var(--sp-2)}
+.night__summary,.night__note{margin:0;color:var(--ds-text-secondary);font-size:var(--fs-sm);line-height:1.5}
+.night__table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.night__table th,.night__table td{padding:var(--sp-2) var(--sp-1);border-bottom:1px solid var(--ds-border-subtle);text-align:right;white-space:nowrap}
+.night__table thead th{color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:600}
+.night__table th:first-child{width:100%;max-width:0;text-align:left}
+.night__table tbody th>span{display:flex;align-items:center;gap:var(--sp-2);overflow:hidden;text-overflow:ellipsis}
+.night__edit{justify-self:start;margin-left:calc(var(--sp-4) * -1)}
+.night__list,.night__results{display:grid;margin:0;padding:0;list-style:none}
+.night__list li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-2) 0;border-bottom:1px solid var(--ds-border-subtle)}
+.night__list li>span{min-width:0}.night__list b,.night__list small{display:block}.night__list small{color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:var(--fw-secondary)}
+.night__list .ds-button{flex:none}
+.night__results li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--sp-3);padding:var(--sp-2) 0;font-size:var(--fs-sm)}
+.night__results li>span{color:var(--ds-text-secondary);overflow-wrap:anywhere}.night__results li>span:first-child{text-align:right}.night__results li>span.is-winner{color:var(--ds-text-primary);font-weight:700}
+.night__results b{font-variant-numeric:tabular-nums}
+.night__actions{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.night__actions .ds-button{flex:1 1 9rem}
+.night__search{width:100%;min-height:var(--control-md);padding:0 var(--sp-3);border:1px solid var(--ds-border-strong);border-radius:var(--radius-sm);background:var(--ds-surface-raised);color:var(--ds-text-primary);font-size:var(--fs-input)}
+.night__roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:var(--sp-2)}
+.night__roster button{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--control-lg);padding:var(--sp-1-5) var(--sp-2-5);border:1px solid var(--ds-border-subtle);border-radius:var(--radius-sm);background:var(--ds-surface-raised);color:var(--ds-text-primary);font:inherit;font-size:var(--fs-sm);text-align:left;cursor:pointer}
+.night__roster button span{min-width:0;overflow-wrap:anywhere}
+.night__roster button[aria-pressed=true]{border-color:var(--ds-accent-action);background:var(--ds-success-wash);box-shadow:inset 0 0 0 1px var(--ds-accent-action);font-weight:700}
+.night__roster button:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.night__save{position:sticky;bottom:calc(var(--sp-5) * -1);padding-block:var(--sp-3);background:var(--ds-surface-primary)}.night__save .ds-button{width:100%}
+
+/* --- Monthly season ------------------------------------------------------- */
+.season{display:grid;gap:var(--sp-4)}
+.season__head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);text-align:center}.season__head h2{margin:0;font-size:var(--fs-h3)}.season__head small{color:var(--ds-text-secondary);font-size:var(--fs-caption)}
+.season__facts{margin:0;color:var(--ds-text-secondary);font-size:var(--fs-sm);text-align:center}
+.season__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.season__honour{display:grid;align-content:start;gap:var(--sp-3)}.season__honour header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--sp-2);height:auto}.season__head button:disabled{opacity:.35}.season__honour h3{margin:0;font-size:var(--fs-lead)}.season__honour header small{color:var(--ds-text-secondary);font-size:var(--fs-caption)}
+.season__honour ol{display:grid;margin:0;padding:0;list-style:none}
+.season__honour ol button{display:grid;grid-template-columns:1rem auto minmax(0,1fr) auto;align-items:center;gap:var(--sp-2-5);width:100%;min-height:var(--control-md);padding:var(--sp-1) 0;border:0;background:transparent;color:var(--ds-text-primary);font:inherit;font-size:var(--fs-sm);text-align:left;cursor:pointer}
+.season__honour ol button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.season__honour ol button>i:first-child{color:var(--ds-text-tertiary);font-style:normal;font-variant-numeric:tabular-nums}
+.season__honour ol b{font-variant-numeric:tabular-nums}.season__honour li:first-child button{font-size:var(--fs-body);font-weight:700}.season__honour li:first-child b{color:var(--ds-accent-text);font-size:var(--fs-h3)}
+.season__honour button:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px;border-radius:var(--radius-xs)}
+.season__none,.season__mine{margin:0;color:var(--ds-text-secondary);font-size:var(--fs-sm)}
+.season__rival{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--sp-2);width:100%;padding:var(--sp-3) 0;border:0;background:transparent;color:var(--ds-text-primary);font:inherit;text-align:center;cursor:pointer}
+.season__rival>span{display:grid;justify-items:center;gap:var(--sp-1-5);min-width:0}.season__rival small{display:block;max-width:100%;overflow-wrap:anywhere;font-size:var(--fs-caption);font-weight:var(--fw-secondary)}.season__rival>b{font-size:var(--fs-h2);font-variant-numeric:tabular-nums}
+@media(max-width:599px){.season__grid{grid-template-columns:minmax(0,1fr)}}
+
+/* --- Christmas wrap-up ---------------------------------------------------- */
+/* Lit baize with one ball per page. The page's own ball tints the light, and nothing else does. */
+.ds-sheet.wrap{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:var(--sp-4);width:min(28rem,100%);height:min(48rem,calc(100dvh - var(--sp-6)));overflow:hidden;background:radial-gradient(28rem 24rem at 50% 30%,color-mix(in srgb,var(--glow) 46%,transparent),transparent 72%),linear-gradient(170deg,var(--ds-surface-featured),var(--ds-canvas-brand-deep));color:var(--ds-text-on-brand)}
+.wrap--red{--glow:var(--ds-ball-red)}.wrap--yellow{--glow:var(--ds-ball-yellow)}.wrap--green{--glow:var(--ds-ball-green)}.wrap--brown{--glow:var(--ds-ball-brown)}
+.wrap--blue{--glow:var(--ds-ball-blue)}.wrap--pink{--glow:var(--ds-ball-pink)}.wrap--black{--glow:var(--ds-ball-black)}.wrap--white{--glow:var(--ds-accent-primary)}
+.wrap>h2{margin-block:0;color:var(--ds-accent-primary);font-size:var(--fs-sm);line-height:var(--sp-5)}.wrap .ds-dialog-close{z-index:2;color:var(--ds-text-on-brand)}
+.wrap__progress{display:flex;gap:var(--sp-2);margin:0;padding:0;list-style:none}.wrap__progress .ball{width:var(--sp-3);height:var(--sp-3);opacity:.35}.wrap__progress .is-potted,.wrap__progress .is-current{opacity:1}.wrap__progress .is-current{box-shadow:0 0 0 2px var(--ds-canvas-brand-deep),0 0 0 4px var(--ds-accent-primary)}
+.wrap__stage{position:relative;overflow-y:auto;cursor:pointer}
+.wrap__slide{display:grid;align-content:center;justify-items:center;gap:var(--sp-5);min-height:100%;text-align:center}
+.wrap__bauble{position:relative;width:5.5rem;height:5.5rem;margin-top:var(--sp-5);transform-origin:50% -4rem;animation:wrap-hang 1.4s var(--ds-ease-standard) both}
+.wrap__bauble::before{content:"";position:absolute;bottom:calc(100% - 2px);left:50%;width:1rem;height:.7rem;border-radius:var(--radius-2xs);background:var(--ds-accent-primary);transform:translateX(-50%)}
+.wrap__bauble::after{content:"";position:absolute;bottom:calc(100% + .55rem);left:50%;width:2px;height:40rem;background:var(--ds-accent-primary);opacity:.6}
+.wrap__text{display:grid;justify-items:center;gap:var(--sp-3);width:100%;animation:wrap-rise 420ms var(--ds-ease-standard) both}
+.wrap__text p{max-width:22rem;margin:0;font-size:var(--fs-lead);line-height:1.55;text-wrap:balance}.wrap__text h3{margin:0;font-size:var(--fs-display);line-height:1.25;overflow-wrap:anywhere;text-wrap:balance}
+.wrap__text .wrap__kicker{color:var(--ds-accent-pale);font-size:var(--fs-body);font-weight:700}
+.wrap__text .wrap__big{display:flex;align-items:baseline;justify-content:center;gap:var(--sp-2);line-height:1}.wrap__big b{font-size:var(--fs-score-lg);font-variant-numeric:tabular-nums}.wrap__big span{font-size:var(--fs-h3)}
+.wrap__text .wrap__badge{width:4.5rem;height:4.5rem;font-size:var(--fs-h3)}
+.wrap__line{width:min(20rem,100%)}.wrap__line polyline{fill:none;stroke:var(--ds-accent-pale);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.wrap__line circle{fill:var(--ds-accent-primary)}
+.wrap__facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2);width:100%;margin:0}.wrap__facts dt{color:var(--ds-text-on-brand-secondary);font-size:var(--fs-caption)}.wrap__facts dd{margin:0;font-size:var(--fs-stat);font-weight:800;font-variant-numeric:tabular-nums}
+.wrap__actions{position:relative;z-index:1;display:flex;gap:var(--sp-2)}.wrap__actions .ds-button{flex:1;min-height:var(--control-lg)}
+.wrap .ds-button--secondary{border-color:var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand)}
+.wrap__snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wrap__snow i{position:absolute;top:-2%;left:calc(var(--n) * 7.3%);width:5px;height:5px;border-radius:var(--radius-pill);background:var(--ds-text-on-brand);opacity:.5;animation:wrap-snow calc(9s + var(--n) * .7s) linear calc(var(--n) * -1.9s) infinite}
+.wrap__snow i:nth-child(3n){width:3px;height:3px;opacity:.7}
+.wrap__snow i:nth-child(1){--n:0}.wrap__snow i:nth-child(2){--n:8}.wrap__snow i:nth-child(3){--n:3}.wrap__snow i:nth-child(4){--n:11}.wrap__snow i:nth-child(5){--n:5}.wrap__snow i:nth-child(6){--n:13}.wrap__snow i:nth-child(7){--n:1}
+.wrap__snow i:nth-child(8){--n:9}.wrap__snow i:nth-child(9){--n:6}.wrap__snow i:nth-child(10){--n:12}.wrap__snow i:nth-child(11){--n:2}.wrap__snow i:nth-child(12){--n:10}.wrap__snow i:nth-child(13){--n:4}.wrap__snow i:nth-child(14){--n:7}
+@keyframes wrap-snow{to{transform:translate3d(1.5rem,52rem,0)}}
+@keyframes wrap-hang{0%{transform:translateY(-10rem) rotate(9deg)}45%{transform:rotate(-6deg)}70%{transform:rotate(3deg)}100%{transform:none}}
+@keyframes wrap-rise{from{opacity:0;transform:translateY(1rem)}to{opacity:1;transform:none}}
+@media(max-width:599px){.ds-sheet.wrap{width:100%;height:100dvh;max-height:100dvh;padding-top:calc(var(--sp-5) + var(--ds-safe-top));border-radius:0}.wrap .ds-dialog-close{top:calc(var(--sp-3) + var(--ds-safe-top))}}
+@media(prefers-reduced-motion:reduce){.wrap__snow i,.wrap__bauble,.wrap__text{animation:none}.wrap__snow i{top:calc(var(--n) * 7%)}}

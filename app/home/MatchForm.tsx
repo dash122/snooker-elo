@@ -33,11 +33,11 @@ export function MatchForm({squads,data,draft,setDraft,preview,a,b,editing,saving
   const eloPreviewRef=useRef<HTMLElement|null>(null);
   const hadEloPreview=useRef(false);
   const [breakOpen,setBreakOpen]=useState<Record<string,boolean>>({});
-  const [customHandicap,setCustomHandicap]=useState(editing||Boolean(draft.giver));
+  const [customHandicap,setCustomHandicap]=useState(editing||Boolean(draft.giver)&&!draft.followSuggestion);
   /* Tracks whether the current giver/points are following "ELO 建議" (as opposed to "沒有讓分" or a
      custom value), so that switching the opponent can re-derive them for the new pairing instead of
      leaving stale values from the previous one behind. */
-  const [followingSuggestion,setFollowingSuggestion]=useState(false);
+  const [followingSuggestion,setFollowingSuggestion]=useState(Boolean(draft.followSuggestion));
   const update=(k:string,v:any)=>setDraft((d:any)=>({...d,[k]:v}));
   /* The squad filter lives inside the player sheet and is kept here so it carries over from slot to slot. */
   const [pickerSquadId,setPickerSquadId]=useState<string|null>(null);

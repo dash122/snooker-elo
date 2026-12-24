@@ -112,12 +112,15 @@ export const ClearIcon=()=><svg aria-hidden="true" viewBox="0 0 16 16" width="12
 export function FilterChip({label,clearLabel,onClear}:{label:ReactNode;clearLabel:string;onClear:()=>void}){
   return <button type="button" className="board-chip" aria-label={clearLabel} onClick={onClear}><span>{label}</span><ClearIcon/></button>;
 }
-export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlayer,onMatch,onRivalry,onClubScope}:{ranked:Player[];data:AppState;ownPlayerId?:string;squad:MySquad|null;scope:BoardScope;onClubScope:()=>void;onRecord:()=>void;onPlayer:(p:Player)=>void;onMatch:(match:Match)=>void;onRivalry:(first:Player,second:Player)=>void}) {
+export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlayer,onMatch,onRivalry,onClubScope,season,seasonRequest}:{season:ReactNode;seasonRequest:string|null;ranked:Player[];data:AppState;ownPlayerId?:string;squad:MySquad|null;scope:BoardScope;onClubScope:()=>void;onRecord:()=>void;onPlayer:(p:Player)=>void;onMatch:(match:Match)=>void;onRivalry:(first:Player,second:Player)=>void}) {
   const homeTabsId=useId();
   const t = useT();
   const [squadIntro,setSquadIntro]=useState(false);
-  const [sort,setSort]=useState<SortKey>("rank"),[dir,setDir]=useState<"asc"|"desc">("asc"),[breakView,setBreakView]=useState<BreakView>("players"),[homeViewRaw,setHomeView]=useState<"ranking"|"breaks"|"recent"|"squad"|"matrix">("ranking"),[query,setQuery]=useState("");
-  const homeView=(squad?["ranking","squad","matrix"]:["ranking","breaks","recent"]).includes(homeViewRaw)?homeViewRaw:"ranking";
+  const [sort,setSort]=useState<SortKey>("rank"),[dir,setDir]=useState<"asc"|"desc">("asc"),[breakView,setBreakView]=useState<BreakView>("players"),[homeViewRaw,setHomeView]=useState<"ranking"|"breaks"|"recent"|"season"|"squad"|"matrix">(seasonRequest?"season":"ranking"),[query,setQuery]=useState("");
+  // A shared season link or the month-end highlight asks for the season view; each request is a new month.
+  const [seenRequest,setSeenRequest]=useState(seasonRequest);
+  if(seasonRequest!==seenRequest){setSeenRequest(seasonRequest);if(seasonRequest)setHomeView("season")}
+  const homeView=(squad?["ranking","squad","matrix"]:["ranking","season","breaks","recent"]).includes(homeViewRaw)?homeViewRaw:"ranking";
   const confirmed=data.matches.filter(m=>m.status==="confirmed");
   const month=confirmed.filter(m=>m.playedOn.slice(0,7)===today.slice(0,7)).length,total=confirmed.length;
   // A squad view is the same table filtered to its members, re-ranked among themselves.
@@ -209,6 +212,7 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
       {value:"matrix",label:<span>{t("對賽矩陣")}</span>},
     ]:[
       {value:"ranking",label:<span>{t("排行榜")}</span>},
+      {value:"season",label:<span>{t("賽季")}</span>},
       {value:"breaks",label:<span>{t("最高單桿")}</span>},
       {value:"recent",label:<span>{t("數據")}</span>},
     ]}/>
@@ -256,6 +260,7 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
     {squad&&<>
     <TabPanel id={homeTabsId} value="squad" active={homeView==="squad"}><SquadStatsPanel squad={squad} players={data.players} matches={data.matches} ownPlayerId={ownPlayerId} onPlayer={id=>{const player=data.players.find(p=>p.id===id);if(player)onPlayer(player)}} onPair={(first,second)=>{const one=data.players.find(p=>p.id===first),two=data.players.find(p=>p.id===second);if(one&&two)onRivalry(one,two)}}/><TrendSection players={ranked.filter(p=>squadIds?.has(p.id))} data={data}/></TabPanel>
     <TabPanel id={homeTabsId} value="matrix" active={homeView==="matrix"}><HeadToHeadMatrix squad={squad} data={data} ownPlayerId={ownPlayerId} onOpenPair={(first,second)=>{const one=data.players.find(p=>p.id===first),two=data.players.find(p=>p.id===second);if(one&&two)onRivalry(one,two)}}/></TabPanel></>}
+    {!squad&&<TabPanel id={homeTabsId} value="season" active={homeView==="season"}>{season}</TabPanel>}
     {!squad&&<TabPanel id={homeTabsId} value="recent" active={homeView==="recent"}><TrendSection players={ranked} data={data}/><ThirtyDayStats data={data} onPlayer={onPlayer} onMatch={onMatch} onRivalry={onRivalry}/></TabPanel>}</>}</>;
 }
 

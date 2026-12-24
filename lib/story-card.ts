@@ -120,7 +120,23 @@ export type CupStoryCard = {
   url: string;
 };
 
-export type StoryCard = ResultStoryCard | RecordStoryCard | CupStoryCard;
+/** A period looked back on: a club night, a month, or a member's year. One layout for all three, so a
+ *  recap is recognisable as one whatever it covers. */
+export type RecapStoryCard = {
+  kind: "recap";
+  ribbon: string;
+  title: string;
+  subtitle: string;
+  person: StoryPerson | null;
+  hero: { value: string; label: string };
+  rows: { label: string; value: string; detail: string }[];
+  footer: string;
+  /** Baubles and snow, for the Christmas wrap-up only. */
+  festive: boolean;
+  url: string;
+};
+
+export type StoryCard = ResultStoryCard | RecordStoryCard | CupStoryCard | RecapStoryCard;
 
 export function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, character =>
@@ -426,6 +442,46 @@ export function recordStorySvg(t: Translator, card: RecordStoryCard, hex: (colou
   parts.push(text("SNOOKER ELO  ·  PLAYER RECORD", STORY_WIDTH / 2, SAFE_BOTTOM - 34, {
     size: 24, fill: GOLD_DIM, weight: 700, anchor: "middle", spacing: 4, opacity: 0.8,
   }));
+  parts.push(balls());
+  return svgDocument(parts.join(""));
+}
+
+/** Object balls hung as baubles from the top edge, and a little snow. All of it sits above the safe
+    area or at low opacity, so it can never compete with a number. */
+function festoon(): string {
+  const bauble = (x: number, drop: number, r: number, colour: string) =>
+    `<line x1="${x}" y1="42" x2="${x}" y2="${drop - r - 12}" stroke="${GOLD_DIM}" stroke-width="2"/>`
+    + `<rect x="${x - 9}" y="${drop - r - 14}" width="18" height="16" rx="4" fill="${GOLD}"/>`
+    + `<circle cx="${x}" cy="${drop}" r="${r}" fill="${colour}"/><circle cx="${x - r * 0.3}" cy="${drop - r * 0.34}" r="${r * 0.24}" fill="#ffffff" opacity="0.4"/>`;
+  const flakes = [[120, 420, 5], [968, 372, 6], [84, 760, 4], [1004, 820, 5], [60, 1240, 5], [1022, 1300, 4], [330, 300, 4], [760, 286, 4]];
+  return bauble(150, 150, 36, "#b3202f") + bauble(255, 106, 26, "#e4b92f") + bauble(830, 108, 26, "#2d6fb5") + bauble(930, 156, 36, "#d9779b")
+    + flakes.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity="0.32"/>`).join("");
+}
+
+export function recapStorySvg(card: RecapStoryCard, hex: (colour: string | null) => string): string {
+  const parts: string[] = [];
+  if (card.festive) parts.push(festoon());
+  parts.push(wordmark(card.ribbon));
+  const middle = STORY_WIDTH / 2;
+  const titleSize = fitSize(card.title, 70, 40, 880);
+  parts.push(text(ellipsize(card.title, titleSize, 880), middle, 362, { size: titleSize, weight: 800, anchor: "middle" }));
+  parts.push(text(ellipsize(card.subtitle, 32, 880), middle, 420, { size: 32, anchor: "middle", opacity: 0.6 }));
+  if (card.person) parts.push(badge(card.person, middle, 548, 84, hex(card.person.colour)));
+  const heroY = card.person ? 822 : 700;
+  const heroSize = fitSize(card.hero.value, 184, 72, 860);
+  parts.push(text(ellipsize(card.hero.value, heroSize, 860), middle, heroY, { size: heroSize, weight: 800, fill: GOLD, anchor: "middle" }));
+  parts.push(text(ellipsize(card.hero.label, 34, 860), middle, heroY + 58, { size: 34, anchor: "middle", opacity: 0.7 }));
+
+  const rows = card.rows.slice(0, 5), rowHeight = 122, gap = 12, top = card.person ? 940 : 850;
+  rows.forEach((row, index) => {
+    const y = top + index * (rowHeight + gap);
+    parts.push(`<rect x="76" y="${y}" width="${STORY_WIDTH - 152}" height="${rowHeight}" rx="32" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.11)" stroke-width="2"/>`);
+    parts.push(text(ellipsize(row.label, 28, 430), 116, row.detail ? y + 48 : y + 72, { size: 28, opacity: 0.6 }));
+    if (row.detail) parts.push(text(ellipsize(row.detail, 32, 430), 116, y + 92, { size: 32, weight: 700 }));
+    const size = fitSize(row.value, 58, 32, 400);
+    parts.push(text(ellipsize(row.value, size, 400), STORY_WIDTH - 116, y + rowHeight / 2 + size * 0.36, { size, weight: 800, fill: index === 0 ? GOLD : INK, anchor: "end" }));
+  });
+  parts.push(text(card.footer, middle, SAFE_BOTTOM - 34, { size: 24, fill: GOLD_DIM, weight: 700, anchor: "middle", spacing: 4, opacity: 0.8 }));
   parts.push(balls());
   return svgDocument(parts.join(""));
 }
@@ -791,6 +847,7 @@ export function cupStorySvg(t: Translator, card: CupStoryCard, hex: (colour: str
 export function storySvg(t: Translator, card: StoryCard, hex: (colour: string | null) => string): string {
   return card.kind === "result" ? resultStorySvg(t, card, hex)
     : card.kind === "cup" ? cupStorySvg(t, card, hex)
+    : card.kind === "recap" ? recapStorySvg(card, hex)
     : recordStorySvg(t, card, hex);
 }
 

@@ -21,13 +21,25 @@ import { DesktopNavigation,MobileBottomNav,type Destination } from "./components
 import { addEntrant,buildBracket,canManageTournament,isTournamentHost,opponentIn,playerHonours,removeEntrant,reorderDraw,shuffleDraw,signupsClosed,swapPlayer,type BracketSlot,type Walkover } from "../lib/tournament";
 import { Button,IconButton,InlineNotice } from "./components/ui/Primitives";
 import { Sheet,ConfirmDialog,OverlayBackdrop } from "./components/ui/Overlay";
-import { type Player,type MatchMode,type Match,type Tournament,type AppState,type StateLoadStatus,AUDIT_LOG_LIMIT,SAVE_CONFIRMATION_TIMEOUT_MS,fetchWithTimeout,mergeStatePayload,seed,games,frameRate,isParticipant,deletedPlayerPlaceholder,unselectedPlayerPlaceholder,teamLabel,teamRating,teamHandicap,recentDeltaDays,highestBreak,calc,replay,upgradeState,today,readStateCache,writeStateCache,TABS,normaliseTab,tabFromLocation,pushTabHistory } from "./home/model";
+import { type Player,type MatchMode,type Match,type Tournament,type AppState,type StateLoadStatus,AUDIT_LOG_LIMIT,SAVE_CONFIRMATION_TIMEOUT_MS,fetchWithTimeout,mergeStatePayload,seed,games,frameRate,isParticipant,deletedPlayerPlaceholder,unselectedPlayerPlaceholder,teamLabel,teamRating,teamHandicap,recentDeltaDays,suggestedHandicap,highestBreak,calc,replay,upgradeState,today,readStateCache,writeStateCache,TABS,normaliseTab,tabFromLocation,pushTabHistory } from "./home/model";
 import { Leaderboard,HomeLoadingSkeleton } from "./home/Leaderboard";
 import { Matches,cupFor,ConfirmDeleteMatch } from "./home/Matches";
 import { Players,SettingsView } from "./home/Players";
 import { MatchForm,SettingsForm } from "./home/MatchForm";
 import { PlayerDetail } from "./home/PlayerDetail";
 import { MatchTagsProvider } from "./home/MatchTags";
+import AfterMatchSheet from "./recap/AfterMatchSheet";
+import Highlights,{ type Highlight } from "./recap/Highlights";
+import NightSheet from "./recap/NightSheet";
+import SeasonPanel from "./recap/SeasonPanel";
+import YearWrapStory from "./recap/YearWrapStory";
+import { monthLabel,nameIn,signed,type RecapShare } from "./recap/cards";
+import { isFlagStored,useNightRoster,useSeenResults,useStoredFlag } from "./recap/storage";
+import { trackEvent } from "../lib/analytics-events";
+import { ownSide } from "../lib/club-record";
+import { nightDate,nightSummary,readNightLink } from "../lib/club-night";
+import { isMonth,seasonSummary,shiftSeason } from "../lib/season";
+import { wrapYear } from "../lib/year-wrap";
 
 export default function Home({user,initialData}:{user:{displayName:string;email:string;role:"admin"|"member";statePlayerId?:string;needsOnboarding?:boolean}|null;initialData?:AppState|null}) {
   const t=useT();
@@ -63,6 +75,15 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
   /* What the share sheet is about. Held as the subject rather than as a built card so the card is
      rebuilt from live state — a result edited while the sheet is open must not be shared stale. */
   const [shareTarget,setShareTarget] = useState<{kind:"match";id:string}|{kind:"player";id:string}|null>(null);
+  /* A recap (club night, season, year) shares through the same sheet, but is built where it is shown. */
+  const [recapShare,setRecapShare] = useState<RecapShare|null>(null);
+  /** The after-match screen: which result, and whether it was recorded from 球會夜. */
+  const [moment,setMoment] = useState<{matchId:string;fromNight:boolean}|null>(null);
+  const [nightOpen,setNightOpen] = useState<string|null>(null);
+  const recordingNight = useRef(false);
+  const [wrapOpen,setWrapOpen] = useState(false);
+  const [seasonMonth,setSeasonMonth] = useState(()=>localDate().slice(0,7));
+  const [seasonRequest,setSeasonRequest] = useState<string|null>(null);
   const [editingPlayer,setEditingPlayer] = useState<Player|null>(null);
   const [editingMatch,setEditingMatch] = useState<Match|null>(null);
   const [editingTournament,setEditingTournament] = useState<Tournament|null>(null);
@@ -81,7 +102,7 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
      the server "still this one?" instead of re-downloading it. Kept in a ref rather than state
      because nothing renders from it and every write to it would otherwise cost a render. */
   const stateVersionRef = useRef("");
-  const [draft,setDraft] = useState({mode:"1v1" as MatchMode,teamAName:"Team A",teamBName:"Team B",a:"",b:"",a2:"",b2:"",scoreA:0,scoreB:0,date:today,giver:"",points:0,highBreaks:[] as {playerId:string;value:number}[],tournamentId:"",tournamentRound:1,tournamentMatchIndex:1,cupSlotLocked:false});
+  const [draft,setDraft] = useState({mode:"1v1" as MatchMode,teamAName:"Team A",teamBName:"Team B",a:"",b:"",a2:"",b2:"",scoreA:0,scoreB:0,date:today,giver:"",points:0,highBreaks:[] as {playerId:string;value:number}[],tournamentId:"",tournamentRound:1,tournamentMatchIndex:1,cupSlotLocked:false,followSuggestion:false});
   const [playerForm,setPlayerForm] = useState({name:"",short:"",handicap:"",rating:"",colour:DEFAULT_AVATAR});
   const [managementMode,setManagementMode] = useState(false);
   const ownPlayerId=user?.statePlayerId;
@@ -120,6 +141,40 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
        match history after being told who you drew is a dead end. */
     if(search.get("view")==="cup")setMatchesView("cup");
   },[]);
+  const signedInPlayer=user&&!user.needsOnboarding?ownPlayerId:undefined;
+  const tonight=nightDate(),thisMonth=localDate().slice(0,7),wrapping=wrapYear(localDate());
+  const [nightRoster,setNightRoster]=useNightRoster(tonight);
+  const [linkedRoster,setLinkedRoster]=useState<string[]>([]);
+  const wrapFlag=`elo-wrap-${wrapping}-${signedInPlayer}`,[,markWrapSeen]=useStoredFlag(wrapFlag);
+  const [seasonSeen,markSeasonSeen]=useStoredFlag(`elo-season-${shiftSeason(thisMonth,-1)}`);
+  const {unseen,markSeen}=useSeenResults(signedInPlayer,data.matches,stateLoadStatus==="ready");
+  /* A result entered on the 約戰 board already showed its own confirmation, so it is not news here. */
+  const absorbResults=useRef(false);
+  useEffect(()=>{if(absorbResults.current&&unseen.length){absorbResults.current=false;markSeen(unseen.map(match=>match.id))}},[unseen,markSeen]);
+  const openSeason=(month:string)=>{selectSquad(null);setSeasonMonth(month);setSeasonRequest(`${month}#${Date.now()}`)};
+  /* Shared links and the once-a-year wrap-up, handled once the club has loaded. A link the member
+     followed always wins: the wrap-up only opens itself on a plain visit, and only once. */
+  const arrived=useRef(false);
+  useEffect(()=>{
+    if(stateLoadStatus!=="ready"||arrived.current)return;
+    arrived.current=true;
+    trackEvent("home_view");
+    const search=new URLSearchParams(window.location.search);
+    const plain=![...search.keys()].some(key=>["tab","session","night","season","start","view","squad","manage"].includes(key));
+    const night=readNightLink(window.location.search),season=search.get("season");
+    if(night){
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time landing: the URL and this device's storage only exist in the browser
+      setLinkedRoster(night.roster);
+      if(night.date===tonight&&night.roster.length>1)setNightRoster(night.roster);
+      setNightOpen(night.date);
+    }else if(isMonth(season)&&season<=thisMonth)openSeason(season);
+    else if(wrapping&&signedInPlayer&&(search.has("wrapped")||plain&&!isFlagStored(wrapFlag)&&!startRecording.current)){setWrapOpen(true);markWrapSeen()}
+    if(night||season||search.has("wrapped")){
+      const url=new URL(window.location.href);
+      for(const key of ["night","with","season","wrapped"])url.searchParams.delete(key);
+      window.history.replaceState(window.history.state,"",url);
+    }
+  },[stateLoadStatus]);// eslint-disable-line react-hooks/exhaustive-deps -- reads the landing URL once, when the club is ready
   const isAdmin=user?.role==="admin";
   // Primitive, so the state loader's dependency list can name it without the prop's identity
   // re-triggering a full club refetch on every parent render.
@@ -425,7 +480,7 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
       const fresh=await response.json();
       setData(fresh);
       localStorage.removeItem("elo-draft");
-      setDraft({mode:"1v1",teamAName:"Team A",teamBName:"Team B",a:"",b:"",a2:"",b2:"",scoreA:0,scoreB:0,date:today,giver:"",points:0,highBreaks:[],tournamentId:"",tournamentRound:1,tournamentMatchIndex:1,cupSlotLocked:false});
+      setDraft({mode:"1v1",teamAName:"Team A",teamBName:"Team B",a:"",b:"",a2:"",b2:"",scoreA:0,scoreB:0,date:today,giver:"",points:0,highBreaks:[],tournamentId:"",tournamentRound:1,tournamentMatchIndex:1,cupSlotLocked:false,followSuggestion:false});
       setToast(t("所有共用資料已清除並重設。"));
     }catch{setToast(t("重設失敗，資料沒有被清除。請稍後再試。"));}
     finally{setSaving(false);setUndoSnapshot(null);if(toastTimer.current)clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(""),3200);}
@@ -523,7 +578,13 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
     setHeadToHead({a:ownPlayerId&&(match.a===ownPlayerId||match.b===ownPlayerId)?ownPlayerId:"",b:""});
     setHighlightMatch(id); setMatchesView("history"); showTab("matches");
     const origin=sessionOrigin.current;sessionOrigin.current=null;
-    void persist(next,valid2v2?(editingMatch?t("潮拍 2v2 已更新；ELO 與統計維持不變。"):t("潮拍 2v2 賽果已儲存；ELO 與統計維持不變。")):(validCup?(editingMatch?t("盃賽賽果已更新。"):t("盃賽賽果已儲存。")):(editingMatch?t("賽事已更新，所有後續 ELO 已重建。"):t("賽果已儲存，雙方 ELO 已更新。")))).then(async saved=>{if(!saved||!origin)return;try{const response=await fetch("/api/play/results",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"link",sessionId:origin,matchId:id})});if(!response.ok)setToast(t("賽果已儲存，但未能連結約戰安排。"));}catch{setToast(t("賽果已儲存，但未能連結約戰安排。"));}});
+    /* The after-match screen opens straight away and says it is still saving; if the save fails it
+       steps aside so the error message is what the member sees. */
+    const celebrate=!editingMatch&&!valid2v2;
+    markSeen([id]);
+    if(celebrate)setMoment({matchId:id,fromNight:recordingNight.current});
+    recordingNight.current=false;
+    void persist(next,valid2v2?(editingMatch?t("潮拍 2v2 已更新；ELO 與統計維持不變。"):t("潮拍 2v2 賽果已儲存；ELO 與統計維持不變。")):(validCup?(editingMatch?t("盃賽賽果已更新。"):t("盃賽賽果已儲存。")):(editingMatch?t("賽事已更新，所有後續 ELO 已重建。"):t("賽果已儲存，雙方 ELO 已更新。")))).then(async saved=>{if(!saved)setMoment(null);if(!saved||!origin)return;try{const response=await fetch("/api/play/results",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"link",sessionId:origin,matchId:id})});if(!response.ok)setToast(t("賽果已儲存，但未能連結約戰安排。"));}catch{setToast(t("賽果已儲存，但未能連結約戰安排。"));}});
     if(isNewPairing&&firstPairing)setRegularPrompt({id:firstPairing.id,name:firstPairing.name});
   }
 
@@ -543,13 +604,29 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
       date:m.playedOn,giver:m.actual>0?m.a:m.actual<0?m.b:"",points:Math.abs(m.actual),highBreaks:m.highBreaks??[],tournamentId:m.tournamentId??"",tournamentRound:m.tournamentRound??1,tournamentMatchIndex:m.tournamentMatchIndex??1,
       // Editing an existing cup result must not offer to re-pick the pairing either: the box it
       // belongs to is already decided.
-      cupSlotLocked:m.mode==="cup"
+      cupSlotLocked:m.mode==="cup",followSuggestion:false
     });
     setModal("match");
   }
 
+  /** Open the form for a known pairing with the suggested handicap already set: from 球會夜, or to
+      record the next game against the same opponent. */
+  function recordPair(first:string,second:string,playedOn:string,fromNight:boolean){
+    const one=data.players.find(player=>player.id===first),two=data.players.find(player=>player.id===second);
+    if(!one||!two)return;
+    const points=pairHandicap(first,second);
+    setMoment(null);setNightOpen(null);
+    newMatch("1v1",second,playedOn);
+    recordingNight.current=fromNight;
+    setDraft(current=>({...current,a:first,b:second,giver:points>0?first:points<0?second:"",points:Math.abs(points),followSuggestion:true}));
+  }
+  function pairHandicap(first:string,second:string){
+    const one=data.players.find(player=>player.id===first),two=data.players.find(player=>player.id===second);
+    return one&&two?Math.round(suggestedHandicap(two,data)-suggestedHandicap(one,data)):0;
+  }
+
   function newMatch(mode:MatchMode="1v1",opponentId?:string,playedOn?:string){
-    sessionOrigin.current=null;
+    sessionOrigin.current=null;recordingNight.current=false;
     setRecordMenuOpen(false);
     if(!user){setModal("signIn");return;}
     setEditingMatch(null);
@@ -561,7 +638,7 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
     setDraft({
       mode,teamAName:"Team A",teamBName:"Team B",a:first,b:second,
       a2:mode==="2v2"?rest[0]?.id??"":"",b2:mode==="2v2"?rest[1]?.id??"":"",
-      scoreA:0,scoreB:0,date:playedOn??localDate(),giver:"",points:0,highBreaks:[],tournamentId:"",tournamentRound:1,tournamentMatchIndex:1,cupSlotLocked:false
+      scoreA:0,scoreB:0,date:playedOn??localDate(),giver:"",points:0,highBreaks:[],tournamentId:"",tournamentRound:1,tournamentMatchIndex:1,cupSlotLocked:false,followSuggestion:false
     });
     setModal("match");
   }
@@ -603,12 +680,13 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
     }});
   }
 
-  function closeModal(){ setModal(null); setDeletingMatch(null); setShareTarget(null); }
+  function closeModal(){ setModal(null); setDeletingMatch(null); setShareTarget(null); setRecapShare(null); }
 
   /* Everything the share sheet needs, derived from live state at render time. Both surfaces — the
      WhatsApp text and the story image — come off the same description, so the message and the
      picture can never disagree about who won. */
   const sharePayload=useMemo(()=>{
+    if(recapShare)return recapShare;
     if(!shareTarget)return null;
     const origin=typeof window==="undefined"?"":window.location.origin;
     if(shareTarget.kind==="match"){
@@ -635,10 +713,11 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
     };
     const url=playerShareUrl(origin,player.id);
     return {card:recordStoryCard(state,url,honourText(t, state.honours)),message:recordShareMessage(t, state,url),url,title:recordShareTitle(state)};
-  },[shareTarget,data,ranked, t]);
+  },[recapShare,shareTarget,data,ranked, t]);
 
-  function shareMatch(match:Match){ setShareTarget({kind:"match",id:match.id}); setModal("share"); }
-  function sharePlayer(player:Player){ setShareTarget({kind:"player",id:player.id}); setModal("share"); }
+  function shareRecap(share:RecapShare){ trackEvent("share_opened",{kind:share.kind}); setRecapShare(share); setModal("share"); }
+  function shareMatch(match:Match){ trackEvent("share_opened",{kind:"result"}); setShareTarget({kind:"match",id:match.id}); setModal("share"); }
+  function sharePlayer(player:Player){ trackEvent("share_opened",{kind:"record"}); setShareTarget({kind:"player",id:player.id}); setModal("share"); }
 
   function requestDeleteMatch(m:Match){ setDeletingMatch(m); setModal("deleteMatch"); }
 
@@ -854,6 +933,26 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
     return t("{playBadge} 項待處理", {playBadge});
   };
 
+  const ownPlayer=ownPlayerId?data.players.find(player=>player.id===ownPlayerId):undefined;
+  const momentMatch=moment?data.matches.find(match=>match.id===moment.matchId):undefined;
+  const momentPlayer=momentMatch?(ownPlayerId&&isParticipant(momentMatch,ownPlayerId)?ownPlayerId:momentMatch.a):undefined;
+  const firstMonth=useMemo(()=>data.matches.reduce((first,match)=>match.playedOn&&match.playedOn.slice(0,7)<first?match.playedOn.slice(0,7):first,thisMonth),[data.matches,thisMonth]);
+  const tonightSummary=useMemo(()=>nightSummary(data.matches,tonight,nightRoster),[data.matches,tonight,nightRoster]);
+  const lastMonth=shiftSeason(thisMonth,-1);
+  const seasonJustEnded=Number(localDate().slice(8))<=7&&!seasonSeen;
+  const lastSeason=useMemo(()=>seasonJustEnded?seasonSummary(data.players,data.matches,lastMonth):null,[seasonJustEnded,data.players,data.matches,lastMonth]);
+  const highlights:Highlight[]=[];
+  if(unseen.length){
+    const latest=unseen[0],side=ownPlayerId?ownSide(latest,ownPlayerId):null;
+    if(side)highlights.push({id:"result",ball:"red",title:unseen.length>1?t("你有 {n} 場新賽果",{n:unseen.length}):t("你有一場新賽果"),
+      detail:t("{own}–{other} 對 {name} · ELO {delta}",{own:side.own,other:side.other,name:nameIn(t,data.players,side.opponentId),delta:signed(side.delta)||"0"}),
+      onOpen:()=>{markSeen([latest.id]);setMoment({matchId:latest.id,fromNight:false})}});
+  }
+  if(wrapping&&signedInPlayer&&ownPlayer)highlights.push({id:"wrap",ball:"pink",title:t("你的 {year} 年度回顧",{year:wrapping}),detail:t("聖誕快樂！重溫你的桌球年"),onOpen:()=>setWrapOpen(true)});
+  if(lastSeason?.matches)highlights.push({id:"season",ball:"yellow",title:t("{month}賽季結果出爐",{month:monthLabel(t,lastMonth)}),detail:lastSeason.improved[0]?t("進步最大：{name}",{name:nameIn(t,data.players,lastSeason.improved[0].id)}):t("看看誰摘下本月榮譽"),onOpen:()=>{markSeasonSeen();openSeason(lastMonth)}});
+  if(user||tonightSummary.matches.length)highlights.push({id:"night",ball:"green",title:tonightSummary.roster.length?t("今晚球會夜"):t("開始球會夜"),
+    detail:tonightSummary.roster.length?t("{players} 人 · {matches} 場 · {frames} 局",{players:tonightSummary.roster.length,matches:tonightSummary.matches.length,frames:tonightSummary.frames}):t("選好在場球友，連續記錄並查看今晚榜單"),onOpen:()=>setNightOpen(tonight)});
+
   return <><style>{`.read-only .card-tools,.read-only .hero.small > .primary{display:none}`}</style><MatchTagsProvider signedIn={Boolean(user)} viewerId={ownPlayerId} isAdmin={Boolean(isAdmin)}><AppShell signedIn={Boolean(user)}>
     <div className={`pull-refresh${refreshing?" spinning":""}`} style={{height:refreshing?PULL_THRESHOLD:pullDistance,opacity:refreshing||pullDistance>0?1:0}} aria-hidden="true">
       <span/>
@@ -874,9 +973,12 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
       {tab==="leaderboard"&&!user&&<GuestIntro onStartTour={()=>setTourOpen(true)}/>}
       {tab==="leaderboard"&&user&&ownPlayerId&&!user.needsOnboarding&&<FirstStepsChecklist hasMatch={data.matches.some(match=>match.a===ownPlayerId||match.b===ownPlayerId)} onRecord={()=>newMatch()} onTour={()=>setTourOpen(true)}/>}
       {tab==="leaderboard"&&<SquadAddedNotices squads={squads} players={data.players} onView={id=>{squadAction(id,"seen");selectSquad(id)}} onLeave={id=>squadAction(id,"leave")} onDismiss={id=>squadAction(id,"seen")}/>}
-      {tab==="leaderboard"&&<Leaderboard onClubScope={()=>selectSquad(null)} ranked={ranked} data={data} ownPlayerId={ownPlayerId} squad={activeSquad} scope={{squads,onSelect:selectSquad,onMore:()=>setSquadSheet("browse"),onCreate:()=>setSquadSheet("create"),isAdmin:Boolean(isAdmin),onManage:()=>setSquadSheet("manage")}} onRecord={()=>newMatch()} onPlayer={(p)=>{setDetail(p);setModal("detail")}} onMatch={(match)=>{setHeadToHead({a:"",b:""});setHighlightMatch(match.id);setMatchesView("history");showTab("matches")}} onRivalry={(first,second)=>openHeadToHead(first,second)}/>}
+      {tab==="leaderboard"&&!activeSquad&&<Highlights items={highlights}/>}
+      {tab==="leaderboard"&&<Leaderboard seasonRequest={seasonRequest} season={<SeasonPanel month={seasonMonth} currentMonth={thisMonth} firstMonth={firstMonth} today={localDate()} players={data.players} matches={data.matches} ownPlayerId={ownPlayerId} onMonth={setSeasonMonth}
+        onPlayer={id=>{const player=data.players.find(item=>item.id===id);if(player){setDetail(player);setModal("detail")}}}
+        onRivalry={(one,two)=>{const first=data.players.find(item=>item.id===one),second=data.players.find(item=>item.id===two);if(first&&second)openHeadToHead(first,second)}} onShare={shareRecap}/>} onClubScope={()=>selectSquad(null)} ranked={ranked} data={data} ownPlayerId={ownPlayerId} squad={activeSquad} scope={{squads,onSelect:selectSquad,onMore:()=>setSquadSheet("browse"),onCreate:()=>setSquadSheet("create"),isAdmin:Boolean(isAdmin),onManage:()=>setSquadSheet("manage")}} onRecord={()=>newMatch()} onPlayer={(p)=>{setDetail(p);setModal("detail")}} onMatch={(match)=>{setHeadToHead({a:"",b:""});setHighlightMatch(match.id);setMatchesView("history");showTab("matches")}} onRivalry={(first,second)=>openHeadToHead(first,second)}/>}
       {tab==="matches"&&<Matches squad={activeSquad} scopeMenu={<SquadScopeMenu squad={activeSquad} squads={squads} onSelect={selectSquad} onSwitch={()=>setSquadSheet(squads.length?"picker":"browse")} onManage={()=>setSquadSheet("manage")}/>} data={data} canManageMatch={canManageMatch} canManageCup={canManageCup} onEdit={editMatch} onVoid={requestDeleteMatch} onShare={shareMatch} onPlayer={(player)=>{setDetail(player);setModal("detail")}} view={matchesView} setView={setMatchesView} pair={headToHead} setPair={setHeadToHead} highlight={highlightMatch} isAdmin={Boolean(isAdmin)} onCreateTournament={()=>{setEditingTournament(null);setCoHostSearch("");setTournamentForm({name:"",format:"single",handicapMode:"suggested",startAt:"",signupDeadline:`${today}T23:59`,coHosts:[]});setModal("tournament")}} onEditTournament={tournament=>{setEditingTournament(tournament);setCoHostSearch("");setTournamentForm({name:tournament.name,format:tournament.format??"single",handicapMode:tournament.handicapMode,startAt:tournament.startAt??"",signupDeadline:tournament.signupDeadline.length===10?`${tournament.signupDeadline}T23:59`:tournament.signupDeadline,coHosts:tournament.coHosts??[]});setModal("tournament")}} onDeleteTournament={deleteTournament} ownPlayerId={ownPlayerId} onSignUpTournament={signUpTournament} onSetArrivalTime={setTournamentArrivalTime} onRecordSlot={recordCupSlot} onArrange={arrangeCupMatch} onWalkover={declareWalkover} onEditRoster={editCupRoster} onShuffleRoster={shuffleTournamentRoster} onReorderRoster={reorderTournamentRoster} onRefresh={refreshData}/>}
-      {tab==="play"&&<PlayBoard key={ownPlayerId??"guest"} ownPlayerId={ownPlayerId} players={data.players.filter(p=>p.active).map(p=>({id:p.id,name:p.name,rating:p.rating}))} matches={data.matches} settings={data.settings} focusSessionId={playFocus} onFocusConsumed={()=>setPlayFocus(null)} target={playTarget} onTargetConsumed={()=>setPlayTarget(null)} onActivity={refreshPlay} onResultRecorded={()=>void refreshData()} onSignIn={()=>setModal("signIn")}/>}
+      {tab==="play"&&<PlayBoard key={ownPlayerId??"guest"} ownPlayerId={ownPlayerId} players={data.players.filter(p=>p.active).map(p=>({id:p.id,name:p.name,rating:p.rating}))} matches={data.matches} settings={data.settings} focusSessionId={playFocus} onFocusConsumed={()=>setPlayFocus(null)} target={playTarget} onTargetConsumed={()=>setPlayTarget(null)} onActivity={refreshPlay} onResultRecorded={()=>{absorbResults.current=true;void refreshData()}} onSignIn={()=>setModal("signIn")}/>}
       {tab==="players"&&<Players data={data} ownPlayerId={ownPlayerId} managementMode={Boolean(isAdmin&&managementMode)} canAdd={Boolean(isAdmin)} canManagePlayer={player=>Boolean(isAdmin||player.id===ownPlayerId)} onAdd={()=>{if(!isAdmin){setToast(t("只有管理員可以新增球員。"));return;}setEditingPlayer(null);setPlayerForm({name:"",short:"",handicap:"",rating:"",colour:DEFAULT_AVATAR});setModal("player")}} onEdit={editPlayer} onDelete={deletePlayer} onOpen={(p)=>{setDetail(p);setModal("detail")}} onCompare={(p)=>openHeadToHead(p,data.players.find(candidate=>candidate.id===ownPlayerId))} onRecordAgainst={(p)=>newMatch("1v1",p.id)} onFindOpponent={jumpToPlayerAvailability}/>}
       {tab==="settings"&&isAdmin&&<SettingsView data={data} onEdit={()=>isAdmin?setModal("settings"):setToast(t("只有管理員可以修改 ELO 設定。"))} onReset={resetAll} canReset={user?.role==="admin"}/>}
       </>}
@@ -891,12 +993,18 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
       <button type="button" tabIndex={recordMenuOpen?0:-1} onClick={()=>newMatch("1v1")}><i>1v1</i><span><b>{t("正式 1v1")}</b><small>{t("賽果會改變實際 ELO 與球員統計")}</small></span></button>
       <button type="button" tabIndex={recordMenuOpen?0:-1} onClick={()=>newMatch("2v2")}><i>2v2</i><span><b>{t("潮拍 2v2")}</b><small>{t("純娛樂模式，不影響目前 ELO 與統計")}</small></span></button>
       <button type="button" tabIndex={recordMenuOpen?0:-1} onClick={()=>newMatch("cup")}><i>{t("盃賽")}</i><span><b>{t("盃賽記錄")}</b><small>{t("選擇盃賽場次並儲存，不可手動設定讓分")}</small></span></button>
+      <button type="button" tabIndex={recordMenuOpen?0:-1} onClick={()=>{setRecordMenuOpen(false);if(user)setNightOpen(tonight);else setModal("signIn")}}><i>{t("今晚")}</i><span><b>{t("球會夜")}</b><small>{t("選好在場球友，連續記錄並查看今晚榜單")}</small></span></button>
     </div>
     <MobileBottomNav active={tab as Destination} onNavigate={goTab} onRecord={()=>setRecordMenuOpen(open=>!open)} recordOpen={recordMenuOpen} badge={navBadge} badgeLabel={navBadgeLabel}/>
     {/* Share is the first modal kind migrated off this shared shell onto the `Sheet`
         primitive (see docs/ui-audit.md §3) — it owns its own scrim, safe-area handling,
         and close button now, so it is excluded from the block below and rendered
         separately underneath it. */}
+    {moment&&momentPlayer&&<AfterMatchSheet matchId={moment.matchId} playerId={momentPlayer} own={momentPlayer===ownPlayerId} players={data.players} matches={data.matches} saving={saving} fromNight={moment.fromNight} canRecord={momentPlayer===ownPlayerId||Boolean(isAdmin)}
+      onAgain={opponentId=>recordPair(momentPlayer,opponentId,localDate(),false)} onNight={()=>{setMoment(null);setNightOpen(tonight)}} onShare={()=>{const match=data.matches.find(item=>item.id===moment.matchId);if(match)shareMatch(match)}} onClose={()=>setMoment(null)}/>}
+    {nightOpen&&stateLoadStatus==="ready"&&<NightSheet key={nightOpen} date={nightOpen} live={nightOpen===tonight&&Boolean(user)} roster={nightOpen===tonight&&nightRoster.length?nightRoster:linkedRoster} players={data.players} matches={data.matches} ownPlayerId={signedInPlayer} isAdmin={Boolean(isAdmin)}
+      handicapFor={pairHandicap} onRoster={setNightRoster} onRecord={(one,two)=>recordPair(one,two,nightOpen,true)} onShare={shareRecap} onClose={()=>setNightOpen(null)}/>}
+    {wrapOpen&&wrapping&&ownPlayer&&<YearWrapStory year={wrapping} player={ownPlayer} players={data.players} matches={data.matches} canRecord={Boolean(signedInPlayer)} onRecord={()=>{setWrapOpen(false);newMatch()}} onShare={shareRecap} onClose={()=>setWrapOpen(false)}/>}
     <Sheet open={modal==="share"} title={sharePayload?shareSheetTitle(t, sharePayload.card.kind):""} onClose={closeModal}>
       {sharePayload&&<ShareSheet card={sharePayload.card} message={sharePayload.message} url={sharePayload.url} title={sharePayload.title} heading={false}/>}
     </Sheet>

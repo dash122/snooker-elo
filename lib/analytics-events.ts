@@ -16,7 +16,18 @@ export type AnalyticsEventName =
   | "play_board_view"
   | "play_board_ready"
   | "play_composer_started"
-  | "play_session_view";
+  | "play_session_view"
+  /* The core loop: opening the app, seeing what a result meant, and what the member did next. */
+  | "home_view"
+  | "after_match_view"
+  | "after_match_again"
+  /* 球會夜, 每月賽季 and the Christmas wrap-up. `share_opened` carries which card in props.kind. */
+  | "night_view"
+  | "night_roster_saved"
+  | "season_view"
+  | "wrap_view"
+  | "wrap_completed"
+  | "share_opened";
 
 type QueuedEvent = { event: AnalyticsEventName; props?: Record<string, unknown>; at: string };
 
