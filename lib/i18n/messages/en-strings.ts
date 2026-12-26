@@ -2390,4 +2390,13 @@ export const enStrings: Record<string, string> = {
   "讚賞": "Praise",
   "特點": "Style and conditions",
   "留意": "Worth noting",
+  "標籤統計": "Tag stats",
+  "每位球員被加標籤的次數；同一場的相同標籤只計一次。": "How often each player has been tagged. The same tag counts once per match.",
+  "標籤類別": "Tag type",
+  "按標籤篩選": "Filter by tag",
+  "全部標籤": "All tags",
+  "尚未有標籤": "No tags yet",
+  "在比賽詳情為球員加標籤後，統計會顯示在這裡。": "Tag players in match details and the stats will appear here.",
+  "{n} 次": "{n}×",
+  "顯示全部 {n} 位球員": "Show all {n} players",
 };

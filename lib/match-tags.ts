@@ -182,3 +182,23 @@ export function summarisePlayerTags(tags: MatchTag[], playerId: string): PlayerT
     .map(([label, entry]) => ({ label, count: entry.count, matches: entry.matches.size, tone: tagTone(label) }))
     .sort((x, y) => y.matches - x.matches || TONE_ORDER[x.tone] - TONE_ORDER[y.tone] || y.count - x.count || x.label.localeCompare(y.label));
 }
+
+export type TagRankRow = { playerId: string; total: number; tags: PlayerTagSummary[] };
+
+/** Everyone who has been tagged, most-tagged first. Counts match the profile's: one label counts once
+ *  per match however many people added it, so the two screens never disagree. Tied players share a
+ *  total and keep the order of `playerIds`; players outside that list (deleted ones) are left out. */
+export function rankTaggedPlayers(tags: MatchTag[], playerIds: string[], filter: { tone?: TagTone; label?: string } = {}): TagRankRow[] {
+  return playerIds.map(playerId => {
+    const own = summarisePlayerTags(tags, playerId)
+      .filter(item => (!filter.tone || item.tone === filter.tone) && (!filter.label || item.label === filter.label));
+    return { playerId, total: own.reduce((sum, item) => sum + item.matches, 0), tags: own };
+  }).filter(row => row.total > 0).sort((x, y) => y.total - x.total);
+}
+
+/** How often each label was given across the ranked players, most common first. */
+export function countTagLabels(rows: TagRankRow[]): { label: string; total: number }[] {
+  const totals = new Map<string, number>();
+  for (const row of rows) for (const item of row.tags) totals.set(item.label, (totals.get(item.label) ?? 0) + item.matches);
+  return [...totals].map(([label, total]) => ({ label, total })).sort((x, y) => y.total - x.total || x.label.localeCompare(y.label));
+}

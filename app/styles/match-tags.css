@@ -55,3 +55,19 @@
 /* On a card the strip sits on the dark scoreboard. */
 .match .match-tag-strip .match-tag{border-color:var(--ds-inverse-border);background:var(--ds-inverse-wash);color:var(--ds-text-on-brand)}
 .match .match-tag-strip .match-tag b{color:var(--ds-text-on-brand-secondary)}
+
+/* 標籤統計 on the home 數據 tab. */
+.tag-stats{display:grid;gap:var(--sp-3)}
+.tag-stats__list{display:grid;margin:0;padding:0;list-style:none}
+.tag-stats__list li+li{border-top:1px solid var(--ds-border-subtle)}
+.tag-stats__list button{display:grid;grid-template-columns:var(--sp-5) auto minmax(0,1fr);align-items:start;gap:var(--sp-2-5);width:100%;padding:var(--sp-3) 0;border:0;background:transparent;color:var(--ds-text-primary);font:inherit;text-align:start;cursor:pointer}
+.tag-stats__list button:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
+.tag-stats__rank{align-self:start;padding-top:var(--sp-2);color:var(--ds-text-tertiary);font-size:var(--fs-sm);font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.tag-stats__body{display:grid;gap:var(--sp-1-5);min-width:0}
+.tag-stats__name{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+.tag-stats__name b{min-width:0;overflow:hidden;font-size:var(--fs-body);text-overflow:ellipsis;white-space:nowrap}
+.tag-stats__name strong{flex:none;font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+.tag-stats__bar{height:4px;overflow:hidden;border-radius:var(--radius-pill);background:var(--ds-surface-secondary)}
+.tag-stats__bar i{display:block;height:100%;border-radius:inherit;background:var(--ds-accent-action)}
+.tag-stats__tags{display:flex;flex-wrap:wrap;gap:var(--sp-1-5)}
+.tag-stats__more{justify-self:center}
