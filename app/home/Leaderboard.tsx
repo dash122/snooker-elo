@@ -8,6 +8,7 @@ import { breakNudge,type BreakNudge } from "../../lib/break-nudge";
 import { useT } from "../components/I18nProvider";
 import { Skeleton,Surface } from "../components/ui/Primitives";
 import { TabList,TabPanel } from "../components/ui/Tabs";
+import { TagStats } from "./TagStats";
 import { msg } from "../../lib/i18n/translate";
 import { Menu } from "../components/ui/Menu";
 import { monthShortLabel,monthYearLabel } from "../../lib/i18n/format";
@@ -231,7 +232,7 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
       <p className="chart-summary">{breakView==="players"?t("每位球員只顯示其最高單桿。"):breakView==="overall"?t("按所有已確認賽事的單桿記錄排名，同一球員可重複上榜。"):t("{thirtyDaysAgo} 至 {today} 的最高單桿，每位球員只顯示其最高單桿。", {thirtyDaysAgo, today})}</p></>}
     </TabPanel>
     <TabPanel id={homeTabsId} value="season" active={homeView==="season"}>{season}</TabPanel>
-    <TabPanel id={homeTabsId} value="recent" active={homeView==="recent"}><TrendSection players={ranked} data={data}/><ThirtyDayStats data={data} onPlayer={onPlayer} onMatch={onMatch} onRivalry={onRivalry}/></TabPanel>
+    <TabPanel id={homeTabsId} value="recent" active={homeView==="recent"}><TrendSection players={ranked} data={data}/><TagStats players={data.players} onPlayer={onPlayer}/><ThirtyDayStats data={data} onPlayer={onPlayer} onMatch={onMatch} onRivalry={onRivalry}/></TabPanel>
     <TabPanel id={homeTabsId} value="squad" active={homeView==="squad"}>
     {!squad?<SquadIntro signedIn={Boolean(ownPlayerId)} isAdmin={scope.isAdmin} onBrowse={scope.onMore} onCreate={scope.onCreate} onClub={()=>showHomeView("ranking")}/>:<>
     <div className="board-head">

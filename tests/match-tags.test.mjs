@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import {
-  MATCH_TAG_PRESETS, PLAYER_TAG_PRESETS, TAG_MAX_LENGTH, canRemoveTag, canTagMatch, editTagGroup, groupMatchTags, removeTagGroup, matchParticipants, normaliseTagLabel, summarisePlayerTags, tagTone, validateTagLabel,
+  MATCH_TAG_PRESETS, PLAYER_TAG_PRESETS, TAG_MAX_LENGTH, canRemoveTag, canTagMatch, countTagLabels, rankTaggedPlayers, editTagGroup, groupMatchTags, removeTagGroup, matchParticipants, normaliseTagLabel, summarisePlayerTags, tagTone, validateTagLabel,
 } from "../lib/match-tags.ts";
 
 const tag = (id, matchId, playerId, label, authorId) => ({ id, matchId, playerId, label, authorId, createdAt: "2026-12-01T00:00:00.000Z" });
@@ -110,4 +110,19 @@ test("every preset is a valid tag, unique, and distinct in each language", async
     assert.ok(names.every(Boolean));
     assert.equal(new Set(names).size, labels.length);
   }
+});
+
+test("tag stats rank players by tags per match, agree with profiles, and filter by kind or tag", () => {
+  const tags = [
+    tag("1", "m1", "p2", "遲到", "p1"), tag("2", "m1", "p2", "遲到", "p3"), tag("3", "m2", "p2", "遲到", "p1"),
+    tag("4", "m1", "p1", "準時", "p2"), tag("5", "m2", "p1", "準時", "p2"), tag("6", "m3", "p1", "遲到", "p2"),
+    tag("7", "m1", null, "袋口緊", "p1"), tag("8", "m1", "gone", "遲到", "p1"),
+  ];
+  const ids = ["p1", "p2", "p3"];
+  const all = rankTaggedPlayers(tags, ids);
+  assert.deepEqual(all.map(r => [r.playerId, r.total]), [["p1", 3], ["p2", 2]]);
+  assert.deepEqual(all[1].tags, summarisePlayerTags(tags, "p2"));
+  assert.deepEqual(rankTaggedPlayers(tags, ids, { label: "遲到" }).map(r => [r.playerId, r.total]), [["p2", 2], ["p1", 1]]);
+  assert.deepEqual(rankTaggedPlayers(tags, ids, { tone: "positive" }).map(r => [r.playerId, r.total]), [["p1", 2]]);
+  assert.deepEqual(countTagLabels(all), [{ label: "遲到", total: 3 }, { label: "準時", total: 2 }]);
 });
