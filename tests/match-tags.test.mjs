@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import {
-  TAG_MAX_LENGTH, canRemoveTag, canTagMatch, editTagGroup, groupMatchTags, removeTagGroup, matchParticipants, normaliseTagLabel, summarisePlayerTags, tagTone, validateTagLabel,
+  MATCH_TAG_PRESETS, PLAYER_TAG_PRESETS, TAG_MAX_LENGTH, canRemoveTag, canTagMatch, editTagGroup, groupMatchTags, removeTagGroup, matchParticipants, normaliseTagLabel, summarisePlayerTags, tagTone, validateTagLabel,
 } from "../lib/match-tags.ts";
 
 const tag = (id, matchId, playerId, label, authorId) => ({ id, matchId, playerId, label, authorId, createdAt: "2026-12-01T00:00:00.000Z" });
@@ -98,4 +98,16 @@ test("editing a chip changes every copy, keeps authors, and merges with an exist
   assert.deepEqual(editTagGroup(tags, from, { playerId: null, label: "遲到" }).filter(x => x.playerId === null).map(x => x.id), ["1", "2"]);
   assert.equal(editTagGroup(tags, from, { playerId: "p2", label: "遲到" }), tags);
   assert.deepEqual(removeTagGroup(tags, from).map(x => x.id), ["3", "4"]);
+});
+
+test("every preset is a valid tag, unique, and distinct in each language", async () => {
+  const { enStrings } = await import("../lib/i18n/messages/en-strings.ts");
+  const { zhHansStrings } = await import("../lib/i18n/messages/zh-Hans-strings.ts");
+  const labels = [...PLAYER_TAG_PRESETS, ...MATCH_TAG_PRESETS].map(preset => preset.label);
+  for (const label of labels) assert.deepEqual(validateTagLabel(label), { ok: true, label });
+  // Editing maps the shown text back to its stored label, so two presets must never read the same.
+  for (const names of [labels, labels.map(l => enStrings[l]), labels.map(l => zhHansStrings[l])]) {
+    assert.ok(names.every(Boolean));
+    assert.equal(new Set(names).size, labels.length);
+  }
 });

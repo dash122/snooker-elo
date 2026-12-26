@@ -23,28 +23,67 @@ export type TagTone = "positive" | "neutral" | "caution";
 export type TagPreset = { label: string; tone: TagTone };
 
 /* Suggestions, not a closed list: a member can always type their own. Positive tags sit first so the
-   picker does not open on a row of complaints. */
+   picker does not open on a row of complaints. The picker shows one titled row per tone. Labels are
+   stored on tags, so rename one only with a migration. */
 export const PLAYER_TAG_PRESETS: TagPreset[] = [
   { label: msg("準時"), tone: "positive" },
   { label: msg("球品好"), tone: "positive" },
   { label: msg("手感火熱"), tone: "positive" },
+  { label: msg("有風度"), tone: "positive" },
+  { label: msg("友善健談"), tone: "positive" },
+  { label: msg("專注"), tone: "positive" },
+  { label: msg("鬥志強"), tone: "positive" },
+  { label: msg("大翻盤"), tone: "positive" },
+  { label: msg("長台準"), tone: "positive" },
+  { label: msg("走位好"), tone: "positive" },
+  { label: msg("進步明顯"), tone: "positive" },
+  { label: msg("樂於指導"), tone: "positive" },
   { label: msg("防守強"), tone: "neutral" },
+  { label: msg("進攻型"), tone: "neutral" },
+  { label: msg("出桿快"), tone: "neutral" },
   { label: msg("出桿慢"), tone: "neutral" },
+  { label: msg("運氣球多"), tone: "neutral" },
+  { label: msg("狀態起伏"), tone: "neutral" },
+  { label: msg("慢熱"), tone: "neutral" },
   { label: msg("遲到"), tone: "caution" },
   { label: msg("臨時取消"), tone: "caution" },
+  { label: msg("發脾氣"), tone: "caution" },
+  { label: msg("拍枱摔桿"), tone: "caution" },
+  { label: msg("說粗口"), tone: "caution" },
+  { label: msg("黑面"), tone: "caution" },
+  { label: msg("不認輸"), tone: "caution" },
+  { label: msg("干擾對手"), tone: "caution" },
+  { label: msg("頻看手機"), tone: "caution" },
+  { label: msg("無故離場"), tone: "caution" },
   { label: msg("爭議判決"), tone: "caution" },
 ];
 
 export const MATCH_TAG_PRESETS: TagPreset[] = [
+  { label: msg("球枱狀態好"), tone: "positive" },
+  { label: msg("激戰"), tone: "positive" },
+  { label: msg("精彩對局"), tone: "positive" },
+  { label: msg("氣氛好"), tone: "positive" },
+  { label: msg("友誼賽"), tone: "positive" },
   { label: msg("袋口緊"), tone: "neutral" },
   { label: msg("袋口鬆"), tone: "neutral" },
   { label: msg("枱布快"), tone: "neutral" },
   { label: msg("枱布慢"), tone: "neutral" },
+  { label: msg("庫邊彈"), tone: "neutral" },
+  { label: msg("一面倒"), tone: "neutral" },
+  { label: msg("防守戰"), tone: "neutral" },
+  { label: msg("打到決勝局"), tone: "neutral" },
   { label: msg("燈光暗"), tone: "caution" },
   { label: msg("環境嘈吵"), tone: "caution" },
-  { label: msg("球枱狀態好"), tone: "positive" },
-  { label: msg("激戰"), tone: "positive" },
+  { label: msg("枱面不平"), tone: "caution" },
+  { label: msg("公桿差"), tone: "caution" },
+  { label: msg("球不乾淨"), tone: "caution" },
+  { label: msg("太熱"), tone: "caution" },
+  { label: msg("空間狹窄"), tone: "caution" },
+  { label: msg("等枱太久"), tone: "caution" },
+  { label: msg("超時趕收枱"), tone: "caution" },
 ];
+
+export const TAG_TONE_TITLES: [TagTone, string][] = [["positive", msg("讚賞")], ["neutral", msg("特點")], ["caution", msg("留意")]];
 
 /** Counted in characters a reader sees, so a Chinese tag and an English one get the same room. */
 export const TAG_MAX_LENGTH = 12;

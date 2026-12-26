@@ -2,7 +2,7 @@
 import { createContext,useCallback,useContext,useEffect,useId,useMemo,useState,type FormEvent,type ReactNode } from "react";
 import { useT } from "../components/I18nProvider";
 import { Button,InlineNotice } from "../components/ui/Primitives";
-import { MATCH_TAG_PRESETS,PLAYER_TAG_PRESETS,TAG_MAX_LENGTH,canTagMatch,editTagGroup,groupMatchTags,matchParticipants,removeTagGroup,summarisePlayerTags,validateTagLabel,type MatchTag,type TagGroup,type TagRef } from "../../lib/match-tags";
+import { MATCH_TAG_PRESETS,PLAYER_TAG_PRESETS,TAG_MAX_LENGTH,TAG_TONE_TITLES,canTagMatch,editTagGroup,groupMatchTags,matchParticipants,removeTagGroup,summarisePlayerTags,validateTagLabel,type MatchTag,type TagGroup,type TagRef } from "../../lib/match-tags";
 import type { Match } from "./model";
 
 /* 比賽標籤 on the client. One fetch per visit fills every match card; adding or taking back a tag is
@@ -207,10 +207,13 @@ export function MatchTagSection({match,name}:{match:Match;name:(id:string)=>stri
       <div className="match-tags__targets" role="group" aria-labelledby={`${headingId}-target`}>{subjects.map(item=>
         <button type="button" key={item.value||"match"} className="ds-filter-chip" aria-pressed={subject===item.value} onClick={()=>{setSubject(item.value);setError("")}}>{item.label}</button>)}</div>
       <span className="match-tags__field-label" id={`${headingId}-presets`}>{t("常用標籤")}</span>
-      <div className="match-tags__presets" role="group" aria-labelledby={`${headingId}-presets`}>{presets.map(preset=>{
+      <div className="match-tags__preset-groups" role="group" aria-labelledby={`${headingId}-presets`}>{TAG_TONE_TITLES.map(([tone,title])=><div key={tone} className="match-tags__group" role="group" aria-label={t(title)}>
+        <span className="match-tags__subject" aria-hidden="true">{t(title)}</span>
+        <div className="match-tags__presets">{presets.filter(preset=>preset.tone===tone).map(preset=>{
         const label=preset.label,mine=mineFor(label);
         return <button type="button" key={preset.label} className={`match-tag tone-${preset.tone}${mine?" is-mine":""}`} aria-pressed={Boolean(mine)} onClick={()=>void toggle(subjectId,label,mine)}>{t(label)}</button>;
-      })}</div>
+        })}</div>
+      </div>)}</div>
       <div className="match-tags__custom">
         <label htmlFor={inputId} className="match-tags__field-label">{t("自訂標籤")}</label>
         <div className="match-tags__custom-row">
