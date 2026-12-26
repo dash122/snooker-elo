@@ -38,6 +38,7 @@
 .match-tags__custom-row input:focus-visible{outline:2px solid var(--ds-focus);outline-offset:1px}
 .match-tags__custom-row input[aria-invalid="true"]{border-color:var(--ds-danger)}
 .match-tags__custom-row .ds-button{min-height:var(--control-md)}
+.match-tags__preset-groups{display:grid;gap:var(--sp-3)}
 .match-tags__actions{display:flex;gap:var(--sp-1)}
 .match-tags__edit-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .match-tag.is-editable::after{content:"✎";opacity:.7}
