@@ -131,8 +131,8 @@ export type PlayEvent = { event: string; props?: Record<string, unknown> };
 export type PlayResult = { id?: string; events: PlayEvent[]; duplicates?: PlayVenue[] };
 
 export type PlayAction =
-  | "intent.post" | "intent.cancel"
-  | "session.create" | "session.respond" | "session.leave" | "session.cancel" | "session.invite" | "session.played"
+  | "intent.post" | "intent.update" | "intent.cancel"
+  | "session.create" | "session.update" | "session.respond" | "session.leave" | "session.cancel" | "session.invite" | "session.played"
   | "avoid.add" | "avoid.remove"
   | "venue.create";
 
@@ -237,8 +237,10 @@ export async function playWrite(database: PlayDatabase, actorId: string, action:
     const actor = await requireActor(db, actorId);
     switch (action) {
       case "intent.post": return postIntent(db, actor, input, now);
+      case "intent.update": return updateIntent(db, actor, input, now);
       case "intent.cancel": return cancelIntent(db, actor, input);
       case "session.create": return createSession(db, actor, input, now);
+      case "session.update": return updateSession(db, actor, input, now);
       case "session.respond": return respond(db, actor, input, now);
       case "session.leave": return leave(db, actor, input);
       case "session.cancel": return cancelSession(db, actor, input);
@@ -252,7 +254,8 @@ export async function playWrite(database: PlayDatabase, actorId: string, action:
   });
 }
 
-async function postIntent(db: PlayConnection, actor: PlayPlayer, input: Record<string, unknown>, now: number): Promise<PlayResult> {
+/** The fields a member chooses for an availability post, validated the same way for a new post and an edit. */
+async function parseIntent(db: PlayConnection, input: Record<string, unknown>, now: number) {
   const kind: IntentKind = input.kind === "open" ? "open" : input.kind === "wants" ? "wants" : fail(msg("無效操作。"));
   const strength: Strength = input.strength === "could" ? "could" : "likely";
   const window = parseWindow(input, now);
@@ -266,14 +269,28 @@ async function postIntent(db: PlayConnection, actor: PlayPlayer, input: Record<s
     city = venue.city;
   }
   if (!city || (!cityById(city) && city !== OTHER_CITY && !(await db.query(`SELECT 1 FROM venues WHERE city=$1 AND active LIMIT 1`, [city])).length)) fail(msg("請選擇城市。"));
+  return { kind, range, columns: [kind, strength, window.startAt, window.endAt, minMinutes, venueScope, JSON.stringify(venueIds), city, range.minPlayers, range.targetSize, range.maxPlayers,
+    JSON.stringify(parseConditionsInput(input.conditions)), str(input.note, 140) || null, input.quiet === true] };
+}
+
+async function postIntent(db: PlayConnection, actor: PlayPlayer, input: Record<string, unknown>, now: number): Promise<PlayResult> {
+  const { kind, range, columns } = await parseIntent(db, input, now);
   const live = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM play_intents WHERE player_id=$1 AND status='active' AND end_at>$2`, [actor.id, new Date(now).toISOString()]);
   if ((live[0]?.n ?? 0) >= 5) fail(msg("你已有太多進行中的約戰請求，請先取消一個。"));
   const id = randomUUID();
   await db.query(`INSERT INTO play_intents(id,player_id,kind,strength,start_at,end_at,min_minutes,venue_scope,venue_ids,city,min_players,target_size,max_players,conditions,note,quiet)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::text::jsonb,$10,$11,$12,$13,$14::text::jsonb,$15,$16)`,
-  [id, actor.id, kind, strength, window.startAt, window.endAt, minMinutes, venueScope, JSON.stringify(venueIds), city, range.minPlayers, range.targetSize, range.maxPlayers,
-    JSON.stringify(parseConditionsInput(input.conditions)), str(input.note, 140) || null, input.quiet === true]);
+  [id, actor.id, ...columns]);
   return { id, events: [{ event: kind === "wants" ? "play_wants_posted" : "play_open_posted", props: { id, group: range.maxPlayers > 2 } }] };
+}
+
+async function updateIntent(db: PlayConnection, actor: PlayPlayer, input: Record<string, unknown>, now: number): Promise<PlayResult> {
+  const { columns } = await parseIntent(db, input, now);
+  const rows = await db.query(`UPDATE play_intents SET kind=$3,strength=$4,start_at=$5,end_at=$6,min_minutes=$7,venue_scope=$8,venue_ids=$9::text::jsonb,city=$10,
+    min_players=$11,target_size=$12,max_players=$13,conditions=$14::text::jsonb,note=$15,quiet=$16,updated_at=now()
+    WHERE id=$1 AND player_id=$2 AND status='active' AND end_at>$17 RETURNING id`, [input.id, actor.id, ...columns, new Date(now).toISOString()]);
+  if (!rows.length) fail(msg("找不到此請求。"), 404);
+  return { id: String(input.id), events: [{ event: "play_intent_updated" }] };
 }
 
 async function cancelIntent(db: PlayConnection, actor: PlayPlayer, input: Record<string, unknown>): Promise<PlayResult> {
@@ -304,6 +321,35 @@ async function createSession(db: PlayConnection, actor: PlayPlayer, input: Recor
   const invited = await addInvites(db, actor, await loadSession(db, id), parseStringArray(input.invitees), now);
   await settle(db, id);
   return { id, events: [{ event: "play_session_created", props: { id, invited, booked: tableStatus === "booked", group: range.maxPlayers > 2 } }] };
+}
+
+/** The host edits a game that has not started. Whoever else is in agreed to a time and a place, so once
+    anyone has joined those are fixed (a place still to be decided can be filled in): nobody is ever
+    committed to something they did not accept. */
+async function updateSession(db: PlayConnection, actor: PlayPlayer, input: Record<string, unknown>, now: number): Promise<PlayResult> {
+  const session = await loadSession(db, input.id);
+  if (session.createdBy !== actor.id) fail(msg("只有開局者可以修改。"), 403);
+  if (!isLive(session.status) || Date.parse(session.startAt) <= now) fail(msg("約戰已開始或已關閉，不可修改。"));
+  const window = parseWindow(input, now);
+  const range = parseRange(input);
+  const tableStatus: TableStatus = input.tableStatus === "booked" ? "booked" : "walkin";
+  const terms = parseConditionsInput(input.terms);
+  const going = accepted(session.members);
+  const wantedVenue = typeof input.venueId === "string" && input.venueId ? input.venueId : null;
+  const moved = Date.parse(window.startAt) !== Date.parse(session.startAt) || Date.parse(window.endAt) !== Date.parse(session.endAt)
+    || (session.venueId !== null && wantedVenue !== session.venueId);
+  if (moved && going.some((m) => m.playerId !== actor.id)) fail(msg("已有球友加入，不可更改時間或地點。"), 409);
+  if (range.maxPlayers < going.length) fail(msg("人數上限不可少於已加入的人數。"), 409);
+  // An unchanged venue is kept as it is, even if it has since been closed to new games.
+  const venue = wantedVenue && wantedVenue !== session.venueId ? await loadVenue(db, wantedVenue) : null;
+  if (going.some((m) => m.playerId === actor.id)) {
+    const clash = await conflictsFor(db, actor.id, session.id, now);
+    if (clash.some((c) => Date.parse(c.startAt) < Date.parse(window.endAt) && Date.parse(window.startAt) < Date.parse(c.endAt))) fail(BLOCK_MESSAGES.conflict, 409);
+  }
+  await db.query(`UPDATE play_sessions SET venue_id=$2,city=$3,start_at=$4,end_at=$5,min_players=$6,target_size=$7,max_players=$8,table_status=$9,note=$10,terms=$11::text::jsonb WHERE id=$1`,
+    [session.id, wantedVenue, venue?.city ?? session.city, window.startAt, window.endAt, range.minPlayers, range.targetSize, range.maxPlayers, tableStatus, str(input.note, 140) || null, JSON.stringify(terms)]);
+  await settle(db, session.id);
+  return { id: session.id, events: [{ event: "play_session_updated", props: { id: session.id, moved } }] };
 }
 
 /** Invitations are asks, not commitments. People who cannot or would rather not be asked are skipped

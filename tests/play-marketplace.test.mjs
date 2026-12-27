@@ -41,3 +41,8 @@ test("open sessions precede full listings while retaining the order within each 
   assert.deepEqual(marketplace(data, "Me", now).sessions.map((s) => s.id), ["open-a", "open-b", "full-a", "full-b"]);
   assert.equal(data.sessions[0].id, "full-a");
 });
+
+test("the viewer's own games lead the list, even when full", () => {
+  const data = board({ sessions: [session("open"), session("full", { status: "full" }), session("mine-full", { status: "full", mine: "in" }), session("invited", { mine: "invited" })] });
+  assert.deepEqual(marketplace(data, "Me", now).sessions.map((s) => s.id), ["mine-full", "invited", "open", "full"]);
+});
