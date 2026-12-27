@@ -12,7 +12,10 @@ import type { RecapStoryCard } from "../../lib/story-card";
 export type RecapShare = { kind: "night" | "season" | "wrap"; card: RecapStoryCard; message: string; url: string; title: string };
 
 export const nameIn = (t: Translator, players: RecordPlayer[], id: string) => players.find(player => player.id === id)?.name ?? t("已移除球員");
-export const signed = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(Math.round(value))}`;
+export const signed = (value: number) => {
+  const whole = Math.round(Math.abs(value));
+  return whole ? `${value > 0 ? "+" : "−"}${whole}` : "0";
+};
 export const dayLabel = (t: Translator, day: string) => calendarDateLabel(day.slice(0, 4), day.slice(5, 7), day.slice(8, 10), t.locale);
 export const monthLabel = (t: Translator, month: string) => monthYearLabel(month.slice(0, 4), month.slice(5, 7), t.locale);
 

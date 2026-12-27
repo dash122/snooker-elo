@@ -3,7 +3,7 @@
 .ball{display:inline-block;flex:none;width:1.25rem;height:1.25rem;border-radius:var(--radius-pill);background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--ds-text-on-danger) 75%,var(--ball)) 0 8%,var(--ball) 34%,color-mix(in srgb,var(--ds-ball-black) 45%,var(--ball)) 100%)}
 .ball--red{--ball:var(--ds-ball-red)}.ball--yellow{--ball:var(--ds-ball-yellow)}.ball--green{--ball:var(--ds-ball-green)}.ball--brown{--ball:var(--ds-ball-brown)}
 .ball--blue{--ball:var(--ds-ball-blue)}.ball--pink{--ball:var(--ds-ball-pink)}.ball--black{--ball:var(--ds-ball-black)}.ball--white{--ball:var(--ds-ball-white)}
-:is(.after-match,.night) .is-up{color:var(--ds-success)}:is(.after-match,.night) .is-down{color:var(--ds-danger)}
+:is(.after-match,.standings) .is-up{color:var(--ds-success)}:is(.after-match,.standings) .is-down{color:var(--ds-danger)}
 
 /* --- Home highlights ------------------------------------------------------ */
 .club-news{display:grid;overflow:hidden;border:1px solid var(--ds-border-subtle);border-radius:var(--radius-lg);background:var(--ds-surface-primary)}
@@ -27,14 +27,21 @@
 .after-match__hook small{display:block;color:var(--ds-accent-text);font-size:var(--fs-caption);font-weight:700}
 .after-match__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}.after-match__actions>:last-child{grid-column:1/-1}.after-match__actions>:first-child:nth-last-child(2){grid-column:1/-1}
 
+/* --- Standings (club night, calendar day, month) --------------------------- */
+.standings{width:100%;border-collapse:collapse;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.standings th,.standings td{padding:var(--sp-2) var(--sp-1);border-bottom:1px solid var(--ds-border-subtle);text-align:right;white-space:nowrap}
+.standings thead th{color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:600}
+.standings th:first-child{width:100%;max-width:0;text-align:left}
+.standings tbody th>:is(div,button){display:flex;align-items:center;gap:var(--sp-2);width:100%}
+.standings tbody th span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.standings tbody th:has(button){padding-block:0}
+.standings button{min-height:var(--control-md);padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.standings button:focus-visible{outline:3px solid var(--ds-focus);outline-offset:-3px;border-radius:var(--radius-xs)}
+.standings__mine{margin:0;color:var(--ds-text-secondary);font-size:var(--fs-sm)}
+
 /* --- Club night ----------------------------------------------------------- */
 .ds-sheet.night{display:grid;align-content:start;gap:var(--sp-4)}.night>h2{margin-block:0}.night section{display:grid;gap:var(--sp-2)}
 .night__summary,.night__note{margin:0;color:var(--ds-text-secondary);font-size:var(--fs-sm);line-height:1.5}
-.night__table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
-.night__table th,.night__table td{padding:var(--sp-2) var(--sp-1);border-bottom:1px solid var(--ds-border-subtle);text-align:right;white-space:nowrap}
-.night__table thead th{color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:600}
-.night__table th:first-child{width:100%;max-width:0;text-align:left}
-.night__table tbody th>span{display:flex;align-items:center;gap:var(--sp-2);overflow:hidden;text-overflow:ellipsis}
 .night__edit{justify-self:start;margin-left:calc(var(--sp-4) * -1)}
 .night__list,.night__results{display:grid;margin:0;padding:0;list-style:none}
 .night__list li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-2) 0;border-bottom:1px solid var(--ds-border-subtle)}
