@@ -20,6 +20,8 @@ import type { Translator } from "../../lib/i18n/translate";
 import { type Player,type MatchMode,type Match,type Tournament,type AppState,suggestedHandicap,matchMode,isParticipant,teamLabel,today } from "./model";
 import { SearchIcon,FilterIcon,fadeHex,monthGroupLabel,HeadToHeadMatrix } from "./Leaderboard";
 import { MatchCard } from "./MatchCard";
+import StandingsTable from "../recap/StandingsTable";
+import { nightSummary } from "../../lib/club-night";
 
 
 export function Matches({squad,scopeMenu,data,canManageMatch,canManageCup,onEdit,onVoid,onShare,onPlayer,view,setView,pair,setPair,highlight,isAdmin,onCreateTournament,onEditTournament,onDeleteTournament,ownPlayerId,onSignUpTournament,onSetArrivalTime,onRecordSlot,onArrange,onWalkover,onEditRoster,onShuffleRoster,onReorderRoster,onRefresh}:{squad:MySquad|null;scopeMenu:ReactNode;data:AppState;canManageMatch:(match:Match)=>boolean;canManageCup:(tournament:Tournament)=>boolean;onEdit:(m:Match)=>void;onVoid:(m:Match)=>void;onShare:(m:Match)=>void;onPlayer:(player:Player)=>void;view:"history"|"calendar"|"cup"|"matrix";setView:(view:"history"|"calendar"|"cup"|"matrix")=>void;pair:{a:string;b:string};setPair:(pair:{a:string;b:string})=>void;highlight:string|null;isAdmin:boolean;onCreateTournament:()=>void;onEditTournament:(tournament:Tournament)=>void;onDeleteTournament:(tournament:Tournament)=>void;ownPlayerId?:string;onSignUpTournament:(id:string,arrivalTime?:string)=>void;onSetArrivalTime:(tournamentId:string,arrivalTime:string)=>void;onRecordSlot:(tournament:Tournament,slot:BracketSlot<Match>)=>void;onArrange:(opponentId:string)=>void;onWalkover:(tournament:Tournament,slot:BracketSlot<Match>,winnerId:string)=>void;onEditRoster:(tournament:Tournament,outgoingId:string,incomingId:string)=>void;onShuffleRoster:(tournament:Tournament)=>void;onReorderRoster:(tournament:Tournament,draggedId:string,targetId:string)=>void;onRefresh:()=>void}) {
@@ -954,6 +956,9 @@ export function CalendarView({data,canManageMatch,onPlayer,onEdit,onVoid,onShare
   const grid=useMemo(()=>monthGrid(month),[month]);
   const goToMonth=(next:string)=>{setMonth(next);setSelectedDay(null)};
   const selectedMatches=selectedDay?dayMatches.get(selectedDay)??[]:[];
+  /* Entertainment games are listed below but never ranked, so a day of only those has no table. */
+  const dayTable=useMemo(()=>selectedDay?nightSummary(data.matches,selectedDay,[]).table:[],[data.matches,selectedDay]);
+  const openPlayer=(id:string)=>{const player=data.players.find(item=>item.id===id);if(player)onPlayer(player)};
   return <section className="calendar-view">
     <div className="calendar-nav">
       <IconButton className="calendar-nav-btn" label={t("上一個月")} disabled={month<=bounds.min} onClick={()=>goToMonth(shiftMonth(month,-1))}>‹</IconButton>
@@ -986,8 +991,9 @@ export function CalendarView({data,canManageMatch,onPlayer,onEdit,onVoid,onShare
     </div>
     {selectedDay&&<div className="calendar-day-detail">
       <SectionLabel sticky={false} meta={t("{selectedMatches} 場", {selectedMatches: selectedMatches.length})}><time dateTime={selectedDay}>{selectedDay}</time></SectionLabel>
+      {dayTable.length>0&&<Surface className="calendar-day-standings"><h4>{t("當日榜單")}</h4><StandingsTable label={t("當日榜單")} table={dayTable} players={data.players} onPlayer={openPlayer}/></Surface>}
       <div className="calendar-day-list">{selectedMatches.map(m=>
-        <MatchCard key={m.id} data={data} match={m} canManage={canManageMatch(m)} name={name} onPlayer={id=>{const player=data.players.find(item=>item.id===id);if(player)onPlayer(player)}} onEdit={onEdit} onVoid={onVoid} onShare={onShare}/>)}</div>
+        <MatchCard key={m.id} data={data} match={m} canManage={canManageMatch(m)} name={name} onPlayer={openPlayer} onEdit={onEdit} onVoid={onVoid} onShare={onShare}/>)}</div>
     </div>}
   </section>;
 }

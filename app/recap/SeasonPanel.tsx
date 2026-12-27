@@ -7,6 +7,9 @@ import { trackEvent } from "../../lib/analytics-events";
 import type { RecordMatch, RecordPlayer } from "../../lib/club-record";
 import { daysLeftInSeason, IMPROVED_MIN_MATCHES, seasonSummary, shiftSeason, type SeasonLine } from "../../lib/season";
 import { monthLabel, nameIn, seasonShare, signed, type RecapShare } from "./cards";
+import StandingsTable from "./StandingsTable";
+
+const SHOWN_STANDINGS = 10;
 
 /** 每月賽季: this month's honours, and any earlier month's results. */
 export default function SeasonPanel({ month, currentMonth, firstMonth, today, players, matches, ownPlayerId, onMonth, onPlayer, onRivalry, onShare }: {
@@ -38,6 +41,10 @@ export default function SeasonPanel({ month, currentMonth, firstMonth, today, pl
     </div>
     {!season.matches ? <EmptyState title={t("本月未有比賽")} description={t("記錄第一場正式比賽，賽季就會開始。")} /> : <>
       <p className="season__facts">{t("{players} 人 · {matches} 場 · {frames} 局", { players: season.players, matches: season.matches, frames: season.frames })}</p>
+      <Surface as="article" className="season__honour">
+        <header><h3>{t("本月榜單")}</h3><small>{t("先比勝場，再比淨局")}</small></header>
+        <StandingsTable key={month} label={t("本月榜單")} table={season.table} players={players} limit={SHOWN_STANDINGS} ownPlayerId={ownPlayerId} onPlayer={onPlayer} />
+      </Surface>
       <div className="season__grid">
         {honour("improved", t("進步最大"), t("本月 ELO 淨升幅，至少 {n} 場", { n: IMPROVED_MIN_MATCHES }), season.improved, value => signed(value))}
         {honour("breaks", t("最高單桿"), t("本月最高一桿"), season.breaks, String)}

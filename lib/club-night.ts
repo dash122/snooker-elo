@@ -1,5 +1,5 @@
 import { localDate } from "./local-date.ts";
-import { bestBreakIn, dayOf, officialMatches, ownSides, pairKey, tally, type RecordMatch, type RecordPlayer } from "./club-record.ts";
+import { bestBreakIn, dayOf, officialMatches, pairKey, standings, type RecordMatch, type RecordPlayer, type StandingLine } from "./club-record.ts";
 
 /** Club night: the matches a group plays on one evening, read as a small table of its own.
  *
@@ -10,9 +10,8 @@ import { bestBreakIn, dayOf, officialMatches, ownSides, pairKey, tally, type Rec
 const ROLLOVER_HOURS = 5;
 export const nightDate = (now: Date = new Date()) => localDate(0, new Date(now.getTime() - ROLLOVER_HOURS * 36e5));
 
-export type NightLine = { id: string; played: number; wins: number; draws: number; losses: number; frameDiff: number; delta: number };
 export type NightSummary = {
-  date: string; roster: string[]; matches: RecordMatch[]; frames: number; table: NightLine[];
+  date: string; roster: string[]; matches: RecordMatch[]; frames: number; table: StandingLine[];
   topBreak: { playerId: string; value: number } | null;
 };
 
@@ -23,14 +22,7 @@ export function nightSummary(matches: RecordMatch[], date: string, chosen: strin
   const roster = chosen.length ? [...new Set(chosen)] : [...new Set(tonight.flatMap(match => [match.a, match.b]))];
   const here = new Set(roster);
   const played = tonight.filter(match => here.has(match.a) && here.has(match.b));
-  const table = roster.map(id => {
-    const sides = ownSides(played, id);
-    return {
-      id, ...tally(sides),
-      frameDiff: sides.reduce((sum, side) => sum + side.own - side.other, 0),
-      delta: sides.reduce((sum, side) => sum + side.delta, 0),
-    };
-  }).sort((x, y) => y.wins - x.wins || y.frameDiff - x.frameDiff || y.delta - x.delta || y.played - x.played || roster.indexOf(x.id) - roster.indexOf(y.id));
+  const table = standings(played, roster);
   let topBreak: NightSummary["topBreak"] = null;
   for (const match of played) for (const id of [match.a, match.b]) {
     const value = bestBreakIn(match, id);

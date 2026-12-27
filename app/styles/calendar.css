@@ -16,3 +16,4 @@
 .calendar-nav-title{min-width:9rem}
 .calendar-month-total{font-size:var(--fs-caption)}
 @media(max-width:380px){.calendar-nav-title{min-width:7.5rem}}
+.calendar-day-standings{margin-bottom:var(--sp-3)}.calendar-day-standings h4{margin:0 0 var(--sp-2);font-size:var(--fs-lead)}

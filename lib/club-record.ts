@@ -56,6 +56,21 @@ export function tally(sides: Pick<OwnSide, "result">[]): Tally {
   return { played: sides.length, wins: count("W"), draws: count("D"), losses: count("L") };
 }
 
+export type StandingLine = Tally & { id: string; frameDiff: number; delta: number };
+
+/** The club-night table for any set of matches (an evening, a calendar day, a month): most wins first,
+ *  then frame difference, rating gained and matches played. A full tie keeps the order of `ids`. */
+export function standings(played: RecordMatch[], ids: string[]): StandingLine[] {
+  return ids.map(id => {
+    const sides = ownSides(played, id);
+    return {
+      id, ...tally(sides),
+      frameDiff: sides.reduce((sum, side) => sum + side.own - side.other, 0),
+      delta: sides.reduce((sum, side) => sum + side.delta, 0),
+    };
+  }).sort((x, y) => y.wins - x.wins || y.frameDiff - x.frameDiff || y.delta - x.delta || y.played - x.played);
+}
+
 /** Everyone's position after the first `count` matches of `ordered`, by the leaderboard's own order:
  *  rating, then matches played, then name. */
 export function standingsAfter(players: RecordPlayer[], ordered: RecordMatch[], count: number) {

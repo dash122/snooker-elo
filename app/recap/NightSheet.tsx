@@ -8,7 +8,8 @@ import { trackEvent } from "../../lib/analytics-events";
 import { nextPairings, nightLink, nightSummary } from "../../lib/club-night";
 import { officialMatches, ownSides, type RecordMatch, type RecordPlayer } from "../../lib/club-record";
 import { whatsappUrl } from "../play/share";
-import { dayLabel, nameIn, nightShare, signed, type RecapShare } from "./cards";
+import { dayLabel, nameIn, nightShare, type RecapShare } from "./cards";
+import StandingsTable from "./StandingsTable";
 
 const SHOWN_PAIRINGS = 3;
 
@@ -47,15 +48,7 @@ export default function NightSheet({ date, live, roster, players, matches, ownPl
   };
   return <Sheet open title={title} onClose={onClose} className="night">
     <p className="night__summary">{t("{players} 人 · {matches} 場 · {frames} 局", { players: night.roster.length, matches: night.matches.length, frames: night.frames })}{night.topBreak && <> · {t("最高單桿 {value}（{name}）", { value: night.topBreak.value, name: name(night.topBreak.playerId) })}</>}</p>
-    <table className="night__table">
-      <thead><tr><th scope="col">{t("球員")}</th><th scope="col">{t("勝-和-負")}</th><th scope="col">{t("淨局")}</th><th scope="col">ELO</th></tr></thead>
-      <tbody>{night.table.map(line => <tr key={line.id}>
-        <th scope="row"><span><PlayerBadge player={players.find(player => player.id === line.id) ?? {}} />{name(line.id)}</span></th>
-        <td>{line.played ? `${line.wins}-${line.draws}-${line.losses}` : "–"}</td>
-        <td>{line.played ? signed(line.frameDiff) || "0" : "–"}</td>
-        <td className={line.delta >= .5 ? "is-up" : line.delta <= -.5 ? "is-down" : undefined}>{line.played ? signed(line.delta) || "0" : "–"}</td>
-      </tr>)}</tbody>
-    </table>
+    <StandingsTable table={night.table} players={players} />
     {live && <Button type="button" variant="quiet" className="night__edit" onClick={() => setPicking(true)}>{t("更改名單")}</Button>}
 
     {pairings.length > 0 && <section>

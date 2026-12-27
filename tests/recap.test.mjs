@@ -89,6 +89,9 @@ test("season: honours come from that month alone", () => {
   ]);
   const season = seasonSummary(players, matches, "2026-12");
   assert.deepEqual([season.matches, season.players, season.nights], [5, 3, 5]);
+  assert.equal(season.table.length, 3);
+  assert.equal(season.table[0].id, "a", "most wins leads the month");
+  assert.equal(season.table.reduce((sum, line) => sum + line.played, 0), 10, "two sides per match, none from other months");
   assert.deepEqual(season.improved.map(line => [line.id, line.value]), [["a", 30]], "b played too few, c went down");
   assert.deepEqual(season.breaks.map(line => [line.id, line.value]), [["c", 44]]);
   assert.deepEqual(season.opponents[0], { id: "a", value: 2 });
