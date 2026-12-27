@@ -82,3 +82,16 @@ test("narrow and urgent windows are flagged, never blocked", () => {
   assert.equal(isUrgent(short, now), true);
   assert.equal(isUrgent({ startAt: "2026-10-04T13:00:00.000Z", endAt: "2026-10-04T15:00:00.000Z" }, now), false);
 });
+
+test("timeUntil picks a readable unit and never says zero", async () => {
+  const { timeUntil } = await import("../lib/play/window.ts");
+  const now = Date.parse("2026-10-04T08:00:00Z");
+  const after = (minutes) => timeUntil(new Date(now + minutes * 60_000).toISOString(), now);
+  assert.deepEqual(after(-5), { unit: "now", n: 0 });
+  assert.deepEqual(after(0.2), { unit: "minutes", n: 1 });
+  assert.deepEqual(after(59), { unit: "minutes", n: 59 });
+  assert.deepEqual(after(60), { unit: "hours", n: 1 });
+  assert.deepEqual(after(23 * 60), { unit: "hours", n: 23 });
+  assert.deepEqual(after(47 * 60), { unit: "hours", n: 47 });
+  assert.deepEqual(after(72 * 60), { unit: "days", n: 3 });
+});

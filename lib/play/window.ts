@@ -95,3 +95,14 @@ export const URGENT_WITHIN_MINUTES = 120;
 export function isUrgent(window: Interval, now = Date.now()) {
   return ms(window.startAt) - now < URGENT_WITHIN_MINUTES * MINUTE;
 }
+
+/** How far off a start is, in the largest unit that still says something useful. Minutes round up,
+    so a game a few seconds away never reads "in 0 minutes"; hours and days round to the
+    nearest. Hours run to two days, because "tomorrow" is already on screen beside it. */
+export function timeUntil(startAt: string, now = Date.now()): { unit: "now" | "minutes" | "hours" | "days"; n: number } {
+  const minutes = Math.ceil((ms(startAt) - now) / MINUTE);
+  if (minutes <= 0) return { unit: "now", n: 0 };
+  if (minutes < 60) return { unit: "minutes", n: minutes };
+  if (minutes < 48 * 60) return { unit: "hours", n: Math.round(minutes / 60) };
+  return { unit: "days", n: Math.round(minutes / 1440) };
+}

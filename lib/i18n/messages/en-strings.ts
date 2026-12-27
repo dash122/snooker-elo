@@ -2399,4 +2399,10 @@ export const enStrings: Record<string, string> = {
   "有位": "Seats open",
   "{n} 位想打球或有空": "{n} looking or available",
   "邀請 {name}": "Invite {name}",
+  "你的下一場": "Your next game",
+  "其他約戰": "Other sessions",
+  "這天暫時未有其他約戰": "No other sessions this day yet",
+  "{n} 分鐘後開始": "Starts in {n} min",
+  "{n} 小時後開始": "Starts in {n, plural, one {# hour} other {# hours}}",
+  "{n} 天後開始": "Starts in {n, plural, one {# day} other {# days}}",
 };

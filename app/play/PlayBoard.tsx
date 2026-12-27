@@ -8,6 +8,8 @@ import type { WhyKey } from "../../lib/play/fit";
 import type { HandicapSettings, PastMatch } from "../../lib/handicap";
 import { marketplace } from "../../lib/play/marketplace";
 import { isUrgent, touchesDay } from "../../lib/play/window";
+import { Avatar, AvatarStack, BadgesProvider, type BadgePerson } from "./Avatars";
+import PlayBanner from "./PlayBanner";
 import Composer, { type ComposerInit, type Created } from "./Composer";
 import ResultSheet from "./ResultSheet";
 import SessionCard from "./SessionCard";
@@ -20,7 +22,7 @@ import { usePlayBoard } from "./usePlay";
 
 import { trackEvent } from "../../lib/analytics-events";
 
-type Person = { id: string; name: string; rating: number };
+type Person = BadgePerson & { name: string; rating: number };
 export type PlayBoardProps = {
   ownPlayerId: string | null | undefined;
   players: Person[];
@@ -75,6 +77,7 @@ function LookingCard({ item, board, onPropose, onCancel, busy }: { item: Looking
   const where = item.venueScope === "city" ? t("整個城市") : item.venueIds.map((id) => venueName(board.venues, id, t)).join("、");
   return (
     <Surface as="li" tone="raised" className="play-card play-looking">
+      <span className="play-avatar-lg" aria-hidden="true"><Avatar player={item.player} /></span>
       <span className="play-card-body">
         <span className="play-card-title">{item.player.name} <small>{Math.round(item.player.rating)}</small></span>
         <span className="play-looking-when"><b>{range(item, board.tz, t)}</b> · {item.kind === "wants" ? t("想打球") : item.strength === "likely" ? t("很可能有空") : t("或許有空")}</span>
@@ -86,22 +89,20 @@ function LookingCard({ item, board, onPropose, onCancel, busy }: { item: Looking
   );
 }
 
-function PoolCard({ pool, board, onStart }: { pool: PoolDto; board: Dashboard; onStart: (pool: PoolDto) => void }) {
+function PoolCard({ pool, board, viewer, onStart }: { pool: PoolDto; board: Dashboard; viewer: { id: string; name: string }; onStart: (pool: PoolDto) => void }) {
   const t = useT();
+  // The count includes the viewer when they are part of the group, but the server never names them.
+  const includesViewer = pool.count > pool.named.length + pool.hiddenCount;
   return (
     <Surface as="li" className="play-card play-pool">
       <span className="play-card-body">
+        <AvatarStack players={includesViewer ? [viewer, ...pool.named] : pool.named} more={pool.hiddenCount} />
         <span className="play-card-title">{t("{count} 位球友可以開打", { count: pool.count })}</span>
         <span className="play-card-people">{range(pool.window, board.tz, t)}{pool.named.length ? ` · ${pool.named.map((p) => p.name).join("、")}` : ""}{pool.hiddenCount > 0 ? t(" 另有 {n} 位未公開", { n: pool.hiddenCount }) : ""}</span>
       </span>
-      <Button type="button" variant="secondary" onClick={() => onStart(pool)}>{t("開檯")}</Button>
+      <Button type="button" variant="featured" onClick={() => onStart(pool)}>{t("開檯")}</Button>
     </Surface>
   );
-}
-
-function PlayHero({ action }: { action?: ReactNode }) {
-  const t = useT();
-  return <div className="play-hero"><h1>{t("尋找球友，約一場球。")}</h1>{action}</div>;
 }
 
 const ListSkeleton = () => <ul className="play-list play-list--cards" aria-hidden="true"><li><Skeleton height="10rem" /></li><li><Skeleton height="10rem" /></li></ul>;
@@ -129,6 +130,7 @@ export default function PlayBoard(props: PlayBoardProps) {
   const [notice, setNotice] = useState<ReactNode>(null);
   const [actionError, setActionError] = useState("");
 
+  const badges = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const all = useMemo(() => {
     const map = new Map<string, SessionDto>();
     for (const s of data?.sessions ?? []) map.set(s.id, s);
@@ -177,7 +179,7 @@ export default function PlayBoard(props: PlayBoardProps) {
   if (!data) {
     return (
       <section className="play-page" aria-busy={loading}>
-        <PlayHero />
+        <PlayBanner />
         {error
           ? <InlineNotice tone="danger" title={t("未能載入約戰")}>{error}<Button type="button" onClick={() => void refresh()}>{t("重試")}</Button></InlineNotice>
           : <><span className="play-muted" role="status">{t("正在載入約戰…")}</span><Skeleton height="4.5rem" /><ListSkeleton /></>}
@@ -188,11 +190,16 @@ export default function PlayBoard(props: PlayBoardProps) {
   const signedIn = data.signedIn && !!ownPlayerId;
   const shownDate = chosenDate ?? data.date;
   const dayRow = data.dates.find((d) => d.date === shownDate);
-  const market = marketplace(data, players.find((p) => p.id === ownPlayerId)?.name ?? t("你"));
+  const viewerName = players.find((p) => p.id === ownPlayerId)?.name ?? t("你");
+  // The next game you are in is the banner, so no list below repeats it.
+  const next = data.queue.flatMap((q) => (q.kind === "upcoming" && q.session.mine === "in" ? [q.session] : []))[0];
+  const listed = marketplace(data, viewerName);
+  const market = { ...listed, sessions: listed.sessions.filter((s) => s.id !== next?.id) };
+  const nextIsHere = market.sessions.length < listed.sessions.length;
   const nextSteps = data.queue.filter((q) => q.kind === "record" || q.kind === "invite");
   // Your games on other days. One on the chosen day already heads that day's list. This sits below the
   // day strip, so choosing a day never moves the strip itself.
-  const elsewhere = data.queue.filter((q) => q.kind === "upcoming" && !(q.session.city === data.city && touchesDay(q.session, shownDate, data.tz)));
+  const elsewhere = data.queue.filter((q) => q.kind === "upcoming" && q.session.id !== next?.id && !(q.session.city === data.city && touchesDay(q.session, shownDate, data.tz)));
   const queueList = (items: QueueDto[]) => (
     <Surface as="div" padded={false}><ul className="play-queue-list">{items.map((q, i) => (
       <QueueItem key={`${q.kind}-${q.kind === "want" ? i : q.session.id}`} item={q} board={data} onOpen={setOpenId}
@@ -203,8 +210,8 @@ export default function PlayBoard(props: PlayBoardProps) {
   const empty = market.sessions.length === 0 && market.looking.length === 0 && data.pools.length === 0;
 
   return (
-    <section className="play-page">
-      <PlayHero action={signedIn && <Button type="button" onClick={() => setComposer({ key: Date.now(), init: { date: shownDate } })}>{t("發佈約戰")}</Button>} />
+    <BadgesProvider value={badges}><section className="play-page">
+      <PlayBanner next={signedIn ? next : undefined} board={data} onOpen={setOpenId} action={signedIn && <Button type="button" variant={next ? "secondary" : "featured"} onClick={() => setComposer({ key: Date.now(), init: { date: shownDate } })}>{t("發佈約戰")}</Button>} />
 
       {error && <InlineNotice tone="danger" title={t("未能更新")}>{error}<Button type="button" variant="secondary" onClick={() => void refresh()}>{t("重試")}</Button></InlineNotice>}
       {actionError && <InlineNotice tone="danger" title={t("未能更新")}>{actionError}</InlineNotice>}
@@ -247,7 +254,7 @@ export default function PlayBoard(props: PlayBoardProps) {
         <>
           {market.sessions.length > 0 && (
             <div className="play-section">
-              <SectionLabel sticky={false} meta={market.sessions.length}>{t("約戰")}</SectionLabel>
+              <SectionLabel sticky={false} meta={market.sessions.length}>{nextIsHere ? t("其他約戰") : t("約戰")}</SectionLabel>
               <ul className="play-list play-list--cards">{market.sessions.map((card) => <SessionCard key={card.id} session={card} venues={data.venues} tz={data.tz} date={data.date} viewerId={ownPlayerId} onOpen={setOpenId} />)}</ul>
             </div>
           )}
@@ -255,7 +262,7 @@ export default function PlayBoard(props: PlayBoardProps) {
           {data.pools.length > 0 && (
             <div className="play-section">
               <SectionLabel sticky={false}>{t("可以開檯")}</SectionLabel>
-              <ul className="play-list">{data.pools.map((p) => <PoolCard key={p.key} pool={p} board={data} onStart={startPool} />)}</ul>
+              <ul className="play-list">{data.pools.map((p) => <PoolCard key={p.key} pool={p} board={data} viewer={{ id: ownPlayerId ?? "", name: viewerName }} onStart={startPool} />)}</ul>
             </div>
           )}
 
@@ -267,7 +274,7 @@ export default function PlayBoard(props: PlayBoardProps) {
           )}
 
           {/* 發佈約戰 stays at the top of the page, so the empty state offers only the lighter alternatives. */}
-          {empty && <EmptyState title={t("這天暫時沒有人約球")} description={t("發佈一場約戰，或公開你的有空時間。")} action={<div className="play-actions">
+          {empty && <EmptyState title={nextIsHere ? t("這天暫時未有其他約戰") : t("這天暫時沒有人約球")} description={t("發佈一場約戰，或公開你的有空時間。")} action={<div className="play-actions">
             {alternativeDay && <Button type="button" variant="secondary" onClick={() => pickDate(alternativeDay.date)}>{t("查看 {day} 的活動", { day: dayLabel(alternativeDay.date, data.tz, locale, today) })}</Button>}
             <Button type="button" onClick={() => setComposer({ key: Date.now(), init: { mode: "want", date: data.date } })}>{t("我想打球")}</Button>
           </div>} />}
@@ -288,6 +295,6 @@ export default function PlayBoard(props: PlayBoardProps) {
           onClose={() => setRecording(null)} onRecorded={() => { props.onResultRecorded?.(); void refresh(); }}
           onRematch={(opponentId) => { setRecording(null); setComposer({ key: Date.now(), init: { mode: "table", inviteIds: [opponentId], date: data.date } }); }} />
       )}
-    </section>
+    </section></BadgesProvider>
   );
 }

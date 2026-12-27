@@ -4,10 +4,40 @@
   .play-page h2, .play-page h3, .play-page p, .play-page ul { margin: 0; }
   .play-page h2 { font-size: var(--fs-h2); }
   .play-page h1 { margin: 0; }
-  .play-hero { padding-block: var(--sp-2) 0; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-  .play-hero h1 { min-width: 0; font-family: var(--font-display); font-size: var(--fs-h2); color: var(--ds-text-primary); }
+  .play-banner { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); border-radius: var(--radius-lg); box-shadow: var(--ds-elevation-3);
+    background: radial-gradient(22rem 11rem at 85% -10%, var(--ds-accent-veil), transparent 70%), radial-gradient(24rem 14rem at 0 110%, var(--ds-featured-glow), transparent 65%), linear-gradient(135deg, var(--ds-surface-featured), var(--ds-canvas-brand-deep)); }
+  .play-page .play-banner h1 { font-family: var(--font-display); font-size: var(--fs-h2); color: var(--ds-text-on-brand); }
+  .play-banner-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+  .play-page .play-banner h2 { font-size: var(--fs-sm); font-weight: 750; color: var(--ds-accent-pale); }
+  .play-banner-countdown { padding: var(--sp-1) var(--sp-3); border: 1px solid var(--ds-inverse-border); border-radius: var(--radius-pill); background: var(--ds-inverse-wash); color: var(--ds-text-on-brand); font-size: var(--fs-caption); font-weight: 750; font-variant-numeric: tabular-nums; }
+  .play-banner-when { font-family: var(--font-display); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .play-banner-when small { font-size: var(--fs-h3); color: var(--ds-text-on-brand-secondary); }
+  .play-banner-when b { font-size: var(--fs-display); white-space: nowrap; color: var(--ds-text-on-brand); }
+  .play-banner-where { font-size: var(--fs-lead); font-weight: 800; overflow-wrap: anywhere; }
+  .play-banner-people { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; font-size: var(--fs-sm); color: var(--ds-text-on-brand-secondary); }
+  .play-banner-people > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .play-banner-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-1); }
+  .play-banner--plain { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .play-banner--plain .play-banner-actions { margin-top: 0; }
+  @media (min-width: 821px) {
+    .play-banner--next { grid-template-columns: minmax(0, 1fr) auto; padding: var(--sp-5); }
+    .play-banner--next .play-banner-head { grid-column: 1 / -1; }
+    .play-banner--next .play-banner-actions { grid-area: 2 / 2 / span 3; align-self: end; }
+  }
+  .play-banner .ds-button--secondary { border-color: var(--ds-inverse-border); background: var(--ds-inverse-wash); color: var(--ds-text-on-brand); }
+
+  /* Player badges. Each ring takes the colour of the surface behind it, so overlaps stay crisp. */
+  .play-avatars { display: inline-flex; flex: none; padding-inline-start: var(--sp-1); --avatar-ring: var(--ds-surface-raised); }
+  .play-avatars > span { display: block; margin-inline-start: calc(-1 * var(--sp-1)); }
+  .play-avatars i { box-sizing: border-box; display: grid; place-items: center; overflow: hidden; width: 2.125rem; height: 2.125rem; border-radius: 50%; color: var(--ds-text-on-brand); font-size: var(--fs-label); font-style: normal; font-weight: 800; line-height: 1; }
+  .play-avatars i { border: 2px solid var(--avatar-ring); }
+  .play-avatars img { width: 100%; height: 100%; object-fit: cover; }
+  .play-avatars .tentative i { opacity: .5; }
+  .play-avatars .play-avatar-seat { border: 1.5px dashed var(--ds-border-strong); background: var(--avatar-ring); color: var(--ds-text-secondary); font-size: var(--fs-sm); }
+  .play-avatars .play-avatar-more { background: var(--ds-canvas-muted); color: var(--ds-text-primary); }
+  .play-banner .play-avatars { --avatar-ring: var(--ds-text-on-brand); }
+  .play-avatar-lg { flex: none; }
   .play-page .ds-notice .ds-button { display: flex; width: fit-content; margin-top: var(--sp-2); }
-  .play-hero > .ds-button { flex: none; }
   .play-section { display: grid; gap: var(--sp-1); min-width: 0; }
   .play-when { display: grid; gap: var(--sp-3); min-width: 0; }
   .play-dayhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-3); }
@@ -73,17 +103,19 @@
   .play-session-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
   .play-session-place small { font-size: var(--fs-caption); color: var(--ds-text-secondary); }
   .play-session-venue { font-size: var(--fs-lead); font-weight: 800; overflow-wrap: anywhere; }
-  .play-session-roster { display: grid; gap: 2px; }
+  .play-session-roster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+  .play-session-names { display: grid; flex: 1 1 9rem; gap: 2px; min-width: 0; }
   .play-session-rating { font-size: var(--fs-caption); color: var(--ds-text-secondary); font-variant-numeric: tabular-nums; }
-  .play-session-seats { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
-  .play-seats { display: inline-flex; gap: var(--sp-1); }
-  .play-seats i { box-sizing: border-box; width: 10px; height: 10px; border: 1.5px solid var(--ds-accent-action); border-radius: 50%; }
-  .play-seats i.taken { background: var(--ds-accent-action); }
   .play-session-footer { margin-top: auto; padding-top: var(--sp-2-5); border-top: 1px solid var(--ds-border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--ds-text-secondary); }
   .play-session-open { display: inline-flex; align-items: center; gap: var(--sp-1); font-weight: 750; color: var(--ds-accent-action); }
   .play-session-open svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .play-session-block { font-size: var(--fs-caption); color: var(--ds-warning-wash-text); }
   .play-looking, .play-pool { align-items: center; }
+  .play-looking { flex-wrap: wrap; gap: var(--sp-3); }
+  .play-looking .play-card-body { flex: 1 1 8rem; }
+  .play-looking > .ds-button { margin-inline-start: auto; }
+  .play-pool { border-color: var(--ds-accent-primary); background: linear-gradient(120deg, var(--ds-accent-veil), var(--ds-accent-veil-soft)), var(--ds-surface-raised); }
+  .play-pool .play-avatars { margin-bottom: var(--sp-1); }
   .play-looking > .ds-button, .play-pool > .ds-button { flex: none; }
   .play-looking-when { font-size: var(--fs-sm); color: var(--ds-text-secondary); font-variant-numeric: tabular-nums; }
   .play-looking-when b { color: var(--ds-text-primary); }
@@ -175,3 +207,6 @@
   .admin-venue-main small { color: var(--ds-text-secondary); font-size: var(--fs-caption); }
   .admin-venue-actions, .admin-venue-edit { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: end; }
 }
+
+/* Unlayered on purpose: the base .player-badge rule in globals.css is unlayered too, and would win over any layer. */
+.play-avatar-lg .player-badge { width: 2.75rem; height: 2.75rem; font-size: var(--fs-sm); }
