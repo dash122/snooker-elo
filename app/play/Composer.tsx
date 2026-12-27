@@ -127,7 +127,7 @@ export default function Composer({ data, people, init, act, onClose, onCreated, 
 
           <div><span className="play-label">{t("哪一天")}</span><DayStrip dates={data.dates} value={date} today={today} onChange={setDate} /></div>
           <div className="play-times">
-            <FormField label={t("開始")} hint={t("每 30 分鐘一格，按場地時區顯示。")}><select aria-label={t("開始")} value={start} onChange={(e) => {
+            <FormField label={t("開始")}><select aria-label={t("開始")} value={start} onChange={(e) => {
               const next = e.target.value;
               setStart(next);
               if (!end || minutesBetween(composeWindow(date, next, end, data.tz)) < 60) {
@@ -144,7 +144,7 @@ export default function Composer({ data, people, init, act, onClose, onCreated, 
               {endTimes.map((time) => <option key={time} value={time} disabled={!start || minutesBetween(composeWindow(date, start, time, data.tz)) < 60}>{timeLabel(time)}{start && time <= start ? t(" · 次日") : ""}</option>)}
             </select></FormField>
           </div>
-          {window && <p className="play-meta">{timeRange(window, data.tz, t)} · {t("共 {minutes} 分鐘", { minutes })}</p>}
+          <p className="play-meta">{window && `${timeRange(window, data.tz, t)} · ${t("共 {minutes} 分鐘", { minutes })} · `}{t("每 30 分鐘一格，按場地時區顯示。")}</p>
           {(!window || inPast) && <InlineNotice tone="warning" title={t("時段未有效")}>{t("請選擇一個尚未過去的時段。")}</InlineNotice>}
           {tooShort && <InlineNotice tone="warning" title={t("時段太短")}>{t("時段至少需要 60 分鐘才能配對。")}</InlineNotice>}
           {window && !inPast && !tooShort && isNarrow(window) && (
@@ -173,15 +173,15 @@ export default function Composer({ data, people, init, act, onClose, onCreated, 
             )}
           </div>
 
-          <ChipGroup label={t("人數")} value={group} onChange={(v) => setGroup(v as "open" | "singles")}
+          <div><span className="play-label" aria-hidden="true">{t("人數")}</span><ChipGroup label={t("人數")} value={group} onChange={(v) => setGroup(v as "open" | "singles")}
             items={[{ value: "open", label: t("多人局（推薦）") }, { value: "singles", label: t("只想 1 對 1") }]} />
-          <p className="play-hint">{group === "singles" ? t("兩人對戰") : t("兩人即可開波・最多六人輪流打")}</p>
+          <p className="play-hint play-hint--below">{group === "singles" ? t("兩人對戰") : t("兩人即可開波・最多六人輪流打")}</p></div>
           {mode === "around" && <>
-            <ChipGroup label={t("機會")} value={strength} onChange={(v) => setStrength(v as "could" | "likely")} items={[{ value: "likely", label: t("很有機會") }, { value: "could", label: t("或許有空") }]} />
+            <div><span className="play-label" aria-hidden="true">{t("機會")}</span><ChipGroup label={t("機會")} value={strength} onChange={(v) => setStrength(v as "could" | "likely")} items={[{ value: "likely", label: t("很有機會") }, { value: "could", label: t("或許有空") }]} /></div>
             <label className="play-req-check"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />{t("靜音模式：僅作建議，不顯示我的名字，也不會有人詢問我")}</label>
           </>}
           {mode === "table" && <>
-            <ChipGroup label={t("檯")} value={booked ? "booked" : "walkin"} onChange={(v) => setBooked(v === "booked")} items={[{ value: "walkin", label: t("現場排檯") }, { value: "booked", label: t("我已訂檯") }]} />
+            <div><span className="play-label" aria-hidden="true">{t("檯")}</span><ChipGroup label={t("檯")} value={booked ? "booked" : "walkin"} onChange={(v) => setBooked(v === "booked")} items={[{ value: "walkin", label: t("現場排檯") }, { value: "booked", label: t("我已訂檯") }]} /></div>
             <details className="play-disclosure" open={init?.inviteIds?.length ? true : undefined}><summary>{t("邀請球友（最多 5 位）")}{invitees.length > 0 ? " · " + invitees.length : ""}</summary><InviteePicker people={people} value={invitees} onChange={setInvitees} /></details>
           </>}
           <details className="play-disclosure"><summary>{t("備註（選填）")}{note ? t(" · 已填寫") : ""}</summary>

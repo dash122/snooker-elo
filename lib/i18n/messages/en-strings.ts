@@ -2394,4 +2394,9 @@ export const enStrings: Record<string, string> = {
   "讚賞": "Praise",
   "特點": "Style and conditions",
   "留意": "Worth noting",
+  "有人邀請你": "You're invited",
+  "你的其他約戰": "Your other sessions",
+  "有位": "Seats open",
+  "{n} 位想打球或有空": "{n} looking or available",
+  "邀請 {name}": "Invite {name}",
 };

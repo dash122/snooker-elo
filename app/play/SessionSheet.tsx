@@ -130,7 +130,7 @@ export default function SessionSheet({ session, data, people, ownPlayerId, act, 
 
         {live && session.seatsOpen > 0 && (
           <div className="play-actions">
-            <a className="ds-button ds-button--featured" href={whatsappUrl(shareText)} target="_blank" rel="noreferrer"><span>{t("分享到 WhatsApp")}</span></a>
+            <a className={`ds-button ds-button--${justCreated || session.mine === "in" ? "featured" : "secondary"}`} href={whatsappUrl(shareText)} target="_blank" rel="noreferrer"><span>{t("分享到 WhatsApp")}</span></a>
             <Button type="button" variant="secondary" onClick={() => void copy()}>{copied ? t("已複製") : t("複製連結")}</Button>
           </div>
         )}
