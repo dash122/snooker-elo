@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Button, InlineNotice } from "../components/ui/Primitives";
+import { Avatar } from "./Avatars";
+import { Button, InlineNotice, Surface } from "../components/ui/Primitives";
 import { Sheet } from "../components/ui/Overlay";
 import { useT } from "../components/I18nProvider";
 import type { SessionDto } from "../../lib/play/dashboard";
@@ -17,7 +18,6 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
   const t = useT();
   return (
     <div className="play-stepper" role="group" aria-label={label}>
-      <span className="play-label">{label}</span>
       <div>
         <button type="button" aria-label={t("減少")} disabled={value <= 0} onClick={() => onChange(value - 1)}>−</button>
         <output aria-live="polite">{value}</output>
@@ -77,11 +77,11 @@ export default function ResultSheet({ session, players, ownPlayerId, settings, m
     return (
       <Sheet open title={t("賽果已記錄")} onClose={onClose} className="play-sheet">
         <div className="play-form">
-          <p className="play-score">{player(done.a)?.name} <b>{done.scoreA}–{done.scoreB}</b> {player(done.b)?.name}</p>
+          <Surface as="div" tone="featured" className="play-final"><span>{player(done.a)?.name}</span><b>{done.scoreA}–{done.scoreB}</b><span>{player(done.b)?.name}</span></Surface>
           <ul className="play-people">
             {[done.a, done.b].map((id) => {
               const delta = (done.after[id] ?? 0) - (done.before[id] ?? 0);
-              return <li key={id}><span>{player(id)?.name}{winner === id ? " 🏆" : ""}</span><small>{Math.round(done.before[id])} → {Math.round(done.after[id])}</small><b className={delta >= 0 ? "play-up" : "play-down"}>{delta >= 0 ? "+" : ""}{delta.toFixed(1)}</b></li>;
+              return <li key={id}><Avatar player={player(id) ?? { id, name: "?" }} /><span className="play-person">{player(id)?.name}{winner === id ? " 🏆" : ""}<small>{Math.round(done.before[id])} → {Math.round(done.after[id])}</small></span><b className={delta >= 0 ? "play-up" : "play-down"}>{delta >= 0 ? "+" : ""}{delta.toFixed(1)}</b></li>;
             })}
           </ul>
           {record?.label && <p className="play-meta">{record.label}</p>}
@@ -98,16 +98,16 @@ export default function ResultSheet({ session, players, ownPlayerId, settings, m
   return (
     <Sheet open title={t("記錄賽果")} onClose={onClose} className="play-sheet">
       <div className="play-form">
-        <div className="play-versus">
-          <label className="ds-field"><span>{t("球員 A")}</span>
-            <select value={a} onChange={(e) => setA(e.target.value)}>{going.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-          <label className="ds-field"><span>{t("球員 B")}</span>
-            <select value={b} onChange={(e) => setB(e.target.value)}>{going.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-        </div>
-        <div className="play-scores">
-          <Stepper label={`${pa?.name ?? "A"} ${t("局數")}`} value={scoreA} onChange={setScoreA} />
-          <Stepper label={`${pb?.name ?? "B"} ${t("局數")}`} value={scoreB} onChange={setScoreB} />
-        </div>
+        <Surface as="div" tone="featured" className="play-scoreboard">
+          {([[pa, a, setA, scoreA, setScoreA, t("球員 A")], [pb, b, setB, scoreB, setScoreB, t("球員 B")]] as const).map(([who, id, setId, score, setScore, label]) => (
+            <div key={label}>
+              <span className="play-avatar-lg" aria-hidden="true">{who && <Avatar player={who} />}</span>
+              {/* With two players there is nobody else to choose. */}
+              {going.length > 2 ? <select aria-label={label} value={id} onChange={(e) => setId(e.target.value)}>{going.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select> : <b>{who?.name}</b>}
+              <Stepper label={`${who?.name ?? label} ${t("局數")}`} value={score} onChange={setScore} />
+            </div>
+          ))}
+        </Surface>
         {a === b && <InlineNotice tone="warning" title={t("請選擇兩位不同的球員")}>{t("A 與 B 不可以是同一個人。")}</InlineNotice>}
 
         {proposal && (
@@ -127,7 +127,6 @@ export default function ResultSheet({ session, players, ownPlayerId, settings, m
         )}
         {error && <InlineNotice tone="danger" title={t("未能儲存")}>{error}</InlineNotice>}
         <div className="play-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>{t("取消")}</Button>
           <Button type="button" loading={pending} disabled={!valid || !!similar} onClick={() => void submit()}>{t("儲存賽果")}</Button>
         </div>
         <p className="play-meta">{t("賽果即時生效，雙方 ELO 即時更新，毋須對方確認。")}</p>

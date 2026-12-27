@@ -6,6 +6,7 @@ import { useT } from "../components/I18nProvider";
 import { cityById } from "../../lib/play/geo";
 import type { Dashboard } from "../../lib/play/dashboard";
 import type { PlayVenue } from "../../lib/play/types";
+import { Step } from "./SheetParts";
 import type { ActionResult } from "./usePlay";
 
 const VenueMap = lazy(() => import("./VenueMap"));
@@ -69,6 +70,7 @@ export default function VenueSheet({ data, act, onClose, onAdded }: {
   return (
     <Sheet open title={t("新增場地")} onClose={onClose} className="play-sheet">
       <div className="play-form">
+        <Step icon="pin" title={t("位置")}>
         <form className="play-search" onSubmit={(e) => void search(e)}>
           <FormField label={t("搜尋地址或場地")}><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("例如：灣仔 桌球")} /></FormField>
           <Button type="submit" variant="secondary" loading={searching}>{t("搜尋")}</Button>
@@ -80,8 +82,11 @@ export default function VenueSheet({ data, act, onClose, onAdded }: {
           <VenueMap lat={pin.lat} lng={pin.lng} editable label={name || t("新場地")} zoom={pinned ? 16 : 11} onChange={(lat, lng) => { setPin({ lat, lng }); setPinned(true); }} />
         </Suspense>
 
+        </Step>
+        <Step icon="table" title={t("名稱")}>
         <FormField label={t("場地名稱")}><input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></FormField>
         <FormField label={t("英文名稱（選填）")}><input value={nameEn} maxLength={60} onChange={(e) => setNameEn(e.target.value)} /></FormField>
+        </Step>
 
         {duplicates.length > 0 && (
           <InlineNotice tone="warning" title={t("會否是其中一間？")}>
@@ -90,11 +95,10 @@ export default function VenueSheet({ data, act, onClose, onAdded }: {
           </InlineNotice>
         )}
         {error && <InlineNotice tone="danger" title={t("未能新增")}>{error}</InlineNotice>}
-        <div className="play-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>{t("取消")}</Button>
-          <Button type="button" loading={pending} disabled={!name.trim() || !pinned} onClick={() => void save()}>{t("新增")}</Button>
+        <div className="play-composer-footer">
+          <p>{t("新場地可即時使用，管理員核實後會移除「未核實」標記。")}</p>
+          <Button type="button" loading={pending} disabled={!name.trim() || !pinned} onClick={() => void save()}>{t("新增場地")}</Button>
         </div>
-        <p className="play-meta">{t("新場地可即時使用，管理員核實後會移除「未核實」標記。")}</p>
       </div>
     </Sheet>
   );

@@ -255,3 +255,49 @@ test("London sessions carry their own zone and day", async () => {
   assert.equal(ldnBoard.sessions.length, 1);
   assert.equal(ldnBoard.tz, "Europe/London");
 });
+
+test("the owner can edit an availability post in place, and nobody else can", async () => {
+  const { db } = await fixture();
+  const post = { kind: "wants", startAt: at(2), endAt: at(5), city: "hong-kong", note: "before" };
+  const { id } = await write(db, "p1", "intent.post", post);
+  const edit = { ...post, id, kind: "open", strength: "could", startAt: at(3), endAt: at(6), venueIds: [hk], note: "after", quiet: true };
+  await rejects(write(db, "p2", "intent.update", edit), 404);
+  await rejects(write(db, "p1", "intent.update", { ...edit, endAt: at(2) }), 400);
+  await write(db, "p1", "intent.update", edit);
+  const { intents } = await readSnapshot(db, Date.now());
+  assert.equal(intents.length, 1, "editing never leaves a second post behind");
+  const [i] = intents;
+  assert.deepEqual([i.id, i.kind, i.strength, i.venueScope, i.venueIds, i.note, i.quiet], [id, "open", "could", "listed", [hk], "after", true]);
+  assert.equal(Date.parse(i.startAt), Date.parse(edit.startAt));
+  await write(db, "p1", "intent.cancel", { id });
+  await rejects(write(db, "p1", "intent.update", edit), 404);
+});
+
+test("the host can move a game nobody has joined, but not onto another of their own", async () => {
+  const { db } = await fixture();
+  const { id } = await write(db, "p1", "session.create", session({ venueId: null, city: "hong-kong", invitees: ["p2"] }));
+  await write(db, "p1", "session.create", session({ startAt: at(10), endAt: at(12) }));
+  await rejects(write(db, "p2", "session.update", session({ id })), 403);
+  await rejects(write(db, "p1", "session.update", session({ id, startAt: at(11), endAt: at(13) })), 409);
+  const moved = session({ id, startAt: at(4), endAt: at(7), tableStatus: "booked", note: "moved" });
+  await write(db, "p1", "session.update", moved);
+  const s = (await readSnapshot(db, Date.now())).sessions.find((x) => x.id === id);
+  assert.deepEqual([s.venueId, s.tableStatus, s.note, s.status], [hk, "booked", "moved", "forming"]);
+  assert.equal(Date.parse(s.endAt), Date.parse(moved.endAt));
+  assert.equal(s.members.find((m) => m.playerId === "p2").status, "invited", "an edit does not drop invitations");
+});
+
+test("once someone has joined, time and place are fixed but details are not", async () => {
+  const { db } = await fixture();
+  const original = session({ venueId: null, city: "hong-kong" });
+  const { id } = await write(db, "p1", "session.create", original);
+  for (const p of ["p2", "p3"]) await write(db, p, "session.respond", { id, response: "in" });
+  await rejects(write(db, "p1", "session.update", { ...original, id, startAt: at(4) }), 409);
+  await rejects(write(db, "p1", "session.update", { ...original, id, range: GROUP_PRESETS.singles }), 409);
+  const kept = { ...original, id, venueId: hk, range: GROUP_PRESETS.small, note: "table 4" };
+  await write(db, "p1", "session.update", kept);
+  const read = async () => (await readSnapshot(db, Date.now())).sessions[0];
+  assert.deepEqual([(await read()).venueId, (await read()).note, (await read()).status], [hk, "table 4", "full"], "an undecided place can be filled in, and a smaller table is now full");
+  await rejects(write(db, "p1", "session.update", { ...kept, venueId: null }), 409);
+  assert.equal((await read()).members.filter((m) => m.status === "in").length, 3);
+});

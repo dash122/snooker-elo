@@ -1,6 +1,6 @@
 "use client";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Button, Chip, InlineNotice, Skeleton } from "../components/ui/Primitives";
+import { Button, Chip, InlineNotice, Skeleton, Surface } from "../components/ui/Primitives";
 import { Sheet } from "../components/ui/Overlay";
 import { useLocale, useT } from "../components/I18nProvider";
 import type { Dashboard, SessionDto } from "../../lib/play/dashboard";
@@ -10,6 +10,8 @@ import { range, sessionDay, venueName } from "./format";
 import { sessionShareText, whatsappUrl } from "./share";
 import { ConfidenceChip, StatusChip } from "./SessionCard";
 import { InviteePicker } from "./Composer";
+import { Avatar } from "./Avatars";
+import { Fold } from "./SheetParts";
 import type { ActionResult } from "./usePlay";
 
 import { trackEvent } from "../../lib/analytics-events";
@@ -18,10 +20,10 @@ const VenueMap = lazy(() => import("./VenueMap"));
 
 type Person = { id: string; name: string; rating: number };
 
-export default function SessionSheet({ session, data, people, ownPlayerId, act, onClose, onRecord, justCreated }: {
+export default function SessionSheet({ session, data, people, ownPlayerId, act, onClose, onRecord, onEdit, justCreated }: {
   session: SessionDto; data: Dashboard; people: Person[]; ownPlayerId: string | null;
   act: (action: string, values?: Record<string, unknown>) => Promise<ActionResult>;
-  onClose: () => void; onRecord: (session: SessionDto) => void; justCreated?: boolean;
+  onClose: () => void; onRecord: (session: SessionDto) => void; onEdit: (session: SessionDto) => void; justCreated?: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -72,64 +74,50 @@ export default function SessionSheet({ session, data, people, ownPlayerId, act, 
     try { await navigator.clipboard.writeText(shareText); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setError(t("未能複製，請手動選取連結。")); }
   }
 
+  const respond = (response: "in" | "maybe" | "declined") => void run("session.respond", { response });
+  const canAnswer = !!ownPlayerId && live && session.mine !== "in" && !session.block;
+  const joined = !!ownPlayerId && live && session.mine === "in";
+  // The board only knows the venues of the city it shows, so a game elsewhere is edited from its own city.
+  const canEdit = isCreator && live && !started && session.city === data.city;
+  const others = session.members.filter((m) => m.player.id !== ownPlayerId && m.confidence !== "maybe").length;
+
   return (
-    <Sheet open title={venueName(data.venues, session.venueId, t)} onClose={() => { if (!pendingRef.current) onClose(); }} className="play-sheet">
+    <Sheet open title={venueName(data.venues, session.venueId, t)} onClose={() => { if (!pendingRef.current) onClose(); }} className="play-sheet play-session-sheet">
       <div className="play-form">
         <fieldset className="play-action-fields play-form" disabled={pending} aria-busy={pending}>
-        <div className="play-sheet-head">
-          <b>{sessionDay(session.startAt, data.tz, locale)} · {range(session, data.tz, t)}</b>
+        <Surface as="div" tone="featured" className="play-ticket">
+          <p className="play-ticket-when"><small>{sessionDay(session.startAt, data.tz, locale)}</small><b>{range(session, data.tz, t)}</b></p>
           <StatusChip session={session} />
-        </div>
+          <p className="play-ticket-facts">{session.tableStatus === "booked" ? t("已訂檯") : t("現場排檯")} · {session.seatsOpen === 0 ? t("已滿員。") : t("尚有 {open} 個空位。", { open: session.seatsOpen })}</p>
+        </Surface>
         {justCreated && <InlineNotice tone="success" title={t("已開局")}>{t("分享到 WhatsApp 群組，讓朋友選擇「加入」或「或許」。")}</InlineNotice>}
 
         <ul className="play-people" aria-label={t("已加入的球友")}>
           {session.members.map((m) => (
-            <li key={m.player.id}><span>{m.player.name}</span><small>{Math.round(m.player.rating)}</small><ConfidenceChip value={m.confidence} /></li>
+            <li key={m.player.id}><Avatar player={m.player} /><span className="play-person">{m.player.name}<small>ELO {Math.round(m.player.rating)}</small></span><ConfidenceChip value={m.confidence} /></li>
           ))}
           {session.members.length === 0 && <li className="play-muted">{t("暫時沒有人。")}</li>}
         </ul>
-        <p className="play-meta">{session.seatsOpen === 0 ? t("已滿員。") : t("尚有 {open} 個空位。", { open: session.seatsOpen })}{session.seatsNeeded > 0 ? ` ${t("至少需要 {min} 人才能開打。", { min: session.minPlayers })}` : ""} {session.tableStatus === "booked" ? t("已訂檯。") : t("現場排檯。")}</p>
         {session.invitees.length > 0 && <p className="play-meta">{t("等待回覆：{names}", { names: session.invitees.map((p) => p.name).join("、") })}</p>}
-        {session.note && <p className="play-note">「{session.note}」</p>}
-        {terms.length > 0 && <div className="play-chips">{terms.map((x) => <Chip key={x}>{x}</Chip>)}</div>}
+        {(session.note || terms.length > 0) && <div className="play-extra">
+          {session.note && <p className="play-note">「{session.note}」</p>}
+          {terms.length > 0 && <div className="play-chips">{terms.map((x) => <Chip key={x}>{x}</Chip>)}</div>}
+        </div>}
 
+        {joined && session.seatsOpen > 0 && invitable.length > 0 && (
+          <Fold icon="people" title={t("邀請球友")} summary={t("還可以多約幾位")}>
+            <InviteePicker people={invitable} value={invitees} onChange={setInvitees} />
+            {invitees.length > 0 && <Button type="button" onClick={async () => { if (await run("session.invite", { playerIds: invitees })) setInvitees([]); }}>{t("發出邀請")}</Button>}
+          </Fold>
+        )}
         {venue?.lat != null && venue.lng != null && (
-          showMap
-            ? <Suspense fallback={<Skeleton height="12rem" />}><VenueMap lat={venue.lat} lng={venue.lng} label={venue.name} /></Suspense>
-            : <Button type="button" variant="quiet" onClick={() => setShowMap(true)}>{t("查看地圖位置")}</Button>
-        )}
-
-        {ownPlayerId && live && !session.mine && (
-          session.block
-            ? <InlineNotice tone="info" title={t("暫時未能加入")}>{BLOCKS[session.block]}</InlineNotice>
-            : <div className="play-actions"><Button type="button" variant="secondary" onClick={() => void run("session.respond", { response: "maybe" })}>{t("或許")}</Button><Button type="button" onClick={() => void run("session.respond", { response: "in" })}>{t("確定加入")}</Button></div>
-        )}
-        {ownPlayerId && live && session.mine === "invited" && (
-          <div className="play-actions">
-            <Button type="button" variant="quiet" onClick={() => void run("session.respond", { response: "declined" })}>{t("今次不便")}</Button>
-            <Button type="button" variant="secondary" onClick={() => void run("session.respond", { response: "maybe" })}>{t("或許")}</Button>
-            <Button type="button" onClick={() => void run("session.respond", { response: "in" })}>{t("確定加入")}</Button>
-          </div>
-        )}
-        {ownPlayerId && live && session.mine === "maybe" && (
-          <div className="play-actions">
-            <Button type="button" variant="quiet" onClick={() => void run("session.leave")}>{t("退出")}</Button>
-            <Button type="button" onClick={() => void run("session.respond", { response: "in" })}>{t("確定加入")}</Button>
-          </div>
-        )}
-        {ownPlayerId && live && session.mine === "in" && !started && (
-          <div className="play-actions"><Button type="button" variant="quiet" onClick={() => void run("session.leave")}>{t("我無法出席")}</Button></div>
-        )}
-
-        {ownPlayerId && live && session.mine === "in" && session.seatsOpen > 0 && (
-          <>
-            {invitable.length > 0 && <InviteePicker people={invitable} value={invitees} onChange={setInvitees} />}
-            {invitees.length > 0 && <Button type="button" variant="secondary" onClick={async () => { if (await run("session.invite", { playerIds: invitees })) setInvitees([]); }}>{t("發出邀請")}</Button>}
-          </>
+          <Fold icon="pin" title={t("查看地圖位置")} onOpen={() => setShowMap(true)}>
+            {showMap && <Suspense fallback={<Skeleton height="12rem" />}><VenueMap lat={venue.lat} lng={venue.lng} label={venue.name} /></Suspense>}
+          </Fold>
         )}
 
         {live && session.seatsOpen > 0 && (
-          <div className="play-actions">
+          <div className="play-share">
             <a className={`ds-button ds-button--${justCreated || session.mine === "in" ? "featured" : "secondary"}`} href={whatsappUrl(shareText)} target="_blank" rel="noreferrer"><span>{t("分享到 WhatsApp")}</span></a>
             <Button type="button" variant="secondary" onClick={() => void copy()}>{copied ? t("已複製") : t("複製連結")}</Button>
           </div>
@@ -149,12 +137,26 @@ export default function SessionSheet({ session, data, people, ownPlayerId, act, 
           ) : <p className="play-meta">{t("你表示這次沒有打成。")}</p>
         )}
 
-        {isCreator && live && (
-          confirmCancel
-            ? <InlineNotice tone="warning" title={t("取消此約戰？")}>{t("已加入的球友下次開啟應用程式時會看到約戰已取消。")}
-                <Button type="button" variant="danger" onClick={() => void run("session.cancel")}>{t("確定取消")}</Button>
-                <Button type="button" variant="quiet" onClick={() => setConfirmCancel(false)}>{t("返回")}</Button></InlineNotice>
-            : <Button type="button" variant="quiet" onClick={() => setConfirmCancel(true)}>{t("取消此約戰")}</Button>
+        {confirmCancel && isCreator && live ? (
+          <InlineNotice tone="warning" title={t("取消此約戰？")}>{t("已加入的球友下次開啟應用程式時會看到約戰已取消。")}
+            <span className="play-actions"><Button type="button" variant="secondary" onClick={() => setConfirmCancel(false)}>{t("返回")}</Button>
+            <Button type="button" variant="danger" onClick={() => void run("session.cancel")}>{t("確定取消")}</Button></span></InlineNotice>
+        ) : (isCreator && live) || (joined && !started) ? (
+          <div className="play-manage">
+            {canEdit && <Button type="button" variant="secondary" onClick={() => onEdit(session)}>{t("修改")}</Button>}
+            {joined && !started && (!isCreator || others > 0) && <Button type="button" variant="quiet" onClick={() => void run("session.leave")}>{t("我無法出席")}</Button>}
+            {isCreator && live && <Button type="button" variant="quiet" className="play-danger" onClick={() => setConfirmCancel(true)}>{t("取消此約戰")}</Button>}
+          </div>
+        ) : null}
+        {ownPlayerId && live && !session.mine && session.block && <InlineNotice tone="info" title={t("暫時未能加入")}>{BLOCKS[session.block]}</InlineNotice>}
+
+        {canAnswer && (
+          <div className="play-composer-footer play-answer">
+            {session.mine === "invited" && <Button type="button" variant="quiet" onClick={() => respond("declined")}>{t("今次不便")}</Button>}
+            {session.mine === "maybe" ? <Button type="button" variant="quiet" onClick={() => void run("session.leave")}>{t("退出")}</Button>
+              : <Button type="button" variant="secondary" onClick={() => respond("maybe")}>{t("或許")}</Button>}
+            <Button type="button" onClick={() => respond("in")}>{t("確定加入")}</Button>
+          </div>
         )}
         </fieldset>
         {pending && <p className="play-meta" role="status">{t("處理中…")}</p>}

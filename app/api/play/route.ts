@@ -8,8 +8,8 @@ import type { Translator } from "../../../lib/i18n/translate";
 
 const headers = { "cache-control": "no-store" };
 const ACTIONS: PlayAction[] = [
-  "intent.post", "intent.cancel",
-  "session.create", "session.respond", "session.leave", "session.cancel", "session.invite", "session.played",
+  "intent.post", "intent.update", "intent.cancel",
+  "session.create", "session.update", "session.respond", "session.leave", "session.cancel", "session.invite", "session.played",
   "avoid.add", "avoid.remove", "venue.create",
 ];
 
