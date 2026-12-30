@@ -106,7 +106,7 @@ Ring, inset, and sheen shadows (`--shadow-focus-ring`, `--shadow-inset-top-sheen
 
 ## Motion — only where something actually changed
 
-- Opening a match grows the card's board into the match page, and closing shrinks it back (`morph` in `app/motion.ts`, using view transitions).
+- Opening a match grows its card into the match page, and closing shrinks it back (`morph` in `app/motion.ts`, using view transitions).
 - Ratings and ranks roll from the old value to the new one after a match (`CountUp` with `from`).
 - Leaderboard rows slide when the standings change, never on a sort or a search (`RankSlide`).
 

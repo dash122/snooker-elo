@@ -66,9 +66,6 @@ function TeamRosters({sides,players,name,onPlayer}:{sides:[Side,Side];players:Pl
 
 type MatchCardProps={data:AppState;match:Match;canManage:boolean;name:(id:string)=>string;onPlayer:(id:string)=>void;onEdit:(m:Match)=>void;onVoid:(m:Match)=>void;onShare:(m:Match)=>void};
 
-/** What the card and the page have in common: the dark board and the frame count on it. */
-const MORPH_PARTS={"match-board":"","match-score":".board-score"};
-
 /** A result as a scoreboard: the frame count leads, and the winner's sits in the gold box.
  *  Everything past who, how many and the ELO swing lives on the match page one tap away. */
 export function MatchCard({highlighted=false,...props}:MatchCardProps&{highlighted?:boolean}) {
@@ -83,10 +80,10 @@ export function MatchCard({highlighted=false,...props}:MatchCardProps&{highlight
     if(!highlighted)return;
     card.current?.scrollIntoView({behavior:"smooth",block:"center"});
   },[highlighted]);
-  // The board on the card grows into the board at the top of the page, and shrinks back on the way out.
-  const cardBoard=()=>board.current,pageBoard=()=>document.querySelector<HTMLElement>(".match-sheet__board");
-  const show=()=>morph("match",MORPH_PARTS,cardBoard,pageBoard,()=>setOpen(true));
-  const hide=()=>morph("match",MORPH_PARTS,pageBoard,cardBoard,()=>setOpen(false));
+  // The card grows into the page, and the page shrinks back into the card.
+  const cardBoard=()=>board.current,page=()=>document.querySelector<HTMLElement>(".match-sheet");
+  const show=()=>morph("match-page",cardBoard,page,()=>setOpen(true));
+  const hide=()=>morph("match-page",page,cardBoard,()=>setOpen(false));
   const doubles=isEntertainmentMode(m.mode),sides=matchSides(m,data,name),cup=cupFor(t, m,data);
   const breaks=groupBreaks(m.highBreaks,[...sides[0].members,...sides[1].members]);
   return <article ref={card} className={`match ${m.status}${doubles?" entertainment":""}${cup?" is-cup":""}${highlighted?" just-saved":""}`}

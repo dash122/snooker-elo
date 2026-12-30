@@ -7,24 +7,21 @@ export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-mo
 
 let current: ViewTransition | null = null;
 
-/** Run `update` so that `from` grows into whatever `to` finds afterwards. `parts` maps a transition name
- *  to a selector inside each end ("" is the end itself). Where the browser has no view transitions, or
- *  the reader prefers less motion, the update simply happens. */
-export function morph(kind: string, parts: Record<string, string>, from: () => HTMLElement | null, to: () => HTMLElement | null, update: () => void) {
+/** Run `update` so that `from` grows into whatever `to` finds afterwards, as one box called `name`.
+ *  Where the browser has no view transitions, or the reader prefers less motion, the update simply happens. */
+export function morph(name: string, from: () => HTMLElement | null, to: () => HTMLElement | null, update: () => void) {
   if (typeof document.startViewTransition !== "function" || prefersReducedMotion()) { update(); return; }
-  const name = (root: HTMLElement | null, on: boolean) => {
-    for (const [part, selector] of Object.entries(parts)) {
-      const element = selector ? root?.querySelector<HTMLElement>(selector) : root;
-      if (element) element.style.viewTransitionName = on ? part : "";
-    }
-  };
   const start = from();
-  name(start, true);
-  document.documentElement.dataset.morph = kind;
+  if (start) start.style.viewTransitionName = name;
   const transition = document.startViewTransition(() => {
     flushSync(update);
-    name(start, false);
-    name(to(), true);
+    if (start) start.style.viewTransitionName = "";
+    const end = to();
+    if (!end) return;
+    end.style.viewTransitionName = name;
+    // This was the entrance. The mark stays for as long as the overlay does: lifting it afterwards would
+    // let the overlay's own entrance animation start, and the page would arrive a second time.
+    end.closest<HTMLElement>("[data-overlay-backdrop]")?.setAttribute("data-morphed", "");
   });
   current = transition;
   // A skipped transition (a hidden tab, a second tap) still applied its update; there is nothing to report.
@@ -32,7 +29,7 @@ export function morph(kind: string, parts: Record<string, string>, from: () => H
   transition.finished.catch(() => {}).finally(() => {
     if (current !== transition) return;
     current = null;
-    name(to(), false);
-    delete document.documentElement.dataset.morph;
+    const end = to();
+    if (end) end.style.viewTransitionName = "";
   });
 }
