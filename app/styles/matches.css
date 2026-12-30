@@ -1,6 +1,13 @@
 /* Matches tab: segmented sub-views, search + chips, sticky month labels, compact
    cards and the match detail sheet. Calendar, H2H and Cup share the same pieces. */
 
+/* Title, total and scope on one line; the results are the page. The scope list opens over the tabs. */
+.matches-head{position:relative;z-index:21;display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2-5);min-height:var(--control-md);margin:var(--sp-2) 0}
+.matches-head h1{margin:0;font-size:var(--fs-h2);font-weight:var(--fw-strong);line-height:1.25;letter-spacing:-.02em}
+.matches-head>span{color:var(--ds-text-secondary);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.matches-head .scope-menu{margin-inline-start:auto}
+.matches-head .scope-menu .ds-menu__list{right:0;left:auto;width:max-content;min-width:min(14rem,calc(100vw - 2 * var(--sp-4)));max-width:calc(100vw - 2 * var(--sp-4))}
+
 /* Segmented control for the four sub-views — full width, never wraps. */
 .matches-page .match-view-toggle{width:100%;margin:0 0 var(--sp-4)}
 .matches-page .match-view-toggle>button{white-space:nowrap}
@@ -23,7 +30,9 @@
 /* Month groups: a quiet sticky label instead of a collapsible card. */
 .matches-page .match-list{margin-top:0}
 .matches-page .match-month-group{display:grid;gap:var(--sp-2);margin:0 0 var(--sp-4)}
-.matches-page .match-month-cards{display:grid;gap:var(--sp-3)}
+/* As many scoreboards across as fit: one on a phone, two on a desktop. Cards in a row share a height. */
+.matches-page .match-month-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(24rem,100%),1fr));gap:var(--sp-2)}
+.matches-page .match-month-cards>.match{display:grid;margin:0}
 
 /* Calendar, H2H and Cup: same section label and surface language as the list. */
 .matches-page .calendar-view,.matches-page .h2h-matrix-card,.matches-page .cup-view{margin-top:0}

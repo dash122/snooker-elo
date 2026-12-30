@@ -135,12 +135,15 @@
 .ds-app-shell .ranking-panel .table-card { box-shadow: none; }
 
 /* The one row of home tabs, 球隊 included: the shared capsule, docked while the list scrolls. The
-   track is translucent, so it sits on an opaque canvas fill. Widths follow the labels so five fit a small phone. */
+   track is translucent, so it sits on an opaque canvas fill. Widths follow the labels so all five fit a phone in Chinese. */
 .ds-app-shell .app-page-leaderboard > .board-view-tabs {
   position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--sp-2)); z-index: 20; margin: var(--sp-3) 0;
   background: linear-gradient(var(--ds-segmented-track), var(--ds-segmented-track)), var(--ds-canvas-functional);
 }
-.ds-app-shell .app-page-leaderboard > .board-view-tabs > button { flex: 1 1 auto; padding-inline: var(--sp-1); white-space: nowrap; }
+.ds-app-shell .app-page-leaderboard > .board-view-tabs { overflow-x: auto; scrollbar-width: none; }
+.ds-app-shell .app-page-leaderboard > .board-view-tabs::-webkit-scrollbar { display: none; }
+/* Never shrink below the label: English on a small phone scrolls sideways instead of truncating. */
+.ds-app-shell .app-page-leaderboard > .board-view-tabs > button { flex: 1 0 auto; padding-inline: var(--sp-2); white-space: nowrap; }
 
 .ds-app-shell .board-toolbar { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .ds-app-shell .board-toolbar .board-search { flex: 1; min-width: 0; }

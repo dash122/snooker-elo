@@ -11,10 +11,12 @@
 .board-score .loser{color:var(--ds-text-muted-teal)}
 .board-score>i{width:.16em;height:.045em;border-radius:var(--radius-pill);background:currentColor;opacity:.45}
 
+.match-board .board-score{font-size:var(--fs-score)}
+
 /* --- Card ------------------------------------------------------------------ */
 .match{cursor:pointer}
 .match:active:not(:has(button:active)){transform:scale(.99)}
-.match>.match-board{padding:var(--sp-2) var(--sp-4) var(--sp-3);box-shadow:inset 0 0 0 1px var(--ds-inverse-border)}
+.match>.match-board{padding:var(--sp-2) var(--sp-4) var(--sp-2-5);box-shadow:inset 0 0 0 1px var(--ds-inverse-border)}
 .match .match-top{position:relative;justify-content:center;min-height:var(--sp-4-5);padding-inline:var(--control-sm)}
 .match .match-when{justify-content:center;line-height:1.4;color:var(--ds-text-on-brand);font-weight:500}
 .match .match-top .card-tool.details{position:absolute;inset-block-start:calc(var(--sp-2) * -1);inset-inline-end:calc(var(--sp-2) * -1);width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);max-width:none;background:transparent;color:var(--ds-text-on-brand)}
@@ -118,7 +120,7 @@ b.match-sheet__side.winner::before,.match-sheet__side.winner b::before{content:"
   .match-sheet .ds-dialog-close,.match-sheet__share{inset-block-start:calc(var(--sp-3) + var(--ds-safe-top))}
 }
 /* On a phone the names need the width more than the digits do; the gold box carries the result. */
-@media(max-width:599px){.board-line{gap:var(--sp-2)}.board-score{gap:var(--sp-1-5)}.match-board .board-score{font-size:var(--fs-score)}}
+@media(max-width:599px){.board-line{gap:var(--sp-2)}.board-score{gap:var(--sp-1-5)}}
 @media(max-width:380px){.match-sheet__board .board-score{font-size:var(--fs-score-lg)}}
 @keyframes match-odds-fill{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.match-sheet__odds-bar i{animation:none}}

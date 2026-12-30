@@ -342,21 +342,9 @@
 .h2h-heat-key i{flex:1;max-width:12rem;height:.5rem;border-radius:var(--radius-pill)}
 
 
-/* Matches hero: title block on the left, scope pill + match total on the right. Overflow is open so the
-   scope list can drop below the hero's edge; the decorative circle is dropped for the same reason. */
-.matches-hero{z-index:20;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-4);overflow:visible}
-.matches-hero:before{border-radius:inherit}
-.matches-hero:after{display:none}
-.matches-hero-copy{min-width:0;flex:1 1 14rem}
-.matches-hero-meta{z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-3);flex:0 0 auto}
-.matches-hero-count{display:grid;justify-items:end;line-height:1.1}
-.matches-hero-count b{font-size:var(--fs-stat);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums}
-.matches-hero-count span{font-size:var(--fs-caption);opacity:.8}
-.scope-menu__trigger{display:inline-flex;align-items:center;gap:var(--sp-1-5);min-height:var(--control-sm);padding:0 var(--sp-3);border:0;border-radius:var(--radius-pill);background:color-mix(in srgb,white 16%,transparent);color:white;font-size:var(--fs-sm);font-weight:var(--fw-emphasis)}
+.scope-menu__trigger{display:inline-flex;align-items:center;gap:var(--sp-1-5);min-height:var(--control-sm);padding:0 var(--sp-3);border:1px solid var(--ds-border-strong);border-radius:var(--radius-pill);background:var(--ds-surface-primary);color:var(--ds-accent-action);font-size:var(--fs-sm);font-weight:var(--fw-emphasis)}
 .scope-menu__trigger i{width:.4rem;height:.4rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-20%) rotate(45deg)}
 .scope-menu__trigger i[data-open]{transform:translateY(20%) rotate(-135deg)}
-.matches-hero .scope-menu .ds-menu__list{right:0;left:auto;width:max-content;min-width:min(14rem,calc(100vw - 2 * var(--sp-4)));max-width:calc(100vw - 2 * var(--sp-4));color:var(--ds-text-primary);text-align:left}
-@media(max-width:599px){.matches-hero{align-items:flex-start}.matches-hero-meta{flex-direction:row-reverse;align-items:center;justify-content:space-between;width:100%}.matches-hero-count{justify-items:start}}
 /* The display switch lives in the grid's empty top-left corner, pinned like the headers. */
 .h2h-matrix-grid thead th.h2h-corner-cell{padding:var(--sp-1)}
 .h2h-corner{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1-5);width:100%;min-height:var(--control-sm);padding:0 var(--sp-2);border:0;border-radius:var(--radius-pill);background:var(--ds-canvas-muted);color:var(--ds-accent-action);font-size:var(--fs-caption);font-weight:var(--fw-emphasis);white-space:nowrap}
@@ -367,15 +355,6 @@
   background:color-mix(in srgb,var(--ds-surface-primary) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--ds-elevation-3)}
 .h2h-matrix-zoom:active{transform:scale(.95)}
 
-/* Matches hero photo: the club photo again, cropped on the lamps and the pack so it reads as a
-   different shot from the leaderboard. The left-heavy scrim keeps the title legible. */
-.matches-hero{background:
-    linear-gradient(90deg,color-mix(in srgb,var(--baize-deep) 96%,transparent) 0%,color-mix(in srgb,var(--baize-deep) 82%,transparent) 45%,color-mix(in srgb,var(--baize-deep) 30%,transparent) 100%),
-    linear-gradient(0deg,color-mix(in srgb,var(--baize-deep) 70%,transparent),transparent 60%),
-    url('/snooker-club-hero.webp') 88% 38%/cover no-repeat}
-/* The scope filter is a control, so it is a solid light pill rather than a ghost on the photo. */
-.scope-menu__trigger{background:var(--ds-surface-primary);color:var(--ds-accent-action);box-shadow:var(--ds-elevation-2);font-weight:var(--fw-emphasis)}
-.matches-hero{box-shadow:none}
 
 /* One quiet toolbar above the matrix: a view menu on the left (the same control the break board uses, so it
    never reads as a second tab bar) and a zoom stepper on the right. */

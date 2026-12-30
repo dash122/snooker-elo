@@ -12,7 +12,7 @@ import { msg } from "../../lib/i18n/translate";
 import { Menu } from "../components/ui/Menu";
 import { monthShortLabel,monthYearLabel } from "../../lib/i18n/format";
 import type { Translator } from "../../lib/i18n/translate";
-import { type Player,type Match,type AppState,games,suggestedHandicap,trailingStat,sortPlayers,matchMode,eloTrendSeries,recentDeltaDays,today,thirtyDaysAgo,isInPastThirtyDays,isInPastTenDays } from "./model";
+import { type Player,type Match,type AppState,games,suggestedHandicap,trailingStat,sortPlayers,matchMode,eloTrendSeries,playerTrendPoints,recentDeltaDays,today,thirtyDaysAgo,isInPastThirtyDays,isInPastTenDays } from "./model";
 import { shiftMonth } from "./Matches";
 import { HomeBanner } from "./HomeSummary";
 
@@ -178,6 +178,12 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
   // The member's own standing is always the club one, even while a squad's table is open below.
   const ownRank=ownPlayer?ranked.findIndex(player=>player.id===ownPlayer.id)+1:0;
   const ownMove=useMemo(()=>ownPlayerId?rankMovement(ranked,confirmed.filter(m=>isInPastTenDays(m.playedOn))).get(ownPlayerId)??0:0,[ownPlayerId,ranked,confirmed]);
+  // Starts from the rating carried into the window, so the line covers the same 30 days as the change beside it.
+  const ownTrend=useMemo(()=>{
+    if(!ownPlayer)return [];
+    const recent=playerTrendPoints(t,ownPlayer,data).filter(point=>point.date&&isInPastThirtyDays(point.date));
+    return recent.length?[recent[0].before,...recent.map(point=>point.elo)]:[];
+  },[t,ownPlayer,data]);
   const ranking=<>
     <section className={`home-view-panel ranking-panel${squad?" squad-scope":""}`} aria-labelledby="ranking-title">
       <h2 id="ranking-title" className="ds-sr-only">{t("目前排名")}</h2>
@@ -207,7 +213,7 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
         :<span className="elo"><b>{Math.round(p.rating)}</b><small className={swing>=0?"positive":"negative"}>{swing>=0?"+":""}{Math.round(swing)}</small><em className="elo-suggested">{suggested}</em></span>}</button>})}
 </>}</Surface>
     </section></>;
-  return <><HomeBanner own={ownPlayer&&ownRank>0?{player:ownPlayer,rank:ownRank,move:ownMove,swing:recentDeltaDays(ownPlayer,data,10)}:null} playerCount={ranked.length} monthCount={confirmed.filter(m=>m.playedOn.slice(0,7)===today.slice(0,7)).length} onOwn={onPlayer} onRecord={onRecord}/>
+  return <><HomeBanner own={ownPlayer&&ownRank>0?{player:ownPlayer,rank:ownRank,move:ownMove,swing:recentDeltaDays(ownPlayer,data,30),trend:ownTrend}:null} playerCount={ranked.length} monthCount={confirmed.filter(m=>m.playedOn.slice(0,7)===today.slice(0,7)).length} onOwn={onPlayer} onRecord={onRecord}/>
     {news}
     <TabList id={homeTabsId} as="nav" className="ds-toggle-control board-view-tabs" label={t("首頁內容")} value={homeView} onChange={showHomeView} items={[
       {value:"ranking",label:<span>{t("排行榜")}</span>},

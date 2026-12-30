@@ -142,8 +142,7 @@ export function Matches({squad,scopeMenu,data,canManageMatch,canManageCup,onEdit
     return order.map(key=>({key,matches:map.get(key)!}));
   },[matches,comparing]);
   const defaultSort=sortBy==="playedOn"&&sortDirection==="desc";
-  return <div className="matches-page"><section className="hero small matches-hero"><div className="matches-hero-copy"><p className="kicker">{t("完整可追溯")}</p><h1>{t("比賽記錄")}</h1><p>{t("查看比分、讓分與每場 ELO 變化。")}</p></div>
-      <div className="matches-hero-meta">{view!=="cup"&&scopeMenu}<div className="matches-hero-count"><b>{(view==="cup"?data.matches:squadMatches).filter(match=>match.status==="confirmed").length}</b><span>{t("比賽場數")}</span></div></div></section>
+  return <div className="matches-page"><section className="matches-head"><h1>{t("比賽記錄")}</h1><span>{t("{matches} 場", {matches: (view==="cup"?data.matches:squadMatches).filter(match=>match.status==="confirmed").length})}</span>{view!=="cup"&&scopeMenu}</section>
     <TabList id={matchTabsId} className="ds-toggle-control match-view-toggle" label={t("比賽資料檢視")} value={view} onChange={value=>setView(value as typeof view)} items={[
       {value:"history",label:t("賽事記錄")},
       {value:"calendar",label:t("日曆")},

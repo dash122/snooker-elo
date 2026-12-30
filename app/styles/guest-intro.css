@@ -4,18 +4,21 @@
     display:flex;
     align-items:center;
     gap:var(--sp-3);
-    padding:var(--sp-2-5) var(--sp-2) var(--sp-2-5) var(--sp-4);
-    margin-block:var(--sp-2) var(--sp-3);
+    padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);
+    margin-block:var(--sp-2);
     border:1px solid var(--ds-border-subtle);
     border-radius:var(--radius-lg);
     background:var(--ds-surface-primary);
     color:var(--ds-text-primary);
   }
-  .guest-intro-text{flex:1;min-width:0}
+  .guest-intro-text{flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:var(--sp-2)}
   .guest-intro-text b{display:block;font-size:var(--fs-sm)}
-  .guest-intro-text small{display:block;margin-top:var(--sp-1);color:var(--ds-text-secondary);font-size:var(--fs-caption);line-height:1.4}
+  .guest-intro-text small{color:var(--ds-text-secondary);font-size:var(--fs-caption);line-height:1.4}
   .guest-intro .guest-intro-tour{flex:none;min-height:var(--control-sm);padding-inline:var(--sp-3-5)}
   .guest-intro .guest-intro-close{flex:none;width:var(--control-sm);height:var(--control-sm);color:var(--ds-text-secondary)}
+
+  /* One line on a phone: the button already says what it does. */
+  @media(max-width:599px){.guest-intro-text small{display:none}}
 
   /* Collapsed state — a way back in, never a dead end. */
   .guest-intro-chip-row{display:flex;margin-block:var(--sp-2) var(--sp-3)}
