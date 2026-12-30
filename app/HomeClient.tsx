@@ -19,7 +19,7 @@ import { AppHeader } from "./components/shell/AppHeader";
 import { useT } from "./components/I18nProvider";
 import { DesktopNavigation,MobileBottomNav,type Destination } from "./components/shell/Navigation";
 import { addEntrant,buildBracket,canManageTournament,isTournamentHost,opponentIn,playerHonours,removeEntrant,reorderDraw,shuffleDraw,signupsClosed,swapPlayer,type BracketSlot,type Walkover } from "../lib/tournament";
-import { Button,IconButton,InlineNotice } from "./components/ui/Primitives";
+import { Button,IconButton,InlineNotice,SearchField } from "./components/ui/Primitives";
 import { Sheet,ConfirmDialog,OverlayBackdrop } from "./components/ui/Overlay";
 import { type Player,type MatchMode,type Match,type Tournament,type AppState,type StateLoadStatus,AUDIT_LOG_LIMIT,SAVE_CONFIRMATION_TIMEOUT_MS,fetchWithTimeout,mergeStatePayload,seed,games,frameRate,isParticipant,deletedPlayerPlaceholder,unselectedPlayerPlaceholder,teamLabel,teamRating,teamHandicap,recentDeltaDays,suggestedHandicap,highestBreak,calc,replay,upgradeState,today,readStateCache,writeStateCache,TABS,normaliseTab,tabFromLocation,pushTabHistory } from "./home/model";
 import { Leaderboard,HomeLoadingSkeleton } from "./home/Leaderboard";
@@ -1060,7 +1060,7 @@ export default function Home({user,initialData}:{user:{displayName:string;email:
                   <div className="tournament-cohosts-head"><div><span className="tournament-cohosts-eyebrow">{t("管理權限")}</span><h3 id="tournament-cohosts-title">{t("協辦主持人")}</h3></div><span className="tournament-cohosts-count">{t("{coHosts} 位", {coHosts: tournamentForm.coHosts.length})}</span></div>
                   <p className="tournament-cohosts-intro">{t("選擇可以協助編輯盃賽、調整籤表及管理名單的球員。")}</p>
                   {selectedPlayers.length>0&&<div className="tournament-cohosts-selected" aria-label={t("已選擇的協辦主持人")}>{selectedPlayers.map(player=><button type="button" className="tournament-cohost-chip" key={player.id} disabled={!canEditCoHosts} onClick={()=>setTournamentForm(current=>({...current,coHosts:current.coHosts.filter(id=>id!==player.id)}))}><PlayerBadge player={player}/><span>{player.name}</span><b aria-hidden="true">×</b></button>)}</div>}
-                  <label className="tournament-cohosts-search"><span aria-hidden="true">⌕</span><input type="search" value={coHostSearch} disabled={!canEditCoHosts} onChange={event=>setCoHostSearch(event.target.value)} placeholder={t("搜尋球員")} aria-label={t("搜尋協辦主持人")}/></label>
+                  <SearchField value={coHostSearch} disabled={!canEditCoHosts} onChange={event=>setCoHostSearch(event.target.value)} placeholder={t("搜尋球員")} label={t("搜尋協辦主持人")}/>
                   <div className="tournament-cohosts-results" aria-label={t("可選擇的協辦主持人")}>{candidates.length>0?candidates.map(player=>{const selected=tournamentForm.coHosts.includes(player.id);return <button type="button" className={`tournament-cohost-option${selected?" is-selected":""}`} key={player.id} disabled={!canEditCoHosts} onClick={()=>setTournamentForm(current=>({...current,coHosts:selected?current.coHosts.filter(id=>id!==player.id):[...new Set([...current.coHosts,player.id])]}))}><PlayerBadge player={player}/><span>{player.name}</span><b>{selected?t("已加入"):t("加入")}</b></button>}):<p className="tournament-cohosts-empty">{t("沒有符合的球員")}</p>}</div>
                   <small>{canEditCoHosts?t("協辦主持人可以編輯此盃賽、調整籤表及管理名單。"):t("只有盃賽主持人可以更改協辦主持人。")}</small>
                 </div>;

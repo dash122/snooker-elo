@@ -5,7 +5,7 @@
   min-height: var(--control-sm); padding: 0 var(--sp-2-5);
   border: 1px solid var(--ds-border-muted); border-radius: var(--radius-pill);
   background: var(--ds-surface-primary); color: var(--ds-text-primary);
-  font-size: var(--fs-caption); font-weight: 700; white-space: nowrap;
+  font-size: var(--fs-caption); font-weight: var(--fw-emphasis); white-space: nowrap;
   transition: background var(--ds-duration-standard) var(--ds-ease-standard);
 }
 .language-menu__trigger:hover { background: var(--ds-canvas-functional); }
@@ -26,7 +26,7 @@
   color: var(--ds-text-primary); font-size: var(--fs-sm); text-align: left;
 }
 .language-menu__list button:hover, .language-menu__list button:focus-visible { background: var(--ds-canvas-functional); }
-.language-menu__list button[aria-checked="true"] { font-weight: 800; color: var(--ds-accent-action); }
+.language-menu__list button[aria-checked="true"] { font-weight: var(--fw-emphasis); color: var(--ds-accent-action); }
 @media (max-width: 599px) {
   /* Room is tight in the app header: keep the globe and chevron, drop the name. */
   .language-menu--compact .language-menu__current { display: none; }

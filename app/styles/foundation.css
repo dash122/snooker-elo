@@ -2,6 +2,8 @@
 @layer base {
   html,body{width:100%;max-width:100%;overflow-x:clip}
   html,body{background:var(--ds-canvas-functional)}
+  /* Browsers draw these at 700; the app's emphasis step is 600 (see --fw-emphasis). */
+  b,strong,th,h3,h4,h5,h6{font-weight:var(--fw-emphasis)}h1,h2{font-weight:var(--fw-strong)}
   body{min-width:0}img,video,canvas,svg{max-width:100%}
   button,input,select,textarea{min-width:0;max-width:100%}
   /* `globals.css` normalises `button,input,select{font:inherit}` but omits textarea, so every

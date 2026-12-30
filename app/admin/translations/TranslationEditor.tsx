@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, EmptyState, InlineNotice } from "../../components/ui/Primitives";
+import { Button, EmptyState, InlineNotice, SearchField } from "../../components/ui/Primitives";
 
 export type TranslationRow = { key: string; source: string; original: string; value: string };
 
@@ -54,7 +54,7 @@ export default function TranslationEditor({ rows }: { rows: TranslationRow[] }) 
 
   return <div className="translation-editor">
     <div className="translation-filters">
-      <input type="search" className="translation-search" aria-label="搜尋" placeholder="搜尋中文或英文…" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
+      <SearchField className="translation-search" label="搜尋" placeholder="搜尋中文或英文…" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
       <label className="translation-toggle"><input type="checkbox" checked={editedOnly} onChange={event => { setEditedOnly(event.target.checked); setPage(0); }} />只顯示已修改</label>
     </div>
     <InlineNotice title={`${filtered.length} / ${rows.length}`}>每則翻譯獨立儲存。</InlineNotice>

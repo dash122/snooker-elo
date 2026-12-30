@@ -11,10 +11,12 @@
 .board-score .loser{color:var(--ds-text-muted-teal)}
 .board-score>i{width:.16em;height:.045em;border-radius:var(--radius-pill);background:currentColor;opacity:.45}
 
+.match-board .board-score{font-size:var(--fs-score)}
+
 /* --- Card ------------------------------------------------------------------ */
 .match{cursor:pointer}
 .match:active:not(:has(button:active)){transform:scale(.99)}
-.match>.match-board{padding:var(--sp-2) var(--sp-4) var(--sp-3);box-shadow:inset 0 0 0 1px var(--ds-inverse-border)}
+.match>.match-board{padding:var(--sp-2) var(--sp-4) var(--sp-2-5);box-shadow:inset 0 0 0 1px var(--ds-inverse-border)}
 .match .match-top{position:relative;justify-content:center;min-height:var(--sp-4-5);padding-inline:var(--control-sm)}
 .match .match-when{justify-content:center;line-height:1.4;color:var(--ds-text-on-brand);font-weight:500}
 .match .match-top .card-tool.details{position:absolute;inset-block-start:calc(var(--sp-2) * -1);inset-inline-end:calc(var(--sp-2) * -1);width:var(--control-sm);height:var(--control-sm);min-height:var(--control-sm);max-width:none;background:transparent;color:var(--ds-text-on-brand)}
@@ -27,9 +29,9 @@
 .board-name{display:grid;gap:var(--sp-1);min-width:0;min-height:var(--control-md);align-content:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start}
 .board-name.right{text-align:end}
 button.board-name{cursor:pointer}
-.board-name b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--fs-lead);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.board-name b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--fs-lead);font-weight:var(--fw-emphasis);line-height:1.25;overflow-wrap:anywhere}
 .board-name small{font-family:var(--font-display);font-size:var(--fs-body);font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
-.board-name.winner b{font-weight:900}
+.board-name.winner b{font-weight:var(--fw-emphasis)}
 :is(.board-name,.match-sheet__side):is(.loser,.drawn){color:var(--ds-text-on-brand-secondary)}
 .board-name.loser b{font-weight:500}
 .board-name small.positive{color:var(--ds-positive-soft)}
@@ -72,14 +74,14 @@ button.board-name{cursor:pointer}
 .match-sheet__side{display:grid;flex:0 1 9rem;justify-items:center;align-content:start;gap:var(--sp-2);min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center}
 button.match-sheet__side{cursor:pointer}
 b.match-sheet__side{display:block}
-.match-sheet__side .player-badge{display:grid;place-items:center;width:4.5rem;height:4.5rem;overflow:hidden;border-radius:50%;box-shadow:0 0 0 3px var(--ds-text-on-brand);color:var(--ds-text-on-brand);font-size:var(--fs-h3);font-style:normal;font-weight:700}
+.match-sheet__side .player-badge{display:grid;place-items:center;width:4.5rem;height:4.5rem;overflow:hidden;border-radius:50%;box-shadow:0 0 0 3px var(--ds-text-on-brand);color:var(--ds-text-on-brand);font-size:var(--fs-h3);font-style:normal;font-weight:var(--fw-strong)}
 .match-sheet__side .player-badge img{width:100%;height:100%;object-fit:cover}
-.match-sheet__side b,b.match-sheet__side{font-size:var(--fs-h3);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.match-sheet__side b,b.match-sheet__side{font-size:var(--fs-h3);font-weight:var(--fw-strong);line-height:1.25;overflow-wrap:anywhere}
 .match-sheet__side.winner .player-badge{box-shadow:0 0 0 4px var(--ball-yellow)}
 .match-sheet__side.loser .player-badge{box-shadow:0 0 0 2px var(--ds-inverse-border)}
 b.match-sheet__side.winner::before,.match-sheet__side.winner b::before{content:"♛ " / "";color:var(--ball-yellow)}
 .match-sheet__side.loser b,b.match-sheet__side.loser{font-weight:500}
-.match-sheet__tag{justify-self:center;padding:var(--sp-1) var(--sp-3);border-radius:var(--radius-pill);background:var(--ds-accent-primary);color:var(--ds-text-on-accent);font-size:var(--fs-caption);font-weight:700}
+.match-sheet__tag{justify-self:center;padding:var(--sp-1) var(--sp-3);border-radius:var(--radius-pill);background:var(--ds-accent-primary);color:var(--ds-text-on-accent);font-size:var(--fs-caption);font-weight:var(--fw-emphasis)}
 .match-sheet.is-cup .match-sheet__board{background:radial-gradient(circle at 52% -30%,rgba(238,222,181,.16),transparent 50%),linear-gradient(135deg,#202528 0%,#0d1012 46%,#171b1d 72%,#050607 100%);box-shadow:inset 0 -1px 0 rgba(225,211,174,.3)}
 .match-sheet.is-cup .match-sheet__meta{color:var(--ds-accent-soft)}
 
@@ -98,14 +100,14 @@ b.match-sheet__side.winner::before,.match-sheet__side.winner b::before{content:"
 .match-sheet__facts dd{grid-area:1/1;margin:0;font-family:var(--font-display);font-size:var(--fs-stat);font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
 .match-sheet__facts dd+dd{grid-area:1/3;text-align:end}
 .match-sheet__tile,.match-sheet__breaks{display:grid;gap:var(--sp-2);padding:var(--sp-4);border-radius:var(--radius-md);background:var(--ds-surface-secondary)}
-.match-sheet__tile b{font-size:var(--fs-body);font-weight:700}
+.match-sheet__tile b{font-size:var(--fs-body);font-weight:var(--fw-emphasis)}
 .match-sheet__tile small{color:var(--ds-text-secondary);font-size:var(--fs-caption)}
 .match-sheet__breaks-player{display:grid;gap:var(--sp-2)}
 .match-sheet__breaks-player+.match-sheet__breaks-player{padding-top:var(--sp-3);border-top:1px solid var(--ds-border-muted)}
 .match-sheet__breaks p{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);margin:0;font-size:var(--fs-sm)}
 .match-sheet__breaks p small{flex:none;color:var(--ds-text-secondary);font-size:var(--fs-caption)}
 .match-sheet__breaks ol{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:0;padding:0;list-style:none}
-.match-sheet__breaks li{display:grid;place-items:center;min-width:2.75rem;height:2.25rem;border:1px solid var(--ds-border-muted);border-radius:var(--radius-pill);font-size:var(--fs-sm);font-weight:700;font-variant-numeric:tabular-nums}
+.match-sheet__breaks li{display:grid;place-items:center;min-width:2.75rem;height:2.25rem;border:1px solid var(--ds-border-muted);border-radius:var(--radius-pill);font-size:var(--fs-sm);font-weight:var(--fw-emphasis);font-variant-numeric:tabular-nums}
 .match-sheet__breaks li:is(.top,.century){border-color:transparent;background:var(--ds-accent-primary);color:var(--ds-text-on-accent)}
 .match-sheet__breaks li.century{background:var(--ds-accent-pale)}
 .match-sheet__added,.match-sheet__note{margin-block:0;color:var(--ds-text-secondary);font-size:var(--fs-caption);text-align:center}
@@ -118,7 +120,16 @@ b.match-sheet__side.winner::before,.match-sheet__side.winner b::before{content:"
   .match-sheet .ds-dialog-close,.match-sheet__share{inset-block-start:calc(var(--sp-3) + var(--ds-safe-top))}
 }
 /* On a phone the names need the width more than the digits do; the gold box carries the result. */
-@media(max-width:599px){.board-line{gap:var(--sp-2)}.board-score{gap:var(--sp-1-5)}.match-board .board-score{font-size:var(--fs-score)}}
+@media(max-width:599px){.board-line{gap:var(--sp-2)}.board-score{gap:var(--sp-1-5)}}
 @media(max-width:380px){.match-sheet__board .board-score{font-size:var(--fs-score-lg)}}
+/* Card to page (app/motion.ts): one solid dark box changes shape. What was on it clears before what comes
+   next appears, so two scores are never on the board at once. */
+.ds-overlay[data-morphed],[data-morphed]>.match-sheet{animation:none}
+::view-transition-group(match-page){overflow:clip;border-radius:var(--radius-md);background:var(--ds-canvas-brand);animation-duration:var(--ds-duration-morph);animation-timing-function:var(--ds-ease-toggle)}
+::view-transition-old(match-page),::view-transition-new(match-page){width:100%;height:auto;mix-blend-mode:normal}
+::view-transition-old(match-page){animation:match-page-out 80ms linear both}
+::view-transition-new(match-page){animation:match-page-in var(--ds-duration-standard) 80ms ease-out both}
+@keyframes match-page-out{to{opacity:0}}
+@keyframes match-page-in{from{opacity:0}}
 @keyframes match-odds-fill{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.match-sheet__odds-bar i{animation:none}}

@@ -43,6 +43,7 @@ export function NavIcon({id,active}:{id:"leaderboard"|"matches"|"play"|"players"
 
 import { AVATAR_COLOURS, DEFAULT_AVATAR, avatarHex, avatarStyle } from "./avatar-colours";
 import { useT } from "./components/I18nProvider";
+import { prefersReducedMotion } from "./motion";
 import { msg } from "../lib/i18n/translate";
 export { AVATAR_COLOURS, DEFAULT_AVATAR, avatarHex, avatarStyle };
 
@@ -120,16 +121,16 @@ export function PlayerCombobox<P extends {id:string;name:string}>({players,value
  * The scoreline is the reason both the match list and head-to-head exist, so
  * both render it through here: same size, same winner treatment, no drift.
  */
-/** Counts 0 → value on mount; jumps straight to the value under reduced motion. */
-export function CountUp({value}:{value:number}){
-  const [shown,setShown]=useState(0);
+/** Rolls `from` → value; jumps straight to the value under reduced motion. */
+export function CountUp({value,from=0}:{value:number;from?:number}){
+  const [shown,setShown]=useState(from);
   useEffect(()=>{
-    if(value<=0||window.matchMedia("(prefers-reduced-motion: reduce)").matches){setShown(value);return}
-    const start=performance.now(),span=Math.min(1400,600+value*150);let raf=0;
-    const tick=(now:number)=>{const p=Math.min(1,(now-start)/span);setShown(Math.round(value*(1-(1-p)**3)));if(p<1)raf=requestAnimationFrame(tick)};
+    if(value===from||prefersReducedMotion()){setShown(value);return}
+    const start=performance.now(),span=Math.min(1400,600+Math.abs(value-from)*150);let raf=0;
+    const tick=(now:number)=>{const p=Math.min(1,Math.max(0,now-start)/span);setShown(Math.round(from+(value-from)*(1-(1-p)**3)));if(p<1)raf=requestAnimationFrame(tick)};
     raf=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(raf);
-  },[value]);
+  },[value,from]);
   return <>{shown}</>;
 }
 
@@ -362,4 +363,15 @@ export function PlayerForm({form,setForm,editing,canEditRating=false,onSave}:{fo
       <div className="colour-grid" role="radiogroup" aria-label={t("圖示顏色")}>{AVATAR_COLOURS.map(option=><button key={option.id} type="button" role="radio" aria-checked={(form.colour||DEFAULT_AVATAR)===option.id} aria-label={t(option.name)} title={t(option.name)} className={`colour-swatch${(form.colour||DEFAULT_AVATAR)===option.id?" active":""}`} style={{background:option.hex}} onClick={()=>update("colour",option.id)}/>)}</div>
     </div>
     <Button className="full" onClick={onSave}>{editing?t("儲存並重播"):t("新增球員")}</Button></>;
+}
+
+/** The last five results as small squares. Every list that shows recent form uses this one mark. */
+export function FormPips({ form }: { form: string[] }) {
+  const t = useT();
+  return <span className="form form-pips">{form.map((result, index) => <i className={result.toLowerCase()} key={index}><span className="ds-sr-only">{result === "W" ? t("勝") : result === "L" ? t("負") : t("和")}</span></i>)}</span>;
+}
+
+/** Ranks 1-3: the number on a gold, silver or bronze disc. */
+export function RankMedal({ rank }: { rank: number }) {
+  return <i className={`rank-medal rank-medal--${rank}`}>{rank}</i>;
 }

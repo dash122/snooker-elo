@@ -1,20 +1,21 @@
 import { useEffect,useId,useMemo,useRef,useState,type CSSProperties,type ReactNode } from "react";
-import { Empty,PlayerBadge,SortArrow,avatarHex,sortLabels,type SortKey } from "../UiBits";
+import { Empty,FormPips,PlayerBadge,RankMedal,SortArrow,avatarHex,sortLabels,type SortKey } from "../UiBits";
 import { SQUAD_SWING_DAYS,daysSinceLastMatch,isInactive,ratingSwing,squadForms,squadRecords } from "../../lib/squad-rivalry";
 import { SquadStatsPanel } from "../SquadStats";
 import { SquadIntro,defaultSquadId,type MySquad } from "../Squads";
 import { isEntertainmentMode } from "../../lib/entertainment-match";
 import { breakNudge,type BreakNudge } from "../../lib/break-nudge";
 import { useT } from "../components/I18nProvider";
-import { Skeleton,Surface } from "../components/ui/Primitives";
+import { SearchField,Skeleton,Surface } from "../components/ui/Primitives";
 import { TabList,TabPanel } from "../components/ui/Tabs";
 import { msg } from "../../lib/i18n/translate";
 import { Menu } from "../components/ui/Menu";
 import { monthShortLabel,monthYearLabel } from "../../lib/i18n/format";
 import type { Translator } from "../../lib/i18n/translate";
-import { type Player,type Match,type AppState,games,suggestedHandicap,trailingStat,sortPlayers,matchMode,eloTrendSeries,recentDeltaDays,today,thirtyDaysAgo,isInPastThirtyDays,isInPastTenDays } from "./model";
+import { type Player,type Match,type AppState,games,suggestedHandicap,trailingStat,sortPlayers,matchMode,eloTrendSeries,playerTrendPoints,recentDeltaDays,today,thirtyDaysAgo,isInPastThirtyDays,isInPastTenDays } from "./model";
 import { shiftMonth } from "./Matches";
 import { HomeBanner } from "./HomeSummary";
+import { RankSlide } from "./RankSlide";
 
 
 export type BreakRecord={player:Player;opponent:string;value:number;date:string;createdAt:string;key:string};
@@ -26,7 +27,7 @@ export type MonthlyBreak={month:string;record:BreakRecord|null;top:BreakRecord[]
 /** The ten-row break table every 最高單桿 view shares, padded with N/A so the layout never shifts. */
 export function BreakRankList({records}:{records:BreakRecord[]}){
   const t = useT();
-  return <ol className="break-ranking">{Array.from({length:10},(_,index)=>{const record=records[index];const medal=["gold","silver","bronze"][index];return <li key={record?.key??`empty-${index}`} className={`${record?"":"empty-rank"}${medal?` medal medal-${medal}`:""}`}><span className="break-position">{medal?<i className="medal-icon" aria-hidden="true">{["🥇","🥈","🥉"][index]}</i>:index+1}</span>{record?<><PlayerBadge player={record.player}/><b><span>{record.player.name}</span><small>{t("對 {opponent}", {opponent: record.opponent})}<span className="break-date-inline"> · {record.date}</span></small></b><time dateTime={record.date}>{record.date}</time><strong>{record.value>=100&&<em className="century-badge" title={t("破百單桿")}>{t("破百")}</em>}{record.value}</strong></>:<b>N/A</b>}</li>})}</ol>;
+  return <ol className="break-ranking">{Array.from({length:10},(_,index)=>{const record=records[index];const medal=["gold","silver","bronze"][index];return <li key={record?.key??`empty-${index}`} className={`${record?"":"empty-rank"}${medal?` medal medal-${medal}`:""}`}><span className="break-position">{medal?<RankMedal rank={index+1}/>:index+1}</span>{record?<><PlayerBadge player={record.player}/><b><span>{record.player.name}</span><small>{t("對 {opponent}", {opponent: record.opponent})}<span className="break-date-inline"> · {record.date}</span></small></b><time dateTime={record.date}>{record.date}</time><strong>{record.value>=100&&<em className="century-badge" title={t("破百單桿")}>{t("破百")}</em>}{record.value}</strong></>:<b>N/A</b>}</li>})}</ol>;
 }
 export function monthlyBreakRecords(records:BreakRecord[]):MonthlyBreak[]{
   const byMonth=new Map<string,BreakRecord[]>();
@@ -92,7 +93,6 @@ export function breakNudgeCopy(t: Translator, nudge:BreakNudge){
 export type BoardScope={squads:MySquad[];onSelect:(id:string|null)=>void;onMore:()=>void;onManage:()=>void;onCreate:()=>void;isAdmin:boolean};
 export const BREAK_VIEWS=[{value:"players",label:msg("球員最高")},{value:"overall",label:msg("歷史")},{value:"recent",label:msg("近30日")},{value:"monthly",label:msg("每月")}] as const;
 export type BreakView=typeof BREAK_VIEWS[number]["value"];
-export const SearchIcon=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>;
 export const ChevronDown=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>;
 export const GearIcon=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>;
 export const FilterIcon=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>;
@@ -179,11 +179,17 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
   // The member's own standing is always the club one, even while a squad's table is open below.
   const ownRank=ownPlayer?ranked.findIndex(player=>player.id===ownPlayer.id)+1:0;
   const ownMove=useMemo(()=>ownPlayerId?rankMovement(ranked,confirmed.filter(m=>isInPastTenDays(m.playedOn))).get(ownPlayerId)??0:0,[ownPlayerId,ranked,confirmed]);
+  // Starts from the rating carried into the window, so the line covers the same 30 days as the change beside it.
+  const ownTrend=useMemo(()=>{
+    if(!ownPlayer)return [];
+    const recent=playerTrendPoints(t,ownPlayer,data).filter(point=>point.date&&isInPastThirtyDays(point.date));
+    return recent.length?[recent[0].before,...recent.map(point=>point.elo)]:[];
+  },[t,ownPlayer,data]);
   const ranking=<>
     <section className={`home-view-panel ranking-panel${squad?" squad-scope":""}`} aria-labelledby="ranking-title">
       <h2 id="ranking-title" className="ds-sr-only">{t("目前排名")}</h2>
     <div className="board-toolbar">
-    <label className="board-search"><SearchIcon/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder={t("搜尋球員")} aria-label={t("搜尋球員")}/></label>
+    <SearchField className="board-search" label={t("搜尋球員")} value={query} onChange={event=>setQuery(event.target.value)} placeholder={t("搜尋球員")}/>
       {!defaultSort&&<div className="board-chips">
         <FilterChip label={<>{t("排序：{v}", {v: t(sortLabels[sort])})} {dir==="asc"?"↑":"↓"}</>} clearLabel={t("清除排序")} onClear={()=>{setSort("rank");setDir("asc")}}/>
       </div>}
@@ -198,19 +204,20 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
         const rec=squadRecordById?(squadRecordById.get(p.id)??{wins:0,draws:0,losses:0}):p,recordLabel=t("勝-和-負 {w}-{d}-{l}",{w:rec.wins,d:rec.draws,l:rec.losses});
         const idleText=idle?(rival.idleDays===null?t("未有賽事"):t("{days} 日未打", {days:rival.idleDays})):null;
         return <button className={`row ${rank===1?"top":""} ${rank<=3?`podium-${rank}`:""} ${provisional?"provisional":""} ${idle?"squad-inactive":""} ${p.id===ownPlayerId?"is-self":""}`} type="button" id={p.id===ownPlayerId?homeTabsId+"-self":undefined} data-self={p.id===ownPlayerId||undefined} key={p.id} onClick={()=>onPlayer(clubPlayerById.get(p.id)??p)} aria-label={[p.id===ownPlayerId?t("你"):null,t("{name}，排名 {rank}，ELO {v}，近{days}天ELO變化 {v2}{v3}，建議讓分 {suggested}{v4}", {name: p.name, rank, v: Math.round(p.rating), days: swingDays, v2: swing>=0?"+":"", v3: Math.round(swing), suggested, v4: provisional?t("，臨時評分"):""}),recordLabel,idleText].filter(Boolean).join("，")}>
-        <span className="rank">{rank<=3?<i className="medal-icon" aria-hidden="true">{["🥇","🥈","🥉"][rank-1]}</i>:rank}{(()=>{if(!movement.active)return null;const move=movement.map.get(p.id)??0;
+        <span className="rank">{rank<=3?<RankMedal rank={rank}/>:rank}{(()=>{if(!movement.active)return null;const move=movement.map.get(p.id)??0;
           // Only real movement earns a mark; a dash on every unchanged row is noise at 100+ players.
           return move===0?null
           :<em className={`move ${move>0?"up":"down"}`} aria-label={t("較 {days} 天前{v} {v2} 位", {days:swingDays, v: move>0?t("上升"):t("下跌"), v2: Math.abs(move)})}>{move>0?"▲":"▼"}{Math.abs(move)}</em>})()}</span><span className="person"><PlayerBadge player={p}/><b><span className="player-name">{p.name}</span>{p.id===ownPlayerId&&<em className="board-self-label">{t("你")}</em>}{provisional&&<small>{t("臨時")}</small>}<span className="player-record" title={recordLabel}><span className="pr-w">{rec.wins}W</span><span className="pr-d">{rec.draws}D</span><span className="pr-l">{rec.losses}L</span></span>{idleText&&<span className="squad-rival" aria-hidden="true"><em className="squad-idle">{idleText}</em></span>}</b></span>
-        <span className="form">{p.form.map((x,j)=><i className={x.toLowerCase()} key={j}><span className="ds-sr-only">{x==="W"?t("勝"):x==="L"?t("負"):t("和")}</span></i>)}</span>
+        <FormPips form={p.form}/>
         <span>{t("{played} 場", {played})}<small>{t("{rate}% 勝率", {rate})}</small></span><span className="dual-rating"><b>{suggested}</b></span>
         {trailing?<span className="elo"><b className={trailing.cls}>{trailing.big}</b><small>{trailing.sub}</small></span>
         :<span className="elo"><b>{Math.round(p.rating)}</b><small className={swing>=0?"positive":"negative"}>{swing>=0?"+":""}{Math.round(swing)}</small><em className="elo-suggested">{suggested}</em></span>}</button>})}
+      {defaultSort&&!needle&&<RankSlide board={squad?.id??"club"} order={shown.map(p=>p.id)}/>}
 </>}</Surface>
     </section></>;
-  return <><HomeBanner own={ownPlayer&&ownRank>0?{player:ownPlayer,rank:ownRank,move:ownMove,swing:recentDeltaDays(ownPlayer,data,10)}:null} playerCount={ranked.length} monthCount={confirmed.filter(m=>m.playedOn.slice(0,7)===today.slice(0,7)).length} onOwn={onPlayer} onRecord={onRecord}/>
+  return <><HomeBanner own={ownPlayer&&ownRank>0?{player:ownPlayer,rank:ownRank,move:ownMove,swing:recentDeltaDays(ownPlayer,data,30),trend:ownTrend}:null} playerCount={ranked.length} monthCount={confirmed.filter(m=>m.playedOn.slice(0,7)===today.slice(0,7)).length} onOwn={onPlayer} onRecord={onRecord}/>
     {news}
-    <TabList id={homeTabsId} as="nav" className="page-tabs home-view-nav board-view-tabs" label={t("首頁內容")} value={homeView} onChange={showHomeView} items={[
+    <TabList id={homeTabsId} as="nav" className="ds-toggle-control board-view-tabs" label={t("首頁內容")} value={homeView} onChange={showHomeView} items={[
       {value:"ranking",label:<span>{t("排行榜")}</span>},
       {value:"season",label:<span>{t("賽季")}</span>},
       {value:"breaks",label:<span>{t("最高單桿")}</span>},

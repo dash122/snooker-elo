@@ -10,7 +10,7 @@
   .play-banner--next { display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--ds-inverse-border); font: inherit; text-align: start; cursor: pointer; }
   .play-banner--next:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
   .play-banner-text { display: grid; flex: 1; gap: 2px; min-width: 0; color: var(--ds-text-on-brand); font-variant-numeric: tabular-nums; }
-  .play-banner-text small { font-size: var(--fs-caption); font-weight: 750; color: var(--ds-accent-pale); }
+  .play-banner-text small { font-size: var(--fs-caption); font-weight: var(--fw-emphasis); color: var(--ds-accent-pale); }
   .play-banner-text b { font-family: var(--font-display); font-size: var(--fs-h3); line-height: 1.2; }
   .play-banner-text > span { font-size: var(--fs-sm); color: var(--ds-text-on-brand-secondary); overflow-wrap: anywhere; }
   .play-banner .play-icon { color: var(--ds-text-on-brand-secondary); }
@@ -20,7 +20,7 @@
   /* Player badges. Each ring takes the colour of the surface behind it, so overlaps stay crisp. */
   .play-avatars { display: inline-flex; flex: none; padding-inline-start: var(--sp-1); --avatar-ring: var(--ds-surface-raised); }
   .play-avatars > span { display: block; margin-inline-start: calc(-1 * var(--sp-1)); }
-  .play-avatars i { box-sizing: border-box; display: grid; place-items: center; overflow: hidden; width: 2.125rem; height: 2.125rem; border-radius: 50%; color: var(--ds-text-on-brand); font-size: var(--fs-label); font-style: normal; font-weight: 800; line-height: 1; }
+  .play-avatars i { box-sizing: border-box; display: grid; place-items: center; overflow: hidden; width: 2.125rem; height: 2.125rem; border-radius: 50%; color: var(--ds-text-on-brand); font-size: var(--fs-label); font-style: normal; font-weight: var(--fw-emphasis); line-height: 1; }
   .play-avatars i { border: 2px solid var(--avatar-ring); }
   .play-avatars img { width: 100%; height: 100%; object-fit: cover; }
   .play-avatars .tentative i { opacity: .5; }
@@ -50,7 +50,7 @@
   .play-day small { font-size: var(--fs-label); color: var(--ds-text-secondary); white-space: nowrap; }
   .play-day b { font-size: var(--fs-lead); line-height: 1.1; }
   /* Always takes its line, so days with and without games keep the same rhythm. */
-  .play-day i { display: grid; place-items: center; min-width: 1.25rem; height: 1.125rem; border-radius: var(--radius-pill); font-style: normal; font-size: var(--fs-label); font-weight: 800; line-height: 1; }
+  .play-day i { display: grid; place-items: center; min-width: 1.25rem; height: 1.125rem; border-radius: var(--radius-pill); font-style: normal; font-size: var(--fs-label); font-weight: var(--fw-emphasis); line-height: 1; }
   .play-day i.count { background: var(--ds-accent-pale); color: var(--ds-accent-text); }
   .play-day i.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ds-accent-primary); }
   .play-day:hover { border-color: var(--ds-accent-action); }
@@ -72,7 +72,7 @@
   .play-queue:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
   .play-queue-list > li + li { border-top: 1px solid var(--ds-border-subtle); }
   .play-queue-body { display: grid; flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
-  .play-queue-body small { font-size: var(--fs-caption); font-weight: 750; color: var(--ds-accent-action); }
+  .play-queue-body small { font-size: var(--fs-caption); font-weight: var(--fw-emphasis); color: var(--ds-accent-action); }
   .play-queue-body b { font-size: var(--fs-body); overflow-wrap: anywhere; }
   .play-queue-body > span { font-size: var(--fs-sm); color: var(--ds-text-secondary); }
 
@@ -80,7 +80,7 @@
   .play-card:hover { box-shadow: var(--ds-elevation-3); }
   .play-meta, .play-hint, .play-muted { font-size: var(--fs-caption); color: var(--ds-text-secondary); }
   .play-card-body { display: grid; gap: var(--sp-1); min-width: 0; flex: 1; align-content: center; }
-  .play-card-title { font-size: var(--fs-lead); font-weight: 800; overflow-wrap: anywhere; }
+  .play-card-title { font-size: var(--fs-lead); font-weight: var(--fw-emphasis); overflow-wrap: anywhere; }
   .play-card-title small { font-size: var(--fs-caption); color: var(--ds-text-secondary); font-weight: 600; }
   .play-card-people { font-size: var(--fs-sm); color: var(--ds-text-secondary); overflow-wrap: anywhere; }
   .play-card-meta, .play-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1-5); }
@@ -96,12 +96,12 @@
   .play-session-time b { font-family: var(--font-display); font-size: var(--fs-h3); line-height: 1.2; color: var(--ds-accent-action); }
   .play-session-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
   .play-session-place small { font-size: var(--fs-caption); color: var(--ds-text-secondary); }
-  .play-session-venue { font-size: var(--fs-lead); font-weight: 800; overflow-wrap: anywhere; }
+  .play-session-venue { font-size: var(--fs-lead); font-weight: var(--fw-emphasis); overflow-wrap: anywhere; }
   .play-session-roster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
   .play-session-names { display: grid; flex: 1 1 9rem; gap: 2px; min-width: 0; }
   .play-session-rating { font-size: var(--fs-caption); color: var(--ds-text-secondary); font-variant-numeric: tabular-nums; }
   .play-session-footer { margin-top: auto; padding-top: var(--sp-2-5); border-top: 1px solid var(--ds-border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--ds-text-secondary); }
-  .play-session-open { display: inline-flex; align-items: center; gap: var(--sp-1); font-weight: 750; color: var(--ds-accent-action); }
+  .play-session-open { display: inline-flex; align-items: center; gap: var(--sp-1); font-weight: var(--fw-emphasis); color: var(--ds-accent-action); }
   .play-session-open svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .play-session-block { font-size: var(--fs-caption); color: var(--ds-warning-wash-text); }
   .play-looking, .play-pool { align-items: center; }
@@ -157,10 +157,10 @@
   .play-share, .play-manage { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
   .play-share > * { flex: 1 1 8rem; text-decoration: none; }
   .play-manage { justify-content: center; padding-top: var(--sp-3); border-top: 1px solid var(--ds-border-subtle); }
-  .play-label { display: block; margin-bottom: var(--sp-2); font-size: var(--fs-sm); font-weight: 750; color: var(--ds-text-secondary); }
+  .play-label { display: block; margin-bottom: var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-emphasis); color: var(--ds-text-secondary); }
   .play-times { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
   .play-add { border-style: dashed; }
-  .play-link { all: unset; cursor: pointer; font-size: var(--fs-sm); font-weight: 750; color: var(--ds-accent-action); text-decoration: underline; min-height: var(--control-sm); display: inline-flex; align-items: center; }
+  .play-link { all: unset; cursor: pointer; font-size: var(--fs-sm); font-weight: var(--fw-emphasis); color: var(--ds-accent-action); text-decoration: underline; min-height: var(--control-sm); display: inline-flex; align-items: center; }
   .play-link:focus-visible { outline: 2px solid var(--ds-accent-primary); outline-offset: 2px; }
   .play-note { font-size: var(--fs-sm); font-style: italic; }
   .play-chip-button { cursor: pointer; border: 0; font: inherit; min-height: var(--control-sm); }
@@ -174,7 +174,7 @@
 
   .play-people { list-style: none; padding: 0; display: grid; gap: var(--sp-1); }
   .play-people li { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--control-md); font-size: var(--fs-sm); }
-  .play-person { display: grid; flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .play-person { display: grid; flex: 1; min-width: 0; font-weight: var(--fw-emphasis); overflow-wrap: anywhere; }
   .play-people small { color: var(--ds-text-secondary); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
   .play-played { display: grid; gap: var(--sp-2); padding: var(--sp-3); border: 1px dashed var(--ds-border-subtle); border-radius: var(--ds-radius-control); }
 
@@ -203,7 +203,7 @@
   .play-stepper > div { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
   .play-stepper button { min-width: var(--control-md); min-height: var(--control-md); border: 1px solid var(--ds-border-subtle); border-radius: var(--ds-radius-control); background: var(--ds-surface-primary); color: var(--ds-text-primary); font-size: var(--fs-lead); cursor: pointer; }
   .play-stepper button:disabled { opacity: .4; cursor: not-allowed; }
-  .play-stepper output { font-size: var(--fs-stat); font-weight: 800; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
+  .play-stepper output { font-size: var(--fs-stat); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
   .play-handicap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
   .play-up { color: var(--ds-success); }
   .play-down { color: var(--ds-accent-action); }

@@ -1,24 +1,28 @@
-/* The home header: one headline over the club room, and the member's own standing in a single line. */
-.home-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--sp-3) var(--sp-4);padding:var(--sp-5);border-radius:var(--radius-lg);color:var(--ds-text-on-brand);
-  background:linear-gradient(90deg,var(--ds-canvas-brand-deep) 30%,transparent 160%),url('/snooker-club-hero.webp') 68% 52%/cover no-repeat;box-shadow:var(--ds-elevation-4)}
-.home-banner h1{margin:0;color:inherit;font-size:var(--fs-h2);font-weight:800;line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
+/* The home header, kept to one short band so the table below starts high on a phone: a member's own
+   standing, or the headline and the club's size for a visitor. */
+.home-banner{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);padding:var(--sp-3) var(--sp-4);border-radius:var(--radius-lg);color:var(--ds-text-on-brand);
+  background:linear-gradient(90deg,var(--ds-canvas-brand-deep) 30%,transparent 160%),url('/snooker-club-hero.webp') 68% 52%/cover no-repeat}
+.home-banner h1{margin:0;color:inherit;font-size:var(--fs-h3);font-weight:var(--fw-strong);line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
 .home-banner h1 span{color:var(--gold-on-dark)}
 .home-banner h1 span:lang(en){margin-inline-start:.25em}
-.home-banner>:is(.own-rank,.home-banner__club){grid-column:1/-1}
 .home-banner__club{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);margin:0;color:var(--ds-text-on-brand-secondary);font-size:var(--fs-sm)}
 .home-banner__club b{color:var(--ds-text-on-brand);font-variant-numeric:tabular-nums}
-.home-banner .home-banner__record{background:var(--ds-accent-primary);color:var(--ds-text-on-accent)}
+.home-banner .home-banner__record{margin-inline-start:auto;background:var(--ds-accent-primary);color:var(--ds-text-on-accent)}
 
-.own-rank{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--control-lg);padding:var(--sp-1-5) var(--sp-3);border:1px solid var(--ds-inverse-border);border-radius:var(--radius-md);background:color-mix(in srgb,var(--ds-canvas-brand) 82%,transparent);color:inherit;font:inherit;text-align:start;cursor:pointer;transition:background var(--ds-duration-standard) var(--ds-ease-standard)}
-.own-rank:hover{background:var(--ds-canvas-brand)}
-.own-rank:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
-.own-rank>svg{flex:none;width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-:is(.own-rank__place,.own-rank__elo){display:flex;align-items:baseline;gap:var(--sp-1-5);white-space:nowrap}
-.own-rank__place b{font-size:var(--fs-lead);font-weight:800}
-.own-rank__elo{margin-inline-start:auto}
-.own-rank__elo b{font-family:var(--font-display);font-size:var(--fs-h2);line-height:1;font-variant-numeric:tabular-nums}
-.own-rank__elo small{color:var(--ds-text-on-brand-secondary);font-size:var(--fs-label)}
-.own-rank em{font-family:var(--font-display);font-size:var(--fs-body);font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+/* Rank over the 30-day change on the left, the line in the middle, the rating large on the right. */
+.home-banner.is-own{flex-wrap:nowrap}
+.own-rank{display:grid;grid-template:"badge place trend elo" auto "badge change trend elo" auto/auto auto minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-3);flex:1;min-width:0;min-height:var(--control-lg);padding:0;border:0;border-radius:var(--radius-sm);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.own-rank:focus-visible{outline:2px solid var(--ds-focus);outline-offset:4px}
+.own-rank>.player-badge{grid-area:badge}
+.own-rank__place{grid-area:place;display:flex;align-items:baseline;gap:var(--sp-1-5);white-space:nowrap}
+.own-rank__place b{font-size:var(--fs-lead);font-weight:var(--fw-emphasis);line-height:1.3}
+.own-rank__change{grid-area:change;color:var(--ds-text-on-brand-secondary);font-size:var(--fs-caption);font-weight:var(--fw-secondary);line-height:1.3;white-space:nowrap}
+.own-rank__trend{grid-area:trend;justify-self:end;width:min(100%,12rem);height:1.75rem;fill:none;stroke:var(--gold-on-dark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.own-rank__trend polyline{vector-effect:non-scaling-stroke}
+.own-rank__elo{grid-area:elo;display:grid;justify-items:end;white-space:nowrap}
+.own-rank__elo b{font-family:var(--font-display);font-size:var(--fs-display);font-weight:var(--fw-strong);line-height:1;font-variant-numeric:tabular-nums}
+.own-rank__elo small{color:var(--ds-text-on-brand-secondary);font-size:var(--fs-label);line-height:1.2}
+.own-rank em{font-family:var(--font-display);font-size:var(--fs-sm);font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
 .own-rank em.positive{color:var(--ds-positive-soft)}
 .own-rank em.negative{color:var(--match-negative-on-dark)}
 .home-banner+.club-news{margin-top:var(--sp-3)}
@@ -29,8 +33,6 @@
 .squad-view-tabs>button{flex:1 1 0;min-height:var(--control-sm)}
 
 @media(max-width:820px){
-  .home-banner{padding:var(--sp-4)}
   /* Phones record from the bottom bar's ＋. */
   .home-banner__record{display:none}
-  .home-banner h1{grid-column:1/-1}
 }

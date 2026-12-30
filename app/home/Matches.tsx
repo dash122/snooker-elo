@@ -10,7 +10,7 @@ import CupShareButtons from "../CupShareButtons";
 import { type StoryPerson } from "../../lib/story-card";
 import { useT } from "../components/I18nProvider";
 import { buildBracket,cupMatches,currentRoundLabel,formatTournamentDateTime,opponentIn,playerEliminated,playerSlot,rosterOrder,roundLabel,signupsClosed,type Bracket,type BracketSlot } from "../../lib/tournament";
-import { Button,ChipGroup,IconButton,InlineNotice,SectionLabel,SlidingToggleGroup,Surface } from "../components/ui/Primitives";
+import { Button,ChipGroup,IconButton,InlineNotice,SearchField,SectionLabel,SlidingToggleGroup,Surface } from "../components/ui/Primitives";
 import { TabList,TabPanel } from "../components/ui/Tabs";
 import { ConfirmDialog } from "../components/ui/Overlay";
 import { msg } from "../../lib/i18n/translate";
@@ -18,7 +18,7 @@ import { Menu } from "../components/ui/Menu";
 import { monthYearLabel } from "../../lib/i18n/format";
 import type { Translator } from "../../lib/i18n/translate";
 import { type Player,type MatchMode,type Match,type Tournament,type AppState,suggestedHandicap,matchMode,isParticipant,teamLabel,today } from "./model";
-import { SearchIcon,FilterIcon,fadeHex,monthGroupLabel,HeadToHeadMatrix } from "./Leaderboard";
+import { FilterIcon,fadeHex,monthGroupLabel,HeadToHeadMatrix } from "./Leaderboard";
 import { MatchCard } from "./MatchCard";
 import StandingsTable from "../recap/StandingsTable";
 import { nightSummary } from "../../lib/club-night";
@@ -142,8 +142,7 @@ export function Matches({squad,scopeMenu,data,canManageMatch,canManageCup,onEdit
     return order.map(key=>({key,matches:map.get(key)!}));
   },[matches,comparing]);
   const defaultSort=sortBy==="playedOn"&&sortDirection==="desc";
-  return <div className="matches-page"><section className="hero small matches-hero"><div className="matches-hero-copy"><p className="kicker">{t("完整可追溯")}</p><h1>{t("比賽記錄")}</h1><p>{t("查看比分、讓分與每場 ELO 變化。")}</p></div>
-      <div className="matches-hero-meta">{view!=="cup"&&scopeMenu}<div className="matches-hero-count"><b>{(view==="cup"?data.matches:squadMatches).filter(match=>match.status==="confirmed").length}</b><span>{t("比賽場數")}</span></div></div></section>
+  return <div className="matches-page"><section className="matches-head"><h1>{t("比賽記錄")}</h1><span>{t("{matches} 場", {matches: (view==="cup"?data.matches:squadMatches).filter(match=>match.status==="confirmed").length})}</span>{view!=="cup"&&scopeMenu}</section>
     <TabList id={matchTabsId} className="ds-toggle-control match-view-toggle" label={t("比賽資料檢視")} value={view} onChange={value=>setView(value as typeof view)} items={[
       {value:"history",label:t("賽事記錄")},
       {value:"calendar",label:t("日曆")},
@@ -154,13 +153,12 @@ export function Matches({squad,scopeMenu,data,canManageMatch,canManageCup,onEdit
     <TabPanel id={matchTabsId} value={view} active>
     {view==="matrix"?<HeadToHeadMatrix squad={squad} data={data} ownPlayerId={ownPlayerId} onOpenPair={(first,second)=>{setPair({a:first,b:second});setModeFilter("all");setView("history")}}/> : view==="calendar"?<CalendarView data={scopedData} canManageMatch={canManageMatch} onPlayer={onPlayer} onEdit={onEdit} onVoid={onVoid} onShare={onShare}/> : view==="cup" ? <CupBracketView data={data} selectedTournament={selectedTournament} setSelectedTournament={setSelectedTournament} canManageMatch={canManageMatch} canManageCup={canManageCup} onEdit={onEdit} onPlayer={onPlayer} onVoid={onVoid} onShare={onShare} isAdmin={isAdmin} onCreateTournament={onCreateTournament} onEditTournament={onEditTournament} onDeleteTournament={onDeleteTournament} ownPlayerId={ownPlayerId} onSignUpTournament={onSignUpTournament} onSetArrivalTime={onSetArrivalTime} onRecordSlot={onRecordSlot} onArrange={onArrange} onWalkover={onWalkover} onEditRoster={onEditRoster} onShuffleRoster={onShuffleRoster} onReorderRoster={onReorderRoster} onRefresh={onRefresh}/> : <>
     <section className="match-filters" aria-label={t("篩選及排序比賽記錄")}>
-      <div className="match-search">
-        <SearchIcon/>
+      <SearchField className="match-search">
         {a&&<span className="match-player-chip">{a.name}<IconButton label={t("取消選擇 {name}", {name: a.name})} onClick={()=>setFocus("")}>×</IconButton></span>}
         {opponent&&<span className="match-player-chip compare">{opponent.name}<IconButton label={t("取消比較 {name}", {name: opponent.name})} onClick={()=>setOpponent("")}>×</IconButton></span>}
         {!focusPlayer&&<PlayerCombobox players={roster} value="" onChange={setFocus} placeholder={t("搜尋球員")} ariaLabel={t("球員")}/>}
         {focusPlayer&&!opponent&&<PlayerCombobox players={roster.filter(p=>p.id!==focusPlayer)} value="" onChange={setOpponent} placeholder={t("＋ 比較球員")} ariaLabel={t("選擇比較球員")}/>}
-      </div>
+      </SearchField>
       <div className="match-filter-row">
         <ChipGroup label={t("比賽類型")} value={modeFilter} onChange={value=>setModeFilter(value as "all"|MatchMode)} items={[{value:"all",label:t("全部")},{value:"1v1",label:"1v1"},{value:"2v2",label:"2v2"},{value:"cup",label:t("盃賽")}]}/>
         <Menu className="board-filter" label={t("排序")} triggerClassName={`ds-button ds-button--secondary board-filter__trigger${defaultSort?"":" is-active"}`} trigger={()=><><FilterIcon/><span>{t("排序")}</span></>}

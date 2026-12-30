@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { PlayerBadge } from "./UiBits";
 import { Sheet } from "./components/ui/Overlay";
+import { SearchField } from "./components/ui/Primitives";
 import { useT } from "./components/I18nProvider";
 
 type PickerPlayer = { id: string; name: string; short?: string | null; colour?: string | null; avatar?: string | null; rating: number };
@@ -69,7 +70,7 @@ export function PlayerPicker<P extends PickerPlayer>({ players, value, onChange,
     {renderTrigger(selected, startOpen)}
     <Sheet open={open} title={placeholder} onClose={() => setOpen(false)} className="player-picker">
       <div className="player-picker__head">
-        <input type="search" role="searchbox" aria-label={ariaLabel} placeholder={t("搜尋姓名或縮寫")} autoComplete="off" autoFocus={typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches}
+        <SearchField role="searchbox" label={ariaLabel} placeholder={t("搜尋姓名或縮寫")} autoFocus={typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches}
           value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && matches.length === 1) { pick(matches[0].id); event.preventDefault(); } }} />
         {squads.length > 0 && <div className="player-picker__squads" role="group" aria-label={t("選擇球隊")}>
           <button type="button" className={!squad ? "active" : ""} aria-pressed={!squad} onClick={() => onSquadChange(null)}>{t("全部")}</button>

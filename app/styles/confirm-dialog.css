@@ -16,7 +16,7 @@
     border-radius: var(--radius-lg); box-shadow: var(--ds-elevation-6);
     animation: confirm-dialog-rise .18s ease-out;
   }
-  .confirm-dialog small { font-size: var(--fs-label); color: var(--ds-text-secondary); letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
+  .confirm-dialog small { font-size: var(--fs-label); color: var(--ds-text-secondary); letter-spacing: .08em; text-transform: uppercase; font-weight: var(--fw-emphasis); }
   .confirm-dialog h2 { font-size: var(--fs-lead); margin: var(--sp-2) 0 var(--sp-2-5); font-variant-numeric: tabular-nums; }
   .confirm-dialog p { font-size: var(--fs-caption); color: var(--ds-text-secondary); margin: 0 0 var(--sp-4-5); line-height: 1.55; }
   /* The button row wraps, so a three-action dialog stays usable once the labels stop fitting on one line. */

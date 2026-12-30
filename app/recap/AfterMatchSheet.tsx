@@ -2,7 +2,7 @@
 import { useEffect, useMemo } from "react";
 import { Sheet } from "../components/ui/Overlay";
 import { Button, Chip, StatTile } from "../components/ui/Primitives";
-import { PlayerBadge } from "../UiBits";
+import { CountUp, PlayerBadge } from "../UiBits";
 import { useT } from "../components/I18nProvider";
 import { trackEvent } from "../../lib/analytics-events";
 import { afterMatch, type Feat, type Hook } from "../../lib/after-match";
@@ -52,8 +52,8 @@ export default function AfterMatchSheet({ matchId, playerId, players, matches, s
       <span><PlayerBadge player={them ?? {}} /><small>{opponent}</small></span>
     </div>
     <div className="after-match__rating">
-      <StatTile label="ELO" value={<>{Math.round(side.after)} <em className={side.delta >= 0 ? "is-up" : "is-down"}>{signed(side.delta) || "0"}</em></>} />
-      <StatTile label={t("排名")} value={<>#{rankAfter} {climbed !== 0 && <em className={climbed > 0 ? "is-up" : "is-down"}><span aria-hidden="true">{climbed > 0 ? "▲" : "▼"}{Math.abs(climbed)}</span><span className="ds-sr-only">{climbed > 0 ? t("上升 {n} 位", { n: climbed }) : t("下跌 {n} 位", { n: -climbed })}</span></em>}</>} />
+      <StatTile label="ELO" value={<><CountUp from={Math.round(side.before)} value={Math.round(side.after)} /> <em className={side.delta >= 0 ? "is-up" : "is-down"}>{signed(side.delta) || "0"}</em></>} />
+      <StatTile label={t("排名")} value={<>#<CountUp from={rankBefore} value={rankAfter} /> {climbed !== 0 && <em className={climbed > 0 ? "is-up" : "is-down"}><span aria-hidden="true">{climbed > 0 ? "▲" : "▼"}{Math.abs(climbed)}</span><span className="ds-sr-only">{climbed > 0 ? t("上升 {n} 位", { n: climbed }) : t("下跌 {n} 位", { n: -climbed })}</span></em>}</>} />
       <StatTile label={t("對賽 勝-和-負")} value={`${headToHead.wins}-${headToHead.draws}-${headToHead.losses}`} />
     </div>
     {feats.length > 0 && <div className="after-match__feats">{feats.map(feat => <Chip key={feat.kind} tone="accent">{featText(t, feat)}</Chip>)}</div>}

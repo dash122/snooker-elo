@@ -11,6 +11,6 @@
 .version-release-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .version-release-head h2 { margin: 0; font-size: var(--fs-h3); line-height: 1.25; }
 .version-release-head time { margin-inline-start: auto; color: var(--ds-text-secondary); font-size: var(--fs-label); }
-.version-current { padding: var(--sp-1) var(--sp-2-5); border-radius: var(--radius-pill); background: var(--ds-accent-soft); color: var(--ds-text-primary); font-size: var(--fs-label); font-weight: 700; }
+.version-current { padding: var(--sp-1) var(--sp-2-5); border-radius: var(--radius-pill); background: var(--ds-accent-soft); color: var(--ds-text-primary); font-size: var(--fs-label); font-weight: var(--fw-emphasis); }
 .version-release ul { margin: var(--sp-3) 0 0; padding-inline-start: var(--sp-4); }
 .version-release li + li { margin-top: var(--sp-1-5); }

@@ -1,7 +1,7 @@
 import { useEffect,useState } from "react";
-import { Empty,PlayerBadge,sortLabels,type SortKey } from "../UiBits";
+import { Empty,FormPips,PlayerBadge,RankMedal,sortLabels,type SortKey } from "../UiBits";
 import { useT } from "../components/I18nProvider";
-import { Button,IconButton,Surface } from "../components/ui/Primitives";
+import { Button,ChipGroup,IconButton,SearchField,Surface } from "../components/ui/Primitives";
 import { INTL_LOCALE } from "../../lib/i18n/locales";
 import { type Player,type AppState,games,suggestedHandicap,winRate,frameRate,sortPlayers,recentDelta,recentDeltaDays,highestBreak,handicapVerdict } from "./model";
 
@@ -45,7 +45,7 @@ export function Players({data,ownPlayerId,managementMode=false,canAdd,canManageP
     hot:data.players.filter(tests.hot).length,
   };
   const activeChip:PlayersChip=chip==="near"&&!me?"all":chip;
-  const chipDefs:[PlayersChip,string][]=[["all",t("全部")],["near",t("水平相約")],["hot",t("狀態 🔥")]];
+  const chipDefs:[PlayersChip,string][]=[["all",t("全部")],["near",t("水平相約")],["hot",t("近期上升")]];
 
   const q=query.trim().toLowerCase();
   const filtered=(activeChip==="hot"
@@ -58,10 +58,9 @@ export function Players({data,ownPlayerId,managementMode=false,canAdd,canManageP
   const empty=filtered.length===0;
 
   return <div className="players-view">
-    <div className={`players-self-panel${me?"":" is-guest"}`}>
+    {me&&<div className="players-self-panel">
       <div className="players-self-top"><span>{t("球員 · {players} 位", {players: data.players.length})}</span></div>
-      {me&&<>
-        <div className="players-self-main">
+      <div className="players-self-main">
           <b className="players-self-rank"><small>#</small>{myRank}</b>
           <div className="players-self-id">
             <div className="players-self-name">{t("我 · {v} ELO", {v: Math.round(me.rating)})}{myDelta!==0&&<span className={`players-delta ${myDelta>0?"positive":"negative"}`}>{myDelta>0?"+":"−"}{Math.abs(Math.round(myDelta))}</span>}</div>
@@ -73,10 +72,9 @@ export function Players({data,ownPlayerId,managementMode=false,canAdd,canManageP
           <span>{superior?t("距離 #{v} 只差 {v2} 分", {v: myRank!-1, v2: gapToNext}):t("暫列榜首")}</span>
           <div className="players-self-progress-track" aria-hidden="true"><i style={{width:`${Math.round(nextProgress*100)}%`}}/></div>
         </div>
-      </>}
-    </div>
+    </div>}
     <div className="players-toolbar">
-      <div className="players-search"><input type="text" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t("搜尋姓名或縮寫")} aria-label={t("搜尋球員")}/></div>
+      <SearchField label={t("搜尋球員")} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t("搜尋姓名或縮寫")}/>
       {/* Native select sits invisibly over a chip-styled label: compact look, 16px control (no iOS zoom). */}
       <label className="players-sort">
         <span aria-hidden="true">{t(sortLabels[sort])}</span>
@@ -85,12 +83,7 @@ export function Players({data,ownPlayerId,managementMode=false,canAdd,canManageP
         </select>
       </label>
     </div>
-    <div className="players-chips" role="group" aria-label={t("球員篩選")}>
-      {chipDefs.map(([id,label])=>{
-        const n=counts[id],isEmpty=n===0&&id!=="all",isActive=activeChip===id&&!isEmpty;
-        return <button key={id} type="button" aria-pressed={isActive} disabled={isEmpty} className={`players-chip${isActive?" active":""}${isEmpty?" is-empty":""}`} onClick={()=>setChip(id)}>{label} {n}</button>;
-      })}
-    </div>
+    <ChipGroup className="players-chips" label={t("球員篩選")} value={counts[activeChip]===0?"all":activeChip} onChange={id=>setChip(id as PlayersChip)} items={chipDefs.map(([id,label])=>({value:id,label:`${label} ${counts[id]}`,disabled:counts[id]===0&&id!=="all"}))}/>
     <div className="players-list-head">
       <span>{t("{filtered} 位球員", {filtered: filtered.length})}</span>
       <span className="players-list-hint">{activeChip==="hot"?t("ELO · 近30日ELO變化"):t("ELO · 建議評分")}</span>
@@ -109,12 +102,12 @@ export function Players({data,ownPlayerId,managementMode=false,canAdd,canManageP
             const suggested=suggestedHandicap(p,data);
             return <div className={`players-row${open?" open":""}${provisional?" provisional":""}${isSelf?" is-self":""}`} key={p.id}>
               <button type="button" className="players-row-hit" aria-expanded={open} onClick={()=>setOpenId(current=>current===p.id?"":p.id)}>
-                <span className={`players-row-rank${!provisional&&rank<=3?` top-${rank}`:""}`}>{provisional?"–":rank}</span>
+                <span className={`players-row-rank`}>{provisional?"–":rank<=3?<RankMedal rank={rank}/>:rank}</span>
                 <span className="players-row-badge"><PlayerBadge player={p}/></span>
                 <span className="players-row-id">
                   <span className="players-row-name-line"><b>{p.name}</b>{provisional&&<em className="players-tag provisional">{t("臨時")}</em>}</span>
                   <span className="players-row-meta">
-                    <span className="players-row-form">{p.form.map((x,i)=><i className={x.toLowerCase()} key={i}/>)}</span>
+                    <FormPips form={p.form}/>
                     {t("{v} 場", {v: games(p)})}
                   </span>
                 </span>

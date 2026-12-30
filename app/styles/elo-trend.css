@@ -20,7 +20,7 @@
 
   .multi-trend-endlabels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
   .multi-trend-endlabel{position:absolute;max-width:21%;margin-left:var(--sp-1-5);transform:translateY(-50%);display:flex;align-items:center;gap:var(--sp-1);font-size:var(--fs-label);font-variant-numeric:tabular-nums}
-  .multi-trend-endlabel b{font-weight:650;color:currentColor;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .multi-trend-endlabel b{font-weight:var(--fw-emphasis);color:currentColor;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .multi-trend-endlabel span{flex:none;color:var(--ds-text-secondary)}
 
   .multi-trend-tooltip{position:absolute;z-index:5;top:var(--sp-1);min-width:9.5rem;max-height:236px;overflow:auto;padding:var(--sp-2) var(--sp-2-5);border:1px solid var(--ds-inverse-border);border-radius:var(--ds-radius-control);background:var(--ds-surface-inverse);color:white;box-shadow:var(--ds-shadow-floating);pointer-events:none;transform:translateX(-50%)}
@@ -35,7 +35,7 @@
 
   .trend-legend-actions{display:flex;justify-content:flex-end;margin-top:var(--sp-4)}
   .trend-clear-btn{padding:var(--sp-1-5) var(--sp-2-5);border:1px solid var(--ds-border-subtle);border-radius:var(--radius-pill);background:transparent;color:var(--ds-text-secondary)}
-  .trend-clear-btn span{font-size:var(--fs-label);font-weight:650}
+  .trend-clear-btn span{font-size:var(--fs-label);font-weight:var(--fw-emphasis)}
   .trend-clear-btn:hover:not(:disabled){border-color:var(--ds-border-strong);color:var(--ds-text-primary)}
   .trend-clear-btn:disabled{opacity:.4}
 
@@ -43,8 +43,8 @@
   .trend-legend-item{display:flex;align-items:center;gap:var(--sp-1-5);padding:var(--sp-1-5) var(--sp-2-5);border:1px solid var(--ds-border-subtle);border-radius:var(--radius-pill);background:var(--ds-surface-secondary);color:var(--ds-text-primary);transition:opacity var(--ds-duration-fast) var(--ds-ease-standard),border-color var(--ds-duration-fast) var(--ds-ease-standard)}
   .trend-legend-item:hover{border-color:var(--ds-border-strong)}
   .trend-legend-item i{width:.65rem;height:.65rem;border-radius:50%;flex:none}
-  .trend-legend-item span{font-size:var(--fs-label);font-weight:650}
-  .trend-legend-item b{font-size:var(--fs-label);font-weight:650;color:var(--ds-text-secondary);font-variant-numeric:tabular-nums}
+  .trend-legend-item span{font-size:var(--fs-label);font-weight:var(--fw-emphasis)}
+  .trend-legend-item b{font-size:var(--fs-label);font-weight:var(--fw-emphasis);color:var(--ds-text-secondary);font-variant-numeric:tabular-nums}
   .trend-legend-item.hidden{opacity:.4}
   .trend-legend-item.hidden i{background:var(--ds-text-inactive)!important}
 

@@ -22,7 +22,7 @@
   text-decoration: none;
 }
 .ds-menu__item:hover, .ds-menu__item:focus-visible { background: var(--ds-canvas-functional); outline: none; }
-.ds-menu__item[aria-checked="true"] { font-weight: 700; }
+.ds-menu__item[aria-checked="true"] { font-weight: var(--fw-emphasis); }
 .ds-menu__check { display: grid; place-items: center; color: var(--ds-accent-action); }
 .ds-menu__label { line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-menu__detail { color: var(--ds-text-secondary); font-size: var(--fs-caption); }

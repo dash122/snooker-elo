@@ -23,7 +23,7 @@
     color: var(--shootout-deep);
     background: var(--ds-canvas-functional);
     font-size: var(--fs-sm);
-    font-weight: 800;
+    font-weight: var(--fw-emphasis);
   }
 
   .shootout-loading-mark,
@@ -37,7 +37,7 @@
     color: var(--shootout-deep);
     font-family: "Barlow Condensed", sans-serif;
     font-size: var(--fs-stat);
-    font-weight: 700;
+    font-weight: var(--fw-strong);
     line-height: 1;
   }
 
@@ -92,7 +92,7 @@
   .shootout-live-brand small {
     color: var(--shootout-muted);
     font-size: var(--fs-label);
-    font-weight: 700;
+    font-weight: var(--fw-emphasis);
     line-height: 1.2;
   }
 
@@ -107,7 +107,7 @@
     border-radius: var(--radius-pill);
     color: var(--shootout-muted);
     font-size: var(--fs-label);
-    font-weight: 800;
+    font-weight: var(--fw-emphasis);
   }
 
   .shootout-setup-main {
@@ -129,7 +129,7 @@
     margin: 0;
     color: var(--shootout-deep);
     font-size: clamp(2.65rem, 6vw, 5.75rem);
-    font-weight: 800;
+    font-weight: var(--fw-strong);
     letter-spacing: -.055em;
     line-height: .98;
     text-wrap: balance;
@@ -164,7 +164,7 @@
   .shootout-intro-mark span {
     font-family: "Barlow Condensed", sans-serif;
     font-size: clamp(3.25rem, 7vw, 5rem);
-    font-weight: 700;
+    font-weight: var(--fw-strong);
     letter-spacing: -.06em;
     line-height: .8;
   }
@@ -173,7 +173,7 @@
     margin-top: var(--sp-2);
     color: var(--ds-accent-text);
     font-size: var(--fs-label);
-    font-weight: 900;
+    font-weight: var(--fw-emphasis);
     letter-spacing: .16em;
   }
 
@@ -225,7 +225,7 @@
     color: var(--ds-accent-text);
     font-family: "Barlow Condensed", sans-serif;
     font-size: var(--fs-label);
-    font-weight: 700;
+    font-weight: var(--fw-strong);
     letter-spacing: .14em;
   }
 
@@ -250,7 +250,7 @@
   .shootout-opening-fieldset legend {
     color: var(--shootout-deep);
     font-size: var(--fs-label);
-    font-weight: 900;
+    font-weight: var(--fw-emphasis);
   }
 
   .shootout-field input {
@@ -262,12 +262,12 @@
     background: var(--ds-surface-secondary);
     color: var(--shootout-ink);
     font-size: var(--fs-input);
-    font-weight: 700;
+    font-weight: var(--fw-emphasis);
   }
 
   .shootout-field input::placeholder {color: var(--ds-text-tertiary); font-weight: 500;}
   .shootout-field input:disabled {opacity: .78; cursor: not-allowed;}
-  .shootout-vs {padding-bottom: var(--sp-3-5); color: var(--ds-text-tertiary); font-family: "Barlow Condensed", sans-serif; font-size: var(--fs-label); font-weight: 700; letter-spacing: .12em;}
+  .shootout-vs {padding-bottom: var(--sp-3-5); color: var(--ds-text-tertiary); font-family: "Barlow Condensed", sans-serif; font-size: var(--fs-label); font-weight: var(--fw-strong); letter-spacing: .12em;}
 
   .shootout-opening-fieldset {
     min-width: 0;
@@ -308,7 +308,7 @@
     color: var(--ds-text-on-brand);
     font-family: "Barlow Condensed", sans-serif;
     font-size: var(--fs-lead);
-    font-weight: 700;
+    font-weight: var(--fw-strong);
     line-height: 1;
   }
 
@@ -327,7 +327,7 @@
     background: var(--ds-danger-wash);
     color: var(--ds-danger);
     font-size: var(--fs-caption);
-    font-weight: 700;
+    font-weight: var(--fw-emphasis);
     line-height: 1.45;
   }
 
@@ -343,7 +343,7 @@
     border-radius: var(--radius-sm);
     padding: 0 var(--sp-4);
     font-size: var(--fs-caption);
-    font-weight: 900;
+    font-weight: var(--fw-emphasis);
     line-height: 1.15;
     transition:background var(--ds-duration-fast) var(--ds-ease-standard), border-color var(--ds-duration-fast) var(--ds-ease-standard), color var(--ds-duration-fast) var(--ds-ease-standard), transform var(--ds-duration-fast) var(--ds-ease-standard);
   }
@@ -356,7 +356,7 @@
   .shootout-rail-footer svg {width: 1.15rem; height: 1.15rem; flex: 0 0 auto;}
   .shootout-button:hover:not(:disabled) {transform: translateY(-1px);}
   .shootout-button:disabled {cursor: not-allowed; opacity: .48; transform: none;}
-  .shootout-button--primary {background: var(--shootout-green); color: var(--ds-text-on-brand); box-shadow: 0 8px 20px var(--ds-accent-action-shadow);}
+  .shootout-button--primary {background: var(--shootout-green); color: var(--ds-text-on-brand); box-shadow: none;}
   .shootout-button--primary:hover:not(:disabled) {background: var(--ds-accent-action-hover);}
   .shootout-button--secondary {border-color: var(--ds-border-strong); background: var(--ds-surface-primary); color: var(--shootout-deep);}
   .shootout-button--secondary:hover:not(:disabled),
@@ -412,8 +412,8 @@
   .shootout-live-footer,
   .shootout-live-tools,
   .shootout-back-button {display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);}
-  .shootout-live-label {color: var(--ds-text-on-brand-secondary); font-family: "Barlow Condensed", sans-serif; font-size: var(--fs-label); font-weight: 700; letter-spacing: .16em;}
-  .shootout-status-chip {display: inline-flex; align-items: center; gap: var(--sp-1-5); min-height: 1.75rem; padding: 0 var(--sp-2-5); border: 1px solid rgba(189,208,201,.22); border-radius: var(--radius-pill); color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label); font-weight: 800;}
+  .shootout-live-label {color: var(--ds-text-on-brand-secondary); font-family: "Barlow Condensed", sans-serif; font-size: var(--fs-label); font-weight: var(--fw-strong); letter-spacing: .16em;}
+  .shootout-status-chip {display: inline-flex; align-items: center; gap: var(--sp-1-5); min-height: 1.75rem; padding: 0 var(--sp-2-5); border: 1px solid rgba(189,208,201,.22); border-radius: var(--radius-pill); color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label); font-weight: var(--fw-emphasis);}
   .shootout-status-chip i {width: .4rem; height: .4rem; border-radius: 50%; background: var(--ds-chart-positive);}
   .shootout-status-chip.is-danger {border-color: color-mix(in srgb, var(--ds-danger) 55%, transparent); color: var(--ds-accent-soft);}
   .shootout-status-chip.is-danger i {background: var(--ds-danger);}
@@ -422,15 +422,15 @@
 
   .shootout-match-clock-block {margin-top: var(--sp-4); padding: clamp(1rem, 2vw, 1.5rem) 0 clamp(1.25rem, 3vw, 1.75rem); border-top: 1px solid rgba(189,208,201,.18); border-bottom: 1px solid rgba(189,208,201,.18);}
   .shootout-clock-label {justify-content: flex-start; align-items: baseline;}
-  .shootout-clock-label span {color: var(--ds-text-on-brand); font-size: var(--fs-body); font-weight: 900;}
+  .shootout-clock-label span {color: var(--ds-text-on-brand); font-size: var(--fs-body); font-weight: var(--fw-emphasis);}
   .shootout-clock-label small {color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label);}
   .shootout-match-time,
-  .shootout-shot-time {display: block; font-family: "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -.045em; line-height: .84;}
+  .shootout-shot-time {display: block; font-family: "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); letter-spacing: -.045em; line-height: .84;}
   .shootout-match-time {margin-top: var(--sp-3); color: var(--ds-text-on-brand); font-size: clamp(4.75rem, 13vw, 8rem);}
   .shootout-match-progress {height: .35rem; margin-top: var(--sp-5); overflow: hidden; border-radius: var(--radius-pill); background: rgba(189,208,201,.14);}
   .shootout-match-progress i {display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--shootout-gold); transform: scaleX(1); transform-origin: left center; transition:transform var(--ds-duration-fast) linear;}
   .shootout-match-meta {margin-top: var(--sp-3); color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label);}
-  .shootout-phase-badge {display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 var(--sp-2-5); border: 1px solid rgba(232,194,106,.35); border-radius: var(--radius-pill); color: var(--shootout-gold); font-weight: 900;}
+  .shootout-phase-badge {display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 var(--sp-2-5); border: 1px solid rgba(232,194,106,.35); border-radius: var(--radius-pill); color: var(--shootout-gold); font-weight: var(--fw-emphasis);}
 
   .shootout-player-strip {display: grid; grid-template-columns: 1fr 1fr; min-height: 5.8rem; border-bottom: 1px solid rgba(189,208,201,.18);}
   .shootout-live-player {position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); min-width: 0; padding: var(--sp-3) var(--sp-4) var(--sp-3) 0; color: var(--ds-text-on-brand-secondary);}
@@ -450,9 +450,9 @@
   .shootout-shot-heading {align-items: start;}
   .shootout-shot-heading > div > span,
   .shootout-shot-heading > div > small {display: block;}
-  .shootout-shot-heading > div > span {font-size: var(--fs-body); font-weight: 900;}
+  .shootout-shot-heading > div > span {font-size: var(--fs-body); font-weight: var(--fw-emphasis);}
   .shootout-shot-heading > div > small {margin-top: var(--sp-1); color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label);}
-  .shootout-limit-label {display: inline-flex; align-items: center; min-height: 1.8rem; padding: 0 var(--sp-2-5); border: 1px solid rgba(232,194,106,.35); border-radius: var(--radius-pill); color: var(--shootout-gold); font-size: var(--fs-label); font-weight: 900;}
+  .shootout-limit-label {display: inline-flex; align-items: center; min-height: 1.8rem; padding: 0 var(--sp-2-5); border: 1px solid rgba(232,194,106,.35); border-radius: var(--radius-pill); color: var(--shootout-gold); font-size: var(--fs-label); font-weight: var(--fw-emphasis);}
   .shootout-shot-time {margin-top: var(--sp-4); color: var(--shootout-gold); font-size: clamp(4.5rem, 12vw, 7rem); text-align: center;}
   .shootout-shot-state {display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 1.5rem; margin-top: var(--sp-3); color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label); text-align: center;}
   .shootout-state-dot {width: .5rem; height: .5rem; flex: 0 0 auto; border-radius: 50%; background: var(--ds-chart-positive);}
@@ -470,7 +470,7 @@
   .shootout-secondary-actions {display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2-5); margin-top: var(--sp-2-5);}
   .shootout-secondary-actions .shootout-button {width: 100%; min-height:var(--control-lg); border-color: rgba(189,208,201,.2); color: var(--ds-text-on-brand-secondary);}
   .shootout-secondary-actions .shootout-button:hover:not(:disabled) {border-color: rgba(189,208,201,.42); background: rgba(189,208,201,.08); color: var(--ds-text-on-brand);}
-  .shootout-correction-button {min-height: var(--control-md); display: flex; align-items: center; justify-content: center; gap: var(--sp-2); width: 100%; margin-top: var(--sp-3); border: 0; background: transparent; color: var(--ds-accent-soft); font-size: var(--fs-label); font-weight: 800;}
+  .shootout-correction-button {min-height: var(--control-md); display: flex; align-items: center; justify-content: center; gap: var(--sp-2); width: 100%; margin-top: var(--sp-3); border: 0; background: transparent; color: var(--ds-accent-soft); font-size: var(--fs-label); font-weight: var(--fw-emphasis);}
   .shootout-correction-button:hover {color: var(--ds-text-on-brand); text-decoration: underline; text-underline-offset: 3px;}
   .shootout-live-note {display: flex; align-items: flex-start; gap: var(--sp-2); margin-top: var(--sp-4); color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label); line-height: 1.5;}
   .shootout-note-pip {width: .4rem; height: .4rem; flex: 0 0 auto; margin-top: var(--sp-1-5); border-radius: 50%; background: var(--shootout-gold);}
@@ -484,9 +484,9 @@
 
   .shootout-activity-rail {min-width: 0; padding-top: 2.45rem;}
   .shootout-rail-heading {display: flex; align-items: start; justify-content: space-between; gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid rgba(189,208,201,.18);}
-  .shootout-rail-heading > div > span {color: var(--ds-text-muted-teal); font-family: "Barlow Condensed", sans-serif; font-size: var(--fs-label); font-weight: 700; letter-spacing: .15em;}
+  .shootout-rail-heading > div > span {color: var(--ds-text-muted-teal); font-family: "Barlow Condensed", sans-serif; font-size: var(--fs-label); font-weight: var(--fw-strong); letter-spacing: .15em;}
   .shootout-rail-heading h2 {margin: var(--sp-1) 0 0; font-size: var(--fs-h3); letter-spacing: -.03em;}
-  .shootout-rail-count {display: grid; place-items: center; min-width: 1.75rem; height: 1.75rem; border-radius: var(--radius-xs); background: rgba(232,194,106,.14); color: var(--shootout-gold); font-family: "Barlow Condensed", sans-serif; font-size: var(--fs-sm); font-weight: 700;}
+  .shootout-rail-count {display: grid; place-items: center; min-width: 1.75rem; height: 1.75rem; border-radius: var(--radius-xs); background: rgba(232,194,106,.14); color: var(--shootout-gold); font-family: "Barlow Condensed", sans-serif; font-size: var(--fs-sm); font-weight: var(--fw-strong);}
   .shootout-event-list {display: grid; gap: 0; margin: 0; padding: 0; list-style: none;}
   .shootout-event-list li {position: relative; display: grid; grid-template-columns: .75rem minmax(0, 1fr); gap: var(--sp-2-5); padding: var(--sp-3) 0; border-bottom: 1px solid rgba(189,208,201,.11);}
   .shootout-event-dot {width: .55rem; height: .55rem; margin-top: var(--sp-1); border-radius: 50%; background: var(--ds-text-muted-teal); box-shadow: 0 0 0 4px rgba(143,174,165,.09);}
@@ -502,9 +502,9 @@
   .shootout-rail-footer {display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); color: var(--ds-text-muted-teal); font-size: var(--fs-label);}
   .shootout-rail-footer svg {width: 1rem; height: 1rem; color: var(--ds-chart-positive);}
   .shootout-live-footer {justify-content: space-between; margin-top: clamp(2rem, 5vw, 4rem); padding-top: var(--sp-4); border-top: 1px solid rgba(189,208,201,.12); color: var(--ds-text-muted-teal); font-size: var(--fs-label);}
-  .shootout-live-footer button {border: 0; background: transparent; color: var(--ds-accent-soft); font-size: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px;}
+  .shootout-live-footer button {border: 0; background: transparent; color: var(--ds-accent-soft); font-size: inherit; font-weight: var(--fw-emphasis); text-decoration: underline; text-underline-offset: 3px;}
 
-  .shootout-back-button {justify-content: flex-start; min-height: var(--control-md); padding: 0; border: 0; background: transparent; color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label); font-weight: 800;}
+  .shootout-back-button {justify-content: flex-start; min-height: var(--control-md); padding: 0; border: 0; background: transparent; color: var(--ds-text-on-brand-secondary); font-size: var(--fs-label); font-weight: var(--fw-emphasis);}
   .shootout-back-button:hover {color: var(--ds-text-on-brand);}
   .shootout-back-button svg {width: 1.1rem; height: 1.1rem;}
   .shootout-live-brand {position: absolute; left: 50%; transform: translateX(-50%);}
@@ -538,13 +538,13 @@
   .shootout-sheet-actions {display: grid; gap: var(--sp-2); margin-top: var(--sp-5);}
   .shootout-sheet-actions .shootout-button {width: 100%;}
   .shootout-live-error,
-  .shootout-restored-note {position: fixed; right: var(--ds-space-page); bottom: calc(1rem + var(--ds-safe-bottom)); z-index: 90; display: flex; align-items: center; gap: var(--sp-2-5); max-width: min(30rem, calc(100vw - 2rem)); padding: var(--sp-3) var(--sp-3-5); border-radius: var(--radius-sm); box-shadow: var(--ds-shadow-floating); font-size: var(--fs-label); font-weight: 800;}
+  .shootout-restored-note {position: fixed; right: var(--ds-space-page); bottom: calc(1rem + var(--ds-safe-bottom)); z-index: 90; display: flex; align-items: center; gap: var(--sp-2-5); max-width: min(30rem, calc(100vw - 2rem)); padding: var(--sp-3) var(--sp-3-5); border-radius: var(--radius-sm); box-shadow: var(--ds-shadow-floating); font-size: var(--fs-label); font-weight: var(--fw-emphasis);}
   .shootout-live-error {background: var(--ds-danger); color: var(--ds-text-on-danger);}
   .shootout-restored-note {left: 50%; right: auto; transform: translateX(-50%); background: var(--ds-surface-primary); color: var(--shootout-deep);}
   .shootout-live-error span,
   .shootout-restored-note span {min-width: 0; line-height: 1.4;}
   .shootout-live-error button,
-  .shootout-restored-note button {flex: 0 0 auto; min-height:var(--control-sm); border: 0; border-radius: var(--radius-xs); background: transparent; color: inherit; font-size: inherit; font-weight: 900; text-decoration: underline; text-underline-offset: 3px;}
+  .shootout-restored-note button {flex: 0 0 auto; min-height:var(--control-sm); border: 0; border-radius: var(--radius-xs); background: transparent; color: inherit; font-size: inherit; font-weight: var(--fw-emphasis); text-decoration: underline; text-underline-offset: 3px;}
   .shootout-live-error button {display: grid; place-items: center; width: 2rem;}
   .shootout-live-error button svg {width: 1rem; height: 1rem;}
   .shootout-restored-note > svg {width: 1.1rem; height: 1.1rem; flex: 0 0 auto; color: var(--shootout-green);}
