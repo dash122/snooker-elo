@@ -163,3 +163,7 @@
 .ds-app-shell .board-manage { flex: none; align-items: center; gap: var(--sp-1-5); min-width: max-content; min-height: var(--control-sm); padding: 0 var(--sp-3); white-space: nowrap; line-height: 1; }
 .ds-app-shell .board-manage svg { display: block; flex: none; }
 .ds-app-shell .board-manage > span { line-height: 1; }
+
+/* A row climbing the table passes over the ones it overtakes (RankSlide.tsx). */
+.ds-app-shell .ranking-panel .row[data-rising] { position: relative; z-index: 1; background: var(--ds-canvas-functional); }
+.ds-app-shell .ranking-panel .row.is-self[data-rising] { background: var(--ds-highlight-wash); }

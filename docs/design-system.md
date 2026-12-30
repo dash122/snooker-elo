@@ -104,6 +104,15 @@ colour, and only things that float (4–6) carry a visible shadow. Buttons have 
 Ring, inset, and sheen shadows (`--shadow-focus-ring`, `--shadow-inset-top-sheen`,
 `--shadow-row-hairline`) are drawing an *edge*, not elevation, and stay literal.
 
+## Motion — only where something actually changed
+
+- Opening a match grows the card's board into the match page, and closing shrinks it back (`morph` in `app/motion.ts`, using view transitions).
+- Ratings and ranks roll from the old value to the new one after a match (`CountUp` with `from`).
+- Leaderboard rows slide when the standings change, never on a sort or a search (`RankSlide`).
+
+CSS motion is switched off globally under `prefers-reduced-motion`. Script-driven motion must check
+`prefersReducedMotion()` itself.
+
 ## Control heights — three steps
 
 `--control-sm` 36px · `--control-md` 44px · `--control-lg` 50px

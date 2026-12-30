@@ -122,5 +122,15 @@ b.match-sheet__side.winner::before,.match-sheet__side.winner b::before{content:"
 /* On a phone the names need the width more than the digits do; the gold box carries the result. */
 @media(max-width:599px){.board-line{gap:var(--sp-2)}.board-score{gap:var(--sp-1-5)}}
 @media(max-width:380px){.match-sheet__board .board-score{font-size:var(--fs-score-lg)}}
+/* Card to page (app/motion.ts). The boards share a ground, so each picture keeps its proportions, pinned
+   to the top, while the box between them changes shape; the frame count is scaled as one mark. */
+:root[data-morph="match"] :is(.ds-overlay,.match-sheet,.match-sheet__odds-bar i){animation:none}
+::view-transition-group(match-board),::view-transition-group(match-score){animation-duration:var(--ds-duration-morph);animation-timing-function:var(--ds-ease-toggle)}
+::view-transition-group(match-board){overflow:clip;background:var(--ds-canvas-brand);border-radius:var(--radius-md)}
+::view-transition-old(match-board),::view-transition-new(match-board){width:100%;height:100%;object-fit:cover;object-position:top}
+::view-transition-old(match-score),::view-transition-new(match-score){width:100%;height:100%;object-fit:contain}
+/* The outgoing picture leaves early, so its stretched small print never sits over the new one. */
+::view-transition-old(match-board){animation-duration:var(--ds-duration-fast)}
+::view-transition-new(match-board){animation-duration:var(--ds-duration-standard)}
 @keyframes match-odds-fill{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.match-sheet__odds-bar i{animation:none}}

@@ -43,6 +43,7 @@ export function NavIcon({id,active}:{id:"leaderboard"|"matches"|"play"|"players"
 
 import { AVATAR_COLOURS, DEFAULT_AVATAR, avatarHex, avatarStyle } from "./avatar-colours";
 import { useT } from "./components/I18nProvider";
+import { prefersReducedMotion } from "./motion";
 import { msg } from "../lib/i18n/translate";
 export { AVATAR_COLOURS, DEFAULT_AVATAR, avatarHex, avatarStyle };
 
@@ -120,16 +121,16 @@ export function PlayerCombobox<P extends {id:string;name:string}>({players,value
  * The scoreline is the reason both the match list and head-to-head exist, so
  * both render it through here: same size, same winner treatment, no drift.
  */
-/** Counts 0 → value on mount; jumps straight to the value under reduced motion. */
-export function CountUp({value}:{value:number}){
-  const [shown,setShown]=useState(0);
+/** Rolls `from` → value; jumps straight to the value under reduced motion. */
+export function CountUp({value,from=0}:{value:number;from?:number}){
+  const [shown,setShown]=useState(from);
   useEffect(()=>{
-    if(value<=0||window.matchMedia("(prefers-reduced-motion: reduce)").matches){setShown(value);return}
-    const start=performance.now(),span=Math.min(1400,600+value*150);let raf=0;
-    const tick=(now:number)=>{const p=Math.min(1,(now-start)/span);setShown(Math.round(value*(1-(1-p)**3)));if(p<1)raf=requestAnimationFrame(tick)};
+    if(value===from||prefersReducedMotion()){setShown(value);return}
+    const start=performance.now(),span=Math.min(1400,600+Math.abs(value-from)*150);let raf=0;
+    const tick=(now:number)=>{const p=Math.min(1,Math.max(0,now-start)/span);setShown(Math.round(from+(value-from)*(1-(1-p)**3)));if(p<1)raf=requestAnimationFrame(tick)};
     raf=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(raf);
-  },[value]);
+  },[value,from]);
   return <>{shown}</>;
 }
 

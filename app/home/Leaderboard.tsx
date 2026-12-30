@@ -15,6 +15,7 @@ import type { Translator } from "../../lib/i18n/translate";
 import { type Player,type Match,type AppState,games,suggestedHandicap,trailingStat,sortPlayers,matchMode,eloTrendSeries,playerTrendPoints,recentDeltaDays,today,thirtyDaysAgo,isInPastThirtyDays,isInPastTenDays } from "./model";
 import { shiftMonth } from "./Matches";
 import { HomeBanner } from "./HomeSummary";
+import { RankSlide } from "./RankSlide";
 
 
 export type BreakRecord={player:Player;opponent:string;value:number;date:string;createdAt:string;key:string};
@@ -211,6 +212,7 @@ export function Leaderboard({ranked,data,ownPlayerId,squad,scope,onRecord,onPlay
         <span>{t("{played} 場", {played})}<small>{t("{rate}% 勝率", {rate})}</small></span><span className="dual-rating"><b>{suggested}</b></span>
         {trailing?<span className="elo"><b className={trailing.cls}>{trailing.big}</b><small>{trailing.sub}</small></span>
         :<span className="elo"><b>{Math.round(p.rating)}</b><small className={swing>=0?"positive":"negative"}>{swing>=0?"+":""}{Math.round(swing)}</small><em className="elo-suggested">{suggested}</em></span>}</button>})}
+      {defaultSort&&!needle&&<RankSlide board={squad?.id??"club"} order={shown.map(p=>p.id)}/>}
 </>}</Surface>
     </section></>;
   return <><HomeBanner own={ownPlayer&&ownRank>0?{player:ownPlayer,rank:ownRank,move:ownMove,swing:recentDeltaDays(ownPlayer,data,30),trend:ownTrend}:null} playerCount={ranked.length} monthCount={confirmed.filter(m=>m.playedOn.slice(0,7)===today.slice(0,7)).length} onOwn={onPlayer} onRecord={onRecord}/>
