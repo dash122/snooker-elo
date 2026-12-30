@@ -363,3 +363,14 @@ export function PlayerForm({form,setForm,editing,canEditRating=false,onSave}:{fo
     </div>
     <Button className="full" onClick={onSave}>{editing?t("儲存並重播"):t("新增球員")}</Button></>;
 }
+
+/** The last five results as small squares. Every list that shows recent form uses this one mark. */
+export function FormPips({ form }: { form: string[] }) {
+  const t = useT();
+  return <span className="form form-pips">{form.map((result, index) => <i className={result.toLowerCase()} key={index}><span className="ds-sr-only">{result === "W" ? t("勝") : result === "L" ? t("負") : t("和")}</span></i>)}</span>;
+}
+
+/** Ranks 1-3: the number on a gold, silver or bronze disc. */
+export function RankMedal({ rank }: { rank: number }) {
+  return <i className={`rank-medal rank-medal--${rank}`}>{rank}</i>;
+}

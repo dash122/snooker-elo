@@ -14,7 +14,7 @@
 
 /* Hero: one dark summary instead of four equal tiles — the headline number, three supporting facts, the trend. */
 .sq-hero{display:grid;gap:var(--sp-3);padding:var(--sp-5);border-radius:var(--radius-xl);background:var(--ds-surface-featured);color:var(--ds-text-on-brand);box-shadow:var(--ds-elevation-2)}
-.sq-hero-kicker{color:var(--ds-icon-muted);font-size:var(--fs-label);font-weight:800;letter-spacing:.06em}
+.sq-hero-kicker{color:var(--ds-icon-muted);font-size:var(--fs-label);font-weight:var(--fw-emphasis);letter-spacing:.06em}
 .sq-hero-main{display:flex;align-items:baseline;gap:var(--sp-3);margin-block:calc(var(--sp-4) * -1) 0}
 .sq-hero-main b{font-size:var(--fs-display);line-height:.9;font-variant-numeric:tabular-nums}
 .sq-hero-main span{color:var(--ds-icon-muted);font-size:var(--fs-sm)}
@@ -22,7 +22,7 @@
 .sq-hero-facts div{display:grid;grid-template-rows:1fr auto;gap:var(--sp-1);padding:var(--sp-3) var(--sp-2) var(--sp-3) 0}
 .sq-hero-facts div+div{padding-left:var(--sp-2);border-left:1px solid color-mix(in srgb,var(--ds-text-on-brand) 14%,transparent)}
 .sq-hero-facts dt{color:var(--ds-icon-muted);font-size:var(--fs-caption)}
-.sq-hero-facts dd{margin:0;font-size:var(--fs-h3);font-weight:700;font-variant-numeric:tabular-nums}
+.sq-hero-facts dd{margin:0;font-size:var(--fs-h3);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums}
 .sq-hero-facts dd span{color:var(--ds-icon-muted);font-size:var(--fs-sm);font-weight:600}
 
 .sq-weekly{display:grid;grid-template-columns:repeat(8,1fr);gap:var(--sp-2);align-items:end;height:96px}
@@ -44,13 +44,13 @@
 .sq-row-main{display:grid;flex:1;gap:var(--sp-1);min-width:0}
 .sq-row-main b{overflow:hidden;font-size:var(--fs-body);text-overflow:ellipsis;white-space:nowrap}
 .sq-row-main small{color:var(--ds-text-secondary);font-size:var(--fs-caption)}
-.sq-row-main small.is-new{color:var(--ds-accent-action);font-weight:700}
+.sq-row-main small.is-new{color:var(--ds-accent-action);font-weight:var(--fw-emphasis)}
 .sq-row-main i{display:block;height:4px;border-radius:var(--radius-pill);background:var(--ds-canvas-muted);overflow:hidden}
 .sq-row-main i em{display:block;height:100%;border-radius:inherit;background:var(--ds-accent-action)}
 .sq-row-num{display:grid;justify-items:end;font-variant-numeric:tabular-nums}
 .sq-row-num b{font-size:var(--fs-sm)}
 .sq-row-num small{color:var(--ds-text-secondary);font-size:var(--fs-caption)}
-.sq-rank{flex:none;width:1.25rem;color:var(--ds-text-tertiary);font-size:var(--fs-sm);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.sq-rank{flex:none;width:1.25rem;color:var(--ds-text-tertiary);font-size:var(--fs-sm);font-weight:var(--fw-emphasis);text-align:center;font-variant-numeric:tabular-nums}
 .sq-chevron{flex:none;width:.9rem;height:.9rem;fill:none;stroke:var(--ds-text-tertiary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Highlights: a two-column grid, so nothing depends on horizontal scrolling. */
@@ -59,7 +59,7 @@
 .sq-highlight{display:grid;min-width:0;align-content:start;gap:var(--sp-1-5);padding:var(--sp-4);border:0;border-radius:var(--radius-lg);background:var(--ds-surface-primary);box-shadow:inset 0 0 0 1px var(--ds-border-subtle);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform var(--ds-duration-fast) var(--ds-ease-standard)}
 .sq-highlight:active{transform:scale(.98)}
 .sq-highlight:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
-.sq-highlight small{color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:800;letter-spacing:.04em}
+.sq-highlight small{color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:var(--fw-emphasis);letter-spacing:.04em}
 .sq-highlight strong{color:var(--ds-accent-action);font-size:var(--fs-h3);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sq-highlight-who{display:flex;align-items:center;gap:var(--sp-2);min-width:0;margin-top:var(--sp-1)}
 .sq-highlight-who .player-badge{flex:none;width:1.75rem;height:1.75rem;font-size:var(--fs-caption)}

@@ -693,7 +693,7 @@ export const zhHansStrings: Record<string, string> = {
   "水平相約": "水平相约",
   "今日有空": "今日有空",
   "近期有空": "近期有空",
-  "狀態 🔥": "状态 🔥",
+  "近期上升": "近期上升",
   "球員 · {players} 位": "球员 · {players} 位",
   "今日 {freeCount} 位有空": "今日 {freeCount} 位有空",
   "我 · {v} ELO": "我 · {v} ELO",

@@ -692,7 +692,7 @@ export const enStrings: Record<string, string> = {
   "水平相約": "Similar Level",
   "今日有空": "Free Today",
   "近期有空": "Free Soon",
-  "狀態 🔥": "Status 🔥",
+  "近期上升": "Rising",
   "球員 · {players} 位": "Players · {players}",
   "今日 {freeCount} 位有空": "{freeCount} free today",
   "我 · {v} ELO": "Me · {v} ELO",

@@ -36,12 +36,12 @@
   .sg-round:focus-visible, .sg-spin:focus-visible, .sg-fine:focus-visible, .sg-power:focus-visible, .snooker-tip:focus-visible, .sg .sg-pill:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
   .sg-board { justify-self: center; width: min(100%, 440px); display: grid; gap: var(--sp-1); }
   .sg-score { display: grid; grid-template-columns: minmax(0, 1fr) 46px 64px 46px minmax(0, 1fr); height: var(--control-md); overflow: hidden; border-radius: var(--radius-sm); box-shadow: var(--ds-elevation-4); text-align: center; line-height: 1; color: var(--ds-broadcast-black); }
-  .sg-name { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-width: 0; background: var(--sg-glass-strong); color: var(--ds-text-on-brand); font-size: var(--fs-sm); font-weight: 700; }
+  .sg-name { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--sp-1); min-width: 0; background: var(--sg-glass-strong); color: var(--ds-text-on-brand); font-size: var(--fs-sm); font-weight: var(--fw-emphasis); }
   .sg-name.is-playing, .sg-name.is-solo { background: linear-gradient(var(--ds-accent-soft), var(--ds-broadcast-yellow)); color: var(--ds-broadcast-black); }
   .sg-name small { font-size: var(--fs-label); font-weight: 500; opacity: .7; }
   .sg-name.is-playing::after { content: ''; position: absolute; right: var(--sp-1); width: 0; height: 0; border-block: 6px solid transparent; border-right: 8px solid currentColor; }
   .sg-name--right.is-playing::after { right: auto; left: var(--sp-1); border-right: 0; border-left: 8px solid currentColor; }
-  .sg-score strong { display: grid; place-items: center; background: var(--ds-broadcast-white); font-size: var(--fs-lead); font-weight: 700; }
+  .sg-score strong { display: grid; place-items: center; background: var(--ds-broadcast-white); font-size: var(--fs-lead); font-weight: var(--fw-emphasis); }
   .sg-frames { display: flex; align-items: center; justify-content: space-evenly; background: var(--ds-broadcast-frames); color: var(--ds-broadcast-white); }
   .sg-frames b { font-size: var(--fs-body); font-weight: 600; }
   .sg-score--solo .sg-frames { gap: var(--sp-1); justify-content: center; }
@@ -93,7 +93,7 @@
   .sg-power { width: 56px; --power-height: min(36dvh, 280px); height: var(--power-height); display: grid; justify-items: center; cursor: ns-resize; touch-action: none; transition: opacity var(--ds-duration-standard) var(--ds-ease-standard); }
   .sg .sg-shoot { width: 72px; height: 72px; min-height: 0; padding: 0; border-radius: 50%; box-shadow: var(--ds-elevation-4); }
   .sg .sg-shoot > span { display: grid; justify-items: center; gap: 0; line-height: 1.1; }
-  .sg-shoot-label { font-size: var(--fs-body); font-weight: 700; }
+  .sg-shoot-label { font-size: var(--fs-body); font-weight: var(--fw-emphasis); }
   .sg-shoot small { font-size: var(--fs-label); font-variant-numeric: tabular-nums; opacity: .8; }
   .sg .sg-shoot:disabled { opacity: .32; }
   .sg-power-track { position: relative; width: 44px; height: 100%; border: 1px solid var(--sg-line); border-radius: var(--radius-pill); background: var(--sg-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--ds-elevation-4); overflow: hidden; }
@@ -147,7 +147,7 @@
   .sg-coach-text { padding: var(--sp-3); border-radius: var(--radius-md); background: var(--ds-highlight-wash); }
   .sg-fine-print, .sg-setting small { color: var(--ds-text-secondary); font-size: var(--fs-caption); line-height: 1.5; }
   .sg-setting { display: grid; gap: var(--sp-1-5); }
-  .sg-setting > span { font-size: var(--fs-caption); font-weight: 700; color: var(--ds-text-secondary); }
+  .sg-setting > span { font-size: var(--fs-caption); font-weight: var(--fw-emphasis); color: var(--ds-text-secondary); }
   .sg-help summary { min-height: var(--control-md); align-content: center; cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
   .sg-help p { margin-bottom: var(--sp-2); color: var(--ds-text-secondary); }
   @keyframes sg-rise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }

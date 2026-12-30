@@ -10,18 +10,18 @@
 .player-detail-sheet>.close:hover{background:rgba(255,255,255,.24);color:white}
 .profile-head{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-4);padding:var(--sp-5) var(--sp-5) var(--sp-4);border-radius:0;box-shadow:none}
 .profile-id{display:flex;align-items:center;gap:var(--sp-4);min-width:0;padding-inline-end:6rem}
-.profile-id>:first-child{flex:none;width:3.5rem;height:3.5rem;border-radius:var(--radius-md);font-size:var(--fs-lead);box-shadow:0 0 0 1px rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.25)}
+.profile-id>:first-child{flex:none;width:3.5rem;height:3.5rem;border-radius:var(--radius-md);font-size:var(--fs-lead);box-shadow:0 0 0 1px rgba(255,255,255,.22)}
 .profile-head h2{white-space:normal;overflow-wrap:anywhere;font-size:var(--fs-h2)}
-.profile-meta{margin:var(--sp-1) 0 0;color:var(--ds-text-muted-teal);font-size:var(--fs-caption);font-weight:700}
+.profile-meta{margin:var(--sp-1) 0 0;color:var(--ds-text-muted-teal);font-size:var(--fs-caption);font-weight:var(--fw-emphasis)}
 .profile-identity .profile-chip.honour{display:inline-flex;margin-top:var(--sp-2)}
 .profile-vitals{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);align-items:start;padding-top:var(--sp-3);border-top:1px solid rgba(255,255,255,.14)}
 .profile-vital{display:grid;justify-items:start;align-content:start;gap:var(--sp-1-5);min-width:0}
 .profile-vital+.profile-vital{padding-inline-start:var(--sp-3);border-inline-start:1px solid rgba(255,255,255,.14)}
-.profile-vital>small{color:var(--ds-text-muted-teal);font-size:var(--fs-label);font-weight:800;letter-spacing:.1em}
+.profile-vital>small{color:var(--ds-text-muted-teal);font-size:var(--fs-label);font-weight:var(--fw-emphasis);letter-spacing:.1em}
 .profile-vital-value{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-2);min-width:0}
-.profile-vital-value>b{font-family:var(--font-display);font-size:var(--fs-display);line-height:1;font-weight:800;color:white;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.profile-vital-value>b{font-family:var(--font-display);font-size:var(--fs-display);line-height:1;font-weight:var(--fw-strong);color:white;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .profile-vital:first-child .profile-vital-value>b{color:var(--gold-on-dark)}
-.profile-delta{padding:var(--sp-1) var(--sp-2-5);border:1px solid currentColor;border-radius:var(--radius-pill);font-size:var(--fs-label);font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+.profile-delta{padding:var(--sp-1) var(--sp-2-5);border:1px solid currentColor;border-radius:var(--radius-pill);font-size:var(--fs-label);font-weight:var(--fw-emphasis);line-height:1.3;font-variant-numeric:tabular-nums}
 .profile-delta.positive{color:var(--ds-positive-soft)}
 .profile-delta.negative{color:var(--match-negative-on-dark)}
 .profile-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1-5) var(--sp-3);margin-top:var(--sp-1-5)}
@@ -31,7 +31,7 @@
 .profile-meta-row .profile-form-dots i.w{background:var(--ds-positive-soft);color:var(--baize-deep)}
 .profile-meta-row .profile-form-dots i.l{background:var(--match-negative-on-dark);color:var(--baize-deep)}
 .profile-meta-row .profile-form-dots i.d{background:rgba(255,255,255,.22);color:white}
-.profile-streak{margin-inline-start:var(--sp-2);padding:var(--sp-1) var(--sp-2-5);border-radius:var(--radius-pill);background:var(--ball-yellow);color:var(--baize-deep);font-size:var(--fs-label);font-style:normal;font-weight:800;white-space:nowrap}
+.profile-streak{margin-inline-start:var(--sp-2);padding:var(--sp-1) var(--sp-2-5);border-radius:var(--radius-pill);background:var(--ball-yellow);color:var(--baize-deep);font-size:var(--fs-label);font-style:normal;font-weight:var(--fw-emphasis);white-space:nowrap}
 .profile-head .profile-share{position:absolute;top:var(--sp-3);right:calc(var(--sp-3) + 2.25rem + var(--sp-3-5));z-index:2;width:2.25rem;height:2.25rem;min-height:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.14);color:white}
 .profile-head .profile-share:hover{background:rgba(255,255,255,.24)}
 /* A cup honour turns the hero charcoal-and-gold, as on the cup match card. */
@@ -47,7 +47,7 @@
 .profile-chart-hero .trend-overview .ds-toggle-control>button{padding-inline:var(--sp-2)}
 .profile-chart-hero .trend-heading .kicker,.profile-chart-hero .trend-heading h3{white-space:nowrap}
 .profile-chart-hero .trend-overview{margin-top:0}
-.profile-chart-hero .trend-overview small{margin-top:var(--sp-1);font-weight:700;font-variant-numeric:tabular-nums}
+.profile-chart-hero .trend-overview small{margin-top:var(--sp-1);font-weight:var(--fw-emphasis);font-variant-numeric:tabular-nums}
 .profile-chart-hero .trend-plot{margin-top:var(--sp-3);min-height:11rem}
 .profile-chart-hero .trend-plot svg{animation:profile-chart-reveal 1200ms var(--ds-ease-standard) .25s both}
 .trend-now{position:absolute;z-index:2;width:.75rem;height:.75rem;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
@@ -59,7 +59,7 @@
 /* --- Bento stats -------------------------------------------------------- */
 .profile-bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
 .bento-tile{display:grid;align-content:start;gap:var(--sp-1);min-width:0;padding:var(--sp-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:linear-gradient(180deg,var(--ds-surface-raised) 0%,var(--ds-surface-primary) 100%);box-shadow:var(--shadow-panel-soft)}
-.bento-tile>small{color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:800;letter-spacing:.06em}
+.bento-tile>small{color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:var(--fw-emphasis);letter-spacing:.06em}
 .bento-tile>b{font-family:var(--font-display);font-size:var(--fs-display);line-height:1;color:var(--ds-canvas-brand);font-variant-numeric:tabular-nums}
 .bento-sub{color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:600;font-variant-numeric:tabular-nums}
 .bento-ring{justify-items:center;text-align:center;align-content:center}
@@ -75,7 +75,7 @@
 .bento-range{grid-column:1/-1}
 .range-track{position:relative;height:.5rem;margin-block:var(--sp-3) var(--sp-1);border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--ds-danger),var(--ds-border-strong) 50%,var(--ds-accent-action))}
 .range-track i{position:absolute;top:50%;width:1rem;height:1rem;border:3px solid var(--ds-surface-primary);border-radius:50%;background:var(--ds-canvas-brand);box-shadow:var(--ds-elevation-2);transform:translate(-50%,-50%);animation:profile-rise 600ms ease .5s both}
-.range-ends{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-caption);font-weight:700;color:var(--ds-text-secondary);font-variant-numeric:tabular-nums}
+.range-ends{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-caption);font-weight:var(--fw-emphasis);color:var(--ds-text-secondary);font-variant-numeric:tabular-nums}
 .range-ends b{font-size:var(--fs-lead);color:var(--ds-canvas-brand)}
 
 /* --- Recent results as compact rows -------------------------------------- */
@@ -96,7 +96,7 @@
 .rivalry-snapshot .profile-section-head{align-items:center;margin-bottom:var(--sp-3)}
 .rivalry-snapshot .matrix-toggle{flex:none;width:auto;padding:2px}
 .rivalry-snapshot .matrix-toggle>button{min-height:var(--control-sm);min-width:4.75rem;padding-inline:var(--sp-4);font-size:var(--fs-caption);white-space:nowrap}
-.matchup-count{margin-inline-start:var(--sp-1);color:var(--ds-text-secondary);font-size:var(--fs-sm);font-weight:700;font-variant-numeric:tabular-nums}
+.matchup-count{margin-inline-start:var(--sp-1);color:var(--ds-text-secondary);font-size:var(--fs-sm);font-weight:var(--fw-emphasis);font-variant-numeric:tabular-nums}
 
 /* --- Staggered reveal ----------------------------------------------------- */
 .profile-body>*{animation:profile-rise 480ms var(--ds-ease-standard) both}
@@ -126,12 +126,12 @@
 }
 
 /* Time axis under the ELO plot. */
-.trend-xaxis{position:relative;height:1.25rem;margin-top:var(--sp-1);color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:700;font-variant-numeric:tabular-nums}
+.trend-xaxis{position:relative;height:1.25rem;margin-top:var(--sp-1);color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:var(--fw-emphasis);font-variant-numeric:tabular-nums}
 .trend-xaxis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-.trend-yaxis{position:absolute;inset:0 auto 0 0;width:8%;pointer-events:none;color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:700;font-variant-numeric:tabular-nums}
+.trend-yaxis{position:absolute;inset:0 auto 0 0;width:8%;pointer-events:none;color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:var(--fw-emphasis);font-variant-numeric:tabular-nums}
 .trend-yaxis span{position:absolute;left:0;transform:translateY(-50%)}
 
-.break-stats-subhead small{color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:700}
+.break-stats-subhead small{color:var(--ds-text-secondary);font-size:var(--fs-caption);font-weight:var(--fw-emphasis)}
 .trend-xaxis span:first-child{transform:translateX(-25%)}
 .trend-xaxis span:last-child:not(:first-child){transform:translateX(-75%)}
 
@@ -141,7 +141,7 @@
 .bento-ring{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--sp-3);text-align:left}
 /* Keep the record beside the ring only when both fit inside the stats tile. */
 .bento-ring-text{display:grid;flex:1 1 7rem;gap:var(--sp-1);min-width:0;max-width:100%;overflow-wrap:anywhere}
-.bento-ring-text>small{color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:800;letter-spacing:.06em}
+.bento-ring-text>small{color:var(--ds-text-secondary);font-size:var(--fs-label);font-weight:var(--fw-emphasis);letter-spacing:.06em}
 .bento-ring .ring-wrap{flex:none;width:4.25rem;margin:0}
 .bento-ring .ring-wrap circle{stroke-width:13}
 .bento-ring .ring-center b{font-size:var(--fs-sm)}
@@ -151,7 +151,7 @@
 .bento-ring .ring-wrap{width:5rem}
 .bento-ring .ring-center b{font-size:var(--fs-body)}
 .bento-ring-text>small{font-size:var(--fs-caption)}
-.bento-ring-text>.bento-sub{color:var(--ds-canvas-brand);font-family:var(--font-display);font-size:var(--fs-lead);font-weight:800}
+.bento-ring-text>.bento-sub{color:var(--ds-canvas-brand);font-family:var(--font-display);font-size:var(--fs-lead);font-weight:var(--fw-strong)}
 .bento-ring-text>.bento-sub{font-size:var(--fs-stat);line-height:1.1}
 .bento-ring .ring-center b{font-size:var(--fs-lead)}
 
@@ -164,11 +164,11 @@
 .matchup-cell{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;padding:var(--sp-3) var(--sp-2);border:0;border-radius:var(--radius-lg);font:inherit;text-align:center;cursor:pointer;transition:transform var(--ds-duration-standard) var(--ds-ease-standard)}
 .matchup-cell:active{transform:scale(.97)}
 .matchup-name{display:flex;align-items:baseline;justify-content:center;gap:var(--sp-1);max-width:100%;min-width:0}
-.matchup-name b{min-width:0;overflow:hidden;font-size:var(--fs-caption);font-weight:800;text-overflow:ellipsis;white-space:nowrap}
-.matchup-tag{flex:none;font-size:var(--fs-label);font-style:normal;font-weight:800;opacity:.75}
+.matchup-name b{min-width:0;overflow:hidden;font-size:var(--fs-caption);font-weight:var(--fw-emphasis);text-overflow:ellipsis;white-space:nowrap}
+.matchup-tag{flex:none;font-size:var(--fs-label);font-style:normal;font-weight:var(--fw-emphasis);opacity:.75}
 .matchup-cell strong{max-width:100%;overflow:hidden;margin-block:var(--sp-1);font-family:var(--font-display);font-size:var(--fs-lead);line-height:1.1;font-variant-numeric:tabular-nums;text-overflow:ellipsis;white-space:nowrap}
-.matchup-cell small{max-width:100%;overflow:hidden;font-size:var(--fs-label);font-weight:700;font-variant-numeric:tabular-nums;opacity:.8;text-overflow:ellipsis;white-space:nowrap}
-.matchup-more{display:block;width:100%;min-height:var(--control-md);margin-top:var(--sp-2);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--ds-surface-raised);color:var(--ds-accent-action);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer}
+.matchup-cell small{max-width:100%;overflow:hidden;font-size:var(--fs-label);font-weight:var(--fw-emphasis);font-variant-numeric:tabular-nums;opacity:.8;text-overflow:ellipsis;white-space:nowrap}
+.matchup-more{display:block;width:100%;min-height:var(--control-md);margin-top:var(--sp-2);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--ds-surface-raised);color:var(--ds-accent-action);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-emphasis);cursor:pointer}
 .matchup-more:hover{background:var(--ds-surface-secondary)}
 /* Red and green around a neutral middle. Each hue has four steps (pale, light, medium, solid), so the
    depth says how lopsided the record is; only the last step is a solid fill with white type. */
@@ -202,7 +202,7 @@
 /* Toggles size to their label with comfortable side padding; a toggle that cannot fit drops to its own line. */
 .break-stats .trend-overview .ds-toggle-control>button{min-width:max-content;padding-inline:var(--sp-3-5)}
 /* All opponents: the score leads, the supporting lines recede. */
-.matchup-cell strong{font-size:var(--fs-stat);font-weight:800;line-height:1.05;margin-block:var(--sp-1-5)}
+.matchup-cell strong{font-size:var(--fs-stat);font-weight:var(--fw-strong);line-height:1.05;margin-block:var(--sp-1-5)}
 .matchup-cell small{font-weight:600;opacity:.7}
 .matchup-cell{row-gap:0}
 .matchup-cell small{line-height:1.25}

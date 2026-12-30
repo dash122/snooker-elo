@@ -1,6 +1,6 @@
 "use client";
 import {cloneElement,isValidElement,useId,useLayoutEffect,useRef,useState,type ReactElement} from "react";
-import type {AnchorHTMLAttributes,ButtonHTMLAttributes,CSSProperties,HTMLAttributes,ReactNode} from "react";
+import type {AnchorHTMLAttributes,ButtonHTMLAttributes,CSSProperties,HTMLAttributes,InputHTMLAttributes,ReactNode} from "react";
 import Link from "next/link";
 import { useT } from "../I18nProvider";
 type ButtonVariant="primary"|"featured"|"secondary"|"quiet"|"danger";
@@ -19,8 +19,15 @@ export function SegmentedControl({label,value,items,onChange}:{label:string;valu
   return <div className="ds-segmented" role="group" aria-label={label} style={motionStyle}><i className="ds-segmented__indicator" hidden={activeIndex<0} aria-hidden="true"/>{items.map(item=><button key={item.value} type="button" aria-pressed={value===item.value} disabled={item.disabled} onClick={()=>onChange(item.value)}><span>{item.label}</span></button>)}</div>;
 }
 /** Filter chips: pick one from a short list. Lighter than SegmentedControl, and it wraps instead of squeezing. */
-export function ChipGroup({label,value,items,onChange,className=""}:{label:string;value:string;items:{value:string;label:ReactNode}[];onChange:(value:string)=>void;className?:string}){
-  return <div className={`ds-chip-group ${className}`.trim()} role="group" aria-label={label}>{items.map(item=><button key={item.value} type="button" className="ds-filter-chip" aria-pressed={value===item.value} onClick={()=>onChange(item.value)}>{item.label}</button>)}</div>;
+export function ChipGroup({label,value,items,onChange,className=""}:{label:string;value:string;items:{value:string;label:ReactNode;disabled?:boolean}[];onChange:(value:string)=>void;className?:string}){
+  return <div className={`ds-chip-group ${className}`.trim()} role="group" aria-label={label}>{items.map(item=><button key={item.value} type="button" className="ds-filter-chip" aria-pressed={value===item.value} disabled={item.disabled} onClick={()=>onChange(item.value)}>{item.label}</button>)}</div>;
+}
+export const SearchIcon=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>;
+/** The one search box. Pass input props for a plain search; pass children to put a combobox or chips in the same shell. */
+export function SearchField({label,className="",children,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"type"|"children">&{label?:string;children?:ReactNode}){
+  const classes=`ds-search ${className}`.trim();
+  if(children)return <div className={classes}><SearchIcon/>{children}</div>;
+  return <label className={classes}><SearchIcon/><input {...props} type="search" autoComplete="off" aria-label={label}/></label>;
 }
 /** The small label above a list section (iOS grouped-list style). Sticky by default, so a long list keeps its place. */
 export function SectionLabel({children,meta,sticky=true,className=""}:{children:ReactNode;meta?:ReactNode;sticky?:boolean;className?:string}){

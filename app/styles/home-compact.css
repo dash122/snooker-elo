@@ -30,7 +30,7 @@
 .ds-app-shell .board-scope__trigger {
   display: inline-flex; align-items: center; gap: var(--sp-1); max-width: 100%;
   min-height: var(--control-md); padding: 0; border: 0; background: none;
-  color: var(--ds-text-primary); font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 800; letter-spacing: -.02em;
+  color: var(--ds-text-primary); font-family: var(--font-display); font-size: var(--fs-h2); font-weight: var(--fw-strong); letter-spacing: -.02em;
 }
 .ds-app-shell .board-scope__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-app-shell .board-scope__trigger svg { flex: none; color: var(--ds-text-secondary); transition: transform var(--ds-duration-standard) var(--ds-ease-standard); }
@@ -38,30 +38,18 @@
 .ds-app-shell .board-filter__trigger { gap: var(--sp-1-5); padding: var(--sp-2) var(--sp-3); white-space: nowrap; font-weight: 600; }
 .ds-app-shell .board-filter__trigger.is-active { border-color: transparent; background: var(--ds-accent-action); color: var(--ds-text-on-brand); }
 .ds-app-shell .board-sub { margin: 0; color: var(--ds-text-secondary); font-size: var(--fs-caption); }
-.ds-app-shell .board-head + .home-view-nav,
-.ds-app-shell .board-sub + .home-view-nav { margin-top: var(--sp-3); }
 
 /* Chips: each non-default choice, in words, clearable in one tap. */
 .ds-app-shell .board-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
 .ds-app-shell .board-chip {
   display: inline-flex; align-items: center; gap: var(--sp-1-5); min-height: var(--control-sm); padding: 0 var(--sp-3);
   border: 0; border-radius: var(--radius-pill); background: var(--ds-accent-pale); color: var(--ds-accent-action);
-  font-size: var(--fs-caption); font-weight: 700;
+  font-size: var(--fs-caption); font-weight: var(--fw-emphasis);
 }
 
-/* Search: an inset field, iOS style. */
-.ds-app-shell .board-search {
-  display: flex; align-items: center; gap: var(--sp-2); min-height: var(--control-md); margin-bottom: 0; padding: 0 var(--sp-3);
-  border-radius: var(--radius-md); background: var(--ds-canvas-muted); color: var(--ds-text-secondary);
-}
-.ds-app-shell .board-search:focus-within { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
-.ds-app-shell .board-search input { flex: 1; min-width: 0; min-height: var(--control-md); padding: 0; border: 0; background: transparent; color: var(--ds-text-primary); font-size: var(--fs-input); outline: none; }
 .ds-app-shell .board-empty { margin: 0; padding: var(--sp-5); color: var(--ds-text-secondary); font-size: var(--fs-sm); text-align: center; }
 
-/* --- Rows: podium ranks by colour, self highlighted -------------------------------------------- */
-.ds-app-shell .ranking-panel .row.podium-1 .rank { color: var(--gold-on-light); }
-.ds-app-shell .ranking-panel .row.podium-2 .rank { color: var(--ds-medal-silver); }
-.ds-app-shell .ranking-panel .row.podium-3 .rank { color: var(--ds-medal-bronze); }
+/* --- Rows: self highlighted -------------------------------------------- */
 .ds-app-shell .ranking-panel .row.is-self { background: var(--ds-highlight-wash); }
 
 /* Provisional players get an inline tag after the name; official players carry no label. All widths. */
@@ -146,24 +134,14 @@
 .ds-app-shell .ranking-panel { padding: 0; border: 0; background: transparent; box-shadow: none; }
 .ds-app-shell .ranking-panel .table-card { box-shadow: none; }
 
-/* The one row of home tabs, 球隊 included. Widths follow the labels so five fit a small phone. */
+/* The one row of home tabs, 球隊 included: the shared capsule, docked while the list scrolls. The
+   track is translucent, so it sits on an opaque canvas fill. Widths follow the labels so five fit a small phone. */
 .ds-app-shell .app-page-leaderboard > .board-view-tabs {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
-  display: flex; width: 100%; min-height: var(--control-md); height: auto; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); padding: 0;
-  border: 0; border-bottom: 1px solid var(--ds-border-subtle); border-radius: 0;
-  background: var(--ds-canvas-functional); box-shadow: none;
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--sp-2)); z-index: 20; margin: var(--sp-3) 0;
+  background: linear-gradient(var(--ds-segmented-track), var(--ds-segmented-track)), var(--ds-canvas-functional);
 }
-.ds-app-shell .app-page-leaderboard > .board-view-tabs > button {
-  flex: 1 1 auto; min-width: 0; min-height: var(--control-md); height: var(--control-md); padding: var(--sp-2) var(--sp-1);
-  border-radius: 0; font-size: var(--fs-body); font-weight: 500; color: var(--ds-text-secondary);
-}
-.ds-app-shell .app-page-leaderboard > .board-view-tabs > button.active { color: var(--ds-accent-action); font-weight: 700; }
-.ds-app-shell .app-page-leaderboard > .board-view-tabs > .sliding-toggle-thumb {
-  top: auto; bottom: 0; height: 3px; border-radius: var(--radius-2xs); background: var(--ds-accent-action); box-shadow: none;
-}
-.ds-app-shell .app-page-leaderboard > .board-view-tabs > button.active::after,
-.ds-app-shell .app-page-leaderboard > .board-view-tabs > button.active span::after { content: none; }
-.ds-app-shell .app-page-leaderboard > .board-view-tabs > button.active span { height: auto; }
+.ds-app-shell .app-page-leaderboard > .board-view-tabs > button { flex: 1 1 auto; padding-inline: var(--sp-1); white-space: nowrap; }
+
 .ds-app-shell .board-toolbar { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .ds-app-shell .board-toolbar .board-search { flex: 1; min-width: 0; }
 .ds-app-shell .board-toolbar .board-filter { flex: none; margin-inline-start: auto; }

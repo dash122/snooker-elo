@@ -1,0 +1,17 @@
+/* The app's one search box, one recent-form mark and one top-three medal (SearchField in
+   Primitives.tsx; FormPips and RankMedal in UiBits.tsx). Unlayered, and a step more specific than a
+   bare class, because legacy `.sheet label` / `.sheet input` rules would otherwise restyle them. */
+.ds-search.ds-search{display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);min-height:var(--control-md);margin:0;padding:0 var(--sp-3);border:0;border-radius:var(--radius-md);background:var(--ds-canvas-muted);color:var(--ds-text-secondary)}
+.ds-search>svg{flex:none}
+.ds-search.ds-search>input[type="search"]{flex:1;width:100%;min-width:0;min-height:var(--control-md);margin:0;padding:0;border:0;background:transparent;box-shadow:none;color:var(--ds-text-primary);font-size:var(--fs-input);font-weight:400;outline:none}
+.ds-search input::placeholder{color:var(--ds-text-secondary);font-weight:400}
+.ds-search.ds-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
+.ds-search.ds-search:has(>input:disabled){opacity:.6}
+
+.form-pips.form-pips{display:inline-flex;flex:none;gap:calc(var(--sp-1) / 2)}
+.form-pips.form-pips>i{flex:none;width:.75rem;height:.75rem;border-radius:var(--radius-2xs)}
+
+.rank-medal{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--medal) 38%,var(--ds-surface-primary));color:color-mix(in srgb,var(--medal) 45%,var(--ds-text-primary));font-family:var(--font-display);font-size:var(--fs-sm);font-style:normal;font-weight:var(--fw-strong);line-height:1;font-variant-numeric:tabular-nums}
+.rank-medal--1{--medal:var(--ds-accent-primary)}
+.rank-medal--2{--medal:var(--ds-medal-silver)}
+.rank-medal--3{--medal:var(--ds-medal-bronze)}

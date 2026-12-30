@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { resolveInitials } from "../api/account/validate";
 import PlayerLinkCombobox from "./PlayerLinkCombobox";
-import { Button, EmptyState } from "../components/ui/Primitives";
+import { Button, EmptyState, SearchField } from "../components/ui/Primitives";
 import { ConfirmDialog, Sheet } from "../components/ui/Overlay";
 
 export type Player = { id: string; name: string; active?: boolean };
@@ -79,7 +79,7 @@ export default function MemberDirectory({ members, players, currentEmail }: { me
 
   return <div className="admin-directory">
     <div className="admin-directory-controls">
-      <input className="admin-search" type="search" value={query} aria-label={zh.searchLabel} placeholder={zh.search}
+      <SearchField className="admin-search" value={query} label={zh.searchLabel} placeholder={zh.search}
         onChange={event => { setQuery(event.target.value); setPage(0); }} />
       <div className="admin-chips" role="group" aria-label={zh.searchLabel}>
         {chips.map(chip => <button key={chip.id} type="button" aria-pressed={filter === chip.id}

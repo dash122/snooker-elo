@@ -61,6 +61,16 @@ way (`FormField`'s hint and error text at 10.8px, the guide's formula subscripts
 rule for it would be worth having.
 Landing-page heroes that must scale with the viewport may use `clamp()` — that's the one exception.
 
+### Weight — three roles
+
+| Token | Weight | Use for |
+| --- | --- | --- |
+| `--fw-secondary` | 400 | body, descriptions, metadata |
+| `--fw-emphasis` | 600 | names, labels, buttons, tabs, small numbers |
+| `--fw-strong` | 700 | headings and headline numbers |
+
+Do not go above 700: Noto Sans TC is only loaded to that weight.
+
 ## Spacing — eleven steps
 
 `--sp-1` 4px · `--sp-1-5` 6px · `--sp-2` 8px · `--sp-2-5` 10px · `--sp-3` 12px · `--sp-3-5` 14px ·
@@ -87,6 +97,9 @@ not choosing a look, so blur and alpha rise together and the hue never changes:
 | `--ds-elevation-4` | hover / lifted card (`--shadow-hover`) |
 | `--ds-elevation-5` | popovers, drag state (`--shadow-lift`) |
 | `--ds-elevation-6` | modals, sheets, anything over a scrim (`--ds-shadow-floating`) |
+
+Steps 1–3 are near-flat on purpose: a resting card or button is separated by its border or surface
+colour, and only things that float (4–6) carry a visible shadow. Buttons have no coloured glow.
 
 Ring, inset, and sheen shadows (`--shadow-focus-ring`, `--shadow-inset-top-sheen`,
 `--shadow-row-hairline`) are drawing an *edge*, not elevation, and stay literal.

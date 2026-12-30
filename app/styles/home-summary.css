@@ -1,7 +1,7 @@
 /* The home header: one headline over the club room, and the member's own standing in a single line. */
 .home-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--sp-3) var(--sp-4);padding:var(--sp-5);border-radius:var(--radius-lg);color:var(--ds-text-on-brand);
-  background:linear-gradient(90deg,var(--ds-canvas-brand-deep) 30%,transparent 160%),url('/snooker-club-hero.webp') 68% 52%/cover no-repeat;box-shadow:var(--ds-elevation-4)}
-.home-banner h1{margin:0;color:inherit;font-size:var(--fs-h2);font-weight:800;line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
+  background:linear-gradient(90deg,var(--ds-canvas-brand-deep) 30%,transparent 160%),url('/snooker-club-hero.webp') 68% 52%/cover no-repeat;box-shadow:none}
+.home-banner h1{margin:0;color:inherit;font-size:var(--fs-h2);font-weight:var(--fw-strong);line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
 .home-banner h1 span{color:var(--gold-on-dark)}
 .home-banner h1 span:lang(en){margin-inline-start:.25em}
 .home-banner>:is(.own-rank,.home-banner__club){grid-column:1/-1}
@@ -14,7 +14,7 @@
 .own-rank:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
 .own-rank>svg{flex:none;width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 :is(.own-rank__place,.own-rank__elo){display:flex;align-items:baseline;gap:var(--sp-1-5);white-space:nowrap}
-.own-rank__place b{font-size:var(--fs-lead);font-weight:800}
+.own-rank__place b{font-size:var(--fs-lead);font-weight:var(--fw-emphasis)}
 .own-rank__elo{margin-inline-start:auto}
 .own-rank__elo b{font-family:var(--font-display);font-size:var(--fs-h2);line-height:1;font-variant-numeric:tabular-nums}
 .own-rank__elo small{color:var(--ds-text-on-brand-secondary);font-size:var(--fs-label)}

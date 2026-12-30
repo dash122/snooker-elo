@@ -5,7 +5,7 @@ import type { MySquad, SquadDetail, SquadSummary } from "../db/squads.pg";
 import { SQUAD_NAME_MAX, type SquadRole, type SquadVisibility } from "../lib/squads";
 import { useT } from "./components/I18nProvider";
 import { trackEvent } from "../lib/analytics-events";
-import { Button, Chip, EmptyState, FormField, IconButton, InlineNotice, SectionLabel, SegmentedControl, Skeleton } from "./components/ui/Primitives";
+import { Button, Chip, EmptyState, FormField, IconButton, InlineNotice, SearchField, SectionLabel, SegmentedControl, Skeleton } from "./components/ui/Primitives";
 import { Sheet } from "./components/ui/Overlay";
 import { Menu } from "./components/ui/Menu";
 import { PlayerBadge, PlayerCombobox } from "./UiBits";
@@ -349,10 +349,7 @@ function BrowseSquads({ mine, signedIn, isAdmin, onView, onClose, onJoined }: { 
     return played ? t("{count} 位隊員 · 你打過 {played} 位", { count: squad.memberCount, played }) : t("{count} 位隊員", { count: squad.memberCount });
   };
   return <Sheet open title={t("所有球隊")} onClose={onClose} className="squad-sheet">
-    <label className="squad-search">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-      <input type="search" value={query} placeholder={t("搜尋球隊名稱")} aria-label={t("搜尋球隊名稱")} autoComplete="off" onChange={event => setQuery(event.target.value)} />
-    </label>
+    <SearchField className="squad-search" label={t("搜尋球隊名稱")} value={query} placeholder={t("搜尋球隊名稱")} onChange={event => setQuery(event.target.value)} />
     {error && <InlineNotice tone="danger" title={t("未能完成")}>{error}</InlineNotice>}
     {results !== null && groups.length === 0
       ? <EmptyState title={t("未有符合嘅球隊")} description={t("可以自己建立一個，再邀請朋友加入。")} />

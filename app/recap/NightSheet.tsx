@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Sheet } from "../components/ui/Overlay";
-import { Button, InlineNotice, SectionLabel } from "../components/ui/Primitives";
+import { Button, InlineNotice, SearchField, SectionLabel } from "../components/ui/Primitives";
 import { PlayerBadge } from "../UiBits";
 import { useT } from "../components/I18nProvider";
 import { trackEvent } from "../../lib/analytics-events";
@@ -95,7 +95,7 @@ function RosterPicker({ players, matches, ownPlayerId, initial, onSave }: { play
   const toggle = (id: string) => setChosen(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
   return <>
     <p className="night__note">{t("選擇今晚在場的球友，即可看到今晚的榜單和下一場建議。")}</p>
-    <input className="night__search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("搜尋球員")} aria-label={t("搜尋球員")} />
+    <SearchField label={t("搜尋球員")} value={query} onChange={event => setQuery(event.target.value)} placeholder={t("搜尋球員")} />
     <div className="night__roster" role="group" aria-label={t("今晚在場的球員")}>
       {shown.map(player => <button key={player.id} type="button" aria-pressed={chosen.includes(player.id)} onClick={() => toggle(player.id)}><PlayerBadge player={player} /><span>{player.name}</span></button>)}
       {!shown.length && <p className="night__note">{t("沒有符合的球員")}</p>}

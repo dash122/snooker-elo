@@ -87,7 +87,7 @@
     pointer-events:none;
   }
   .bottom button i{display:block;font-style:normal;line-height:1}
-  .bottom small{display:block;font-size:var(--fs-label);font-weight:700;letter-spacing:.02em;margin-top:0}
+  .bottom small{display:block;font-size:var(--fs-label);font-weight:var(--fw-emphasis);letter-spacing:.02em;margin-top:0}
   .bottom button:active{
     transform:scale(.9);
     filter:brightness(1.06);
@@ -120,11 +120,11 @@
   .bottom.no-selection>.sliding-toggle-thumb{opacity:0}
   .bottom button>*{position:relative;z-index:1}
   .bottom .active{background:transparent;color:var(--ds-accent-action)}
-  .bottom .active small{font-weight:800}
+  .bottom .active small{font-weight:var(--fw-emphasis)}
 
   /* Centre action. It breaks the glass plane on purpose — it is the only
      control here that writes data, so it sits above the material, not in it. */
-  .bottom .bottom-record{flex:0 0 4.5rem;color:var(--baize-deep);font-weight:800}
+  .bottom .bottom-record{flex:0 0 4.5rem;color:var(--baize-deep);font-weight:var(--fw-emphasis)}
   .bottom .bottom-record i{
     display:grid;
     place-items:center;
@@ -142,7 +142,7 @@
       0 8px 22px rgba(160,116,30,.42),
       0 2px 6px rgba(5,35,31,.18);
     font-size:var(--fs-h2);
-    font-weight:800;
+    font-weight:var(--fw-strong);
     line-height:1;
     transition:transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow var(--ds-duration-toggle) var(--ds-ease-standard);
   }

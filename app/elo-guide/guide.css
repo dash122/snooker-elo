@@ -15,8 +15,8 @@
 /* hero */
 .guide-hero { background: var(--ds-canvas-brand); color: var(--ds-text-on-brand); }
 .guide-hero__in { max-width: 62rem; margin-inline: auto; padding: var(--sp-6) var(--sp-4) calc(var(--sp-6) * 2); }
-.guide-eyebrow { margin: 0 0 var(--sp-3); color: var(--ds-accent-soft); font-size: var(--fs-label); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-.guide-hero h1 { max-width: 13em; font-size: var(--fs-display-lg); font-weight: 800; }
+.guide-eyebrow { margin: 0 0 var(--sp-3); color: var(--ds-accent-soft); font-size: var(--fs-label); font-weight: var(--fw-emphasis); letter-spacing: .12em; text-transform: uppercase; }
+.guide-hero h1 { max-width: 13em; font-size: var(--fs-display-lg); font-weight: var(--fw-strong); }
 .guide-lead { max-width: 36rem; margin: var(--sp-4) 0 0; color: var(--ds-text-on-brand-secondary); font-size: var(--fs-lead); }
 .guide-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin-top: var(--sp-6); }
 .guide-steps > div { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-4); border: 1px solid var(--ds-border-subtle); border-radius: var(--radius-md); background: var(--ds-surface-featured); font-size: var(--fs-sm); line-height: 1.6; color: var(--ds-text-on-brand-secondary); }
@@ -26,8 +26,8 @@
 /* chapters */
 .guide-chapter { margin-top: var(--sp-6); padding-top: calc(var(--sp-6) * 1.5); border-top: 1px solid var(--ds-border-subtle); }
 .guide-chapter:first-of-type { border-top: 0; }
-.guide-tag { margin: 0 0 var(--sp-2); color: var(--ds-accent-text); font-size: var(--fs-caption); font-weight: 800; letter-spacing: .1em; }
-.guide-chapter h2 { margin-bottom: var(--sp-4); font-size: var(--fs-display); font-weight: 800; }
+.guide-tag { margin: 0 0 var(--sp-2); color: var(--ds-accent-text); font-size: var(--fs-caption); font-weight: var(--fw-emphasis); letter-spacing: .1em; }
+.guide-chapter h2 { margin-bottom: var(--sp-4); font-size: var(--fs-display); font-weight: var(--fw-strong); }
 .guide-note { color: var(--ds-text-secondary); font-size: var(--fs-sm); }
 .guide-cap { margin: 0 0 var(--sp-1); color: var(--ds-text-secondary); font-size: var(--fs-sm); }
 
@@ -55,7 +55,7 @@
 .guide-verdict { margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-sm); background: var(--ds-highlight-wash); }
 .guide-verdict p { margin: 0; }
 .guide-verdict p + p { margin-top: var(--sp-1); }
-.guide-delta { font-size: var(--fs-stat); font-variant-numeric: tabular-nums; font-weight: 700; }
+.guide-delta { font-size: var(--fs-stat); font-variant-numeric: tabular-nums; font-weight: var(--fw-strong); }
 .guide-delta--up { color: var(--ds-success); }
 .guide-delta--down { color: var(--ds-series-weak); }
 
@@ -64,8 +64,8 @@
 .guide-chart svg { display: block; max-width: 100%; }
 .guide-chart text { fill: var(--ds-text-secondary); font-size: var(--fs-caption); }
 .guide-chart .gs-tick { font-variant-numeric: tabular-nums; }
-.guide-chart .gs-label { fill: var(--ds-text-primary); font-weight: 700; }
-.guide-chart .gs-figure { fill: var(--ds-text-primary); font-size: var(--fs-lead); font-weight: 700; font-variant-numeric: tabular-nums; }
+.guide-chart .gs-label { fill: var(--ds-text-primary); font-weight: var(--fw-emphasis); }
+.guide-chart .gs-figure { fill: var(--ds-text-primary); font-size: var(--fs-lead); font-weight: var(--fw-emphasis); font-variant-numeric: tabular-nums; }
 .gs-grid { stroke: var(--ds-border-subtle); }
 .gs-curve { fill: none; stroke: var(--ds-series-strong); stroke-width: 3; stroke-linejoin: round; }
 .gs-guide { stroke: var(--ds-text-secondary); stroke-dasharray: 4 4; }
@@ -98,7 +98,7 @@
 /* faq, sheet, footer */
 .elo-guide details { border-top: 1px solid var(--ds-border-subtle); }
 .elo-guide details:last-of-type { border-bottom: 1px solid var(--ds-border-subtle); }
-.elo-guide summary { min-height: var(--control-md); padding-block: var(--sp-3); font-weight: 700; cursor: pointer; }
+.elo-guide summary { min-height: var(--control-md); padding-block: var(--sp-3); font-weight: var(--fw-emphasis); cursor: pointer; }
 .elo-guide details > div { padding-bottom: var(--sp-3); color: var(--ds-text-secondary); }
 .guide-sheet { width: 100%; margin-bottom: var(--sp-5); border-collapse: collapse; font-size: var(--fs-sm); }
 .guide-sheet th, .guide-sheet td { padding: var(--sp-3) var(--sp-2); border-bottom: 1px solid var(--ds-border-subtle); text-align: left; vertical-align: top; }
