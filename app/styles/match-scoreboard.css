@@ -58,6 +58,7 @@ button.board-name{cursor:pointer}
 .match-sheet>:not(.match-sheet__board){margin-inline:var(--sp-5)}
 .ds-sheet.match-sheet::before{display:none}
 .match-sheet .match-tags__custom-row input[aria-invalid="true"]{border-color:var(--match-negative-on-dark)}
+.match-sheet .match-tags__error{color:var(--match-negative-on-dark)}
 .match-sheet .match-tag.is-mine,.match-sheet .match-tag.is-picked{border-color:var(--ds-accent-primary);box-shadow:inset 0 0 0 1px var(--ds-accent-primary)}
 .match-sheet .match-tags button.match-tag{min-height:var(--control-sm)}
 
