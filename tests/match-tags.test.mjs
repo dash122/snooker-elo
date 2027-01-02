@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import {
-  MATCH_TAG_PRESETS, PLAYER_TAG_PRESETS, TAG_MAX_LENGTH, canRemoveTag, canTagMatch, editTagGroup, groupMatchTags, removeTagGroup, matchParticipants, normaliseTagLabel, summarisePlayerTags, tagTone, validateTagLabel,
+  MATCH_TAG_PRESETS, PLAYER_TAG_PRESETS, TAG_MAX_LENGTH, canRemoveTag, canTagMatch, commonPresets, tagSubjectOrder, editTagGroup, groupMatchTags, removeTagGroup, matchParticipants, normaliseTagLabel, summarisePlayerTags, tagTone, validateTagLabel,
 } from "../lib/match-tags.ts";
 
 const tag = (id, matchId, playerId, label, authorId) => ({ id, matchId, playerId, label, authorId, createdAt: "2026-12-01T00:00:00.000Z" });
@@ -64,6 +64,30 @@ test("a profile counts each tag once per match, not once per author", () => {
   assert.deepEqual(summarisePlayerTags(tags, "p2").map(s => [s.label, s.matches, s.count]), [["遲到", 2, 3], ["準時", 1, 1]]);
   const tied = [tag("1", "m1", "p2", "遲到", "p1"), tag("2", "m2", "p2", "準時", "p1"), tag("3", "m3", "p2", "自訂", "p1")];
   assert.deepEqual(summarisePlayerTags(tied, "p2").map(s => s.label), ["準時", "自訂", "遲到"], "ties lead with the positive tag");
+});
+
+test("a new tag starts on the opponent, then partner, then yourself", () => {
+  const doubles = { a: "p1", b: "p2", a2: "p3", b2: "p4", status: "confirmed" };
+  assert.deepEqual(tagSubjectOrder({ a: "p1", b: "p2", status: "confirmed" }, "p1"), ["p2", "p1"]);
+  assert.deepEqual(tagSubjectOrder({ a: "p1", b: "p2", status: "confirmed" }, "p2"), ["p1", "p2"]);
+  assert.deepEqual(tagSubjectOrder(doubles, "p4"), ["p1", "p3", "p2", "p4"]);
+  assert.deepEqual(tagSubjectOrder(doubles, "admin"), ["p1", "p2", "p3", "p4"]);
+});
+
+test("the short picker falls back to the common presets and follows what the club uses", () => {
+  for (const presets of [PLAYER_TAG_PRESETS, MATCH_TAG_PRESETS]) assert.deepEqual(commonPresets(presets, [], true), presets.filter(p => p.common));
+  assert.equal(commonPresets(PLAYER_TAG_PRESETS, [], true).length, 8);
+  assert.ok(commonPresets(PLAYER_TAG_PRESETS, [], true).some(p => p.label === "遲到"));
+  const used = [tag("1", "m1", "p2", "黑面", "p1"), tag("2", "m1", null, "太熱", "p1")];
+  const labels = commonPresets(PLAYER_TAG_PRESETS, used, true).map(p => p.label);
+  assert.equal(labels.length, 8);
+  assert.ok(labels.includes("黑面"));
+  assert.deepEqual(labels, PLAYER_TAG_PRESETS.map(p => p.label).filter(l => labels.includes(l)), "preset order is kept");
+  assert.ok(commonPresets(MATCH_TAG_PRESETS, used, false).some(p => p.label === "太熱"));
+  // One match noticed by three people is still one use.
+  const crowd = ["p1", "p3", "p4"].map((author, i) => tag(String(i), "m1", "p2", "黑面", author));
+  const spread = [tag("8", "m2", "p2", "專注", "p1"), tag("9", "m3", "p2", "專注", "p1")];
+  assert.deepEqual(commonPresets(PLAYER_TAG_PRESETS, [...crowd, ...spread], true, 1).map(p => p.label), ["專注"]);
 });
 
 test("the migration enforces one copy per author per subject and the length limit", async () => {

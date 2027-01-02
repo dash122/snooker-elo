@@ -20,32 +20,33 @@ export type MatchTag = {
 };
 
 export type TagTone = "positive" | "neutral" | "caution";
-export type TagPreset = { label: string; tone: TagTone };
+/** `common` presets fill the short picker until the club's own habits do. */
+export type TagPreset = { label: string; tone: TagTone; common?: boolean };
 
 /* Suggestions, not a closed list: a member can always type their own. Positive tags sit first so the
    picker does not open on a row of complaints. The picker shows one titled row per tone. Labels are
    stored on tags, so rename one only with a migration. */
 export const PLAYER_TAG_PRESETS: TagPreset[] = [
-  { label: msg("準時"), tone: "positive" },
-  { label: msg("球品好"), tone: "positive" },
-  { label: msg("手感火熱"), tone: "positive" },
+  { label: msg("準時"), tone: "positive", common: true },
+  { label: msg("球品好"), tone: "positive", common: true },
+  { label: msg("手感火熱"), tone: "positive", common: true },
   { label: msg("有風度"), tone: "positive" },
-  { label: msg("友善健談"), tone: "positive" },
+  { label: msg("友善健談"), tone: "positive", common: true },
   { label: msg("專注"), tone: "positive" },
   { label: msg("鬥志強"), tone: "positive" },
   { label: msg("大翻盤"), tone: "positive" },
-  { label: msg("長台準"), tone: "positive" },
+  { label: msg("長台準"), tone: "positive", common: true },
   { label: msg("走位好"), tone: "positive" },
   { label: msg("進步明顯"), tone: "positive" },
   { label: msg("樂於指導"), tone: "positive" },
-  { label: msg("防守強"), tone: "neutral" },
+  { label: msg("防守強"), tone: "neutral", common: true },
   { label: msg("進攻型"), tone: "neutral" },
   { label: msg("出桿快"), tone: "neutral" },
-  { label: msg("出桿慢"), tone: "neutral" },
+  { label: msg("出桿慢"), tone: "neutral", common: true },
   { label: msg("運氣球多"), tone: "neutral" },
   { label: msg("狀態起伏"), tone: "neutral" },
   { label: msg("慢熱"), tone: "neutral" },
-  { label: msg("遲到"), tone: "caution" },
+  { label: msg("遲到"), tone: "caution", common: true },
   { label: msg("臨時取消"), tone: "caution" },
   { label: msg("發脾氣"), tone: "caution" },
   { label: msg("拍枱摔桿"), tone: "caution" },
@@ -59,29 +60,46 @@ export const PLAYER_TAG_PRESETS: TagPreset[] = [
 ];
 
 export const MATCH_TAG_PRESETS: TagPreset[] = [
-  { label: msg("球枱狀態好"), tone: "positive" },
-  { label: msg("激戰"), tone: "positive" },
+  { label: msg("球枱狀態好"), tone: "positive", common: true },
+  { label: msg("激戰"), tone: "positive", common: true },
   { label: msg("精彩對局"), tone: "positive" },
-  { label: msg("氣氛好"), tone: "positive" },
+  { label: msg("氣氛好"), tone: "positive", common: true },
   { label: msg("友誼賽"), tone: "positive" },
-  { label: msg("袋口緊"), tone: "neutral" },
-  { label: msg("袋口鬆"), tone: "neutral" },
+  { label: msg("袋口緊"), tone: "neutral", common: true },
+  { label: msg("袋口鬆"), tone: "neutral", common: true },
   { label: msg("枱布快"), tone: "neutral" },
-  { label: msg("枱布慢"), tone: "neutral" },
+  { label: msg("枱布慢"), tone: "neutral", common: true },
   { label: msg("庫邊彈"), tone: "neutral" },
   { label: msg("一面倒"), tone: "neutral" },
   { label: msg("防守戰"), tone: "neutral" },
   { label: msg("打到決勝局"), tone: "neutral" },
   { label: msg("燈光暗"), tone: "caution" },
-  { label: msg("環境嘈吵"), tone: "caution" },
+  { label: msg("環境嘈吵"), tone: "caution", common: true },
   { label: msg("枱面不平"), tone: "caution" },
   { label: msg("公桿差"), tone: "caution" },
   { label: msg("球不乾淨"), tone: "caution" },
   { label: msg("太熱"), tone: "caution" },
   { label: msg("空間狹窄"), tone: "caution" },
-  { label: msg("等枱太久"), tone: "caution" },
+  { label: msg("等枱太久"), tone: "caution", common: true },
   { label: msg("超時趕收枱"), tone: "caution" },
 ];
+
+/** How many presets the picker shows before 更多標籤. */
+export const COMMON_TAG_COUNT = 8;
+
+/** The short list: the presets this club has put on the most matches, topped up with the `common`
+ *  ones. Kept in preset order, so a list led by habit still opens with the positive tags. */
+export function commonPresets(presets: TagPreset[], tags: MatchTag[], aboutPlayer: boolean, limit = COMMON_TAG_COUNT): TagPreset[] {
+  const matches = new Map<string, Set<string>>();
+  for (const tag of tags) {
+    if ((tag.playerId !== null) !== aboutPlayer) continue;
+    const seen = matches.get(tag.label);
+    if (seen) seen.add(tag.matchId); else matches.set(tag.label, new Set([tag.matchId]));
+  }
+  const uses = (preset: TagPreset) => matches.get(preset.label)?.size ?? 0;
+  const chosen = new Set([...presets].sort((x, y) => uses(y) - uses(x) || Number(y.common ?? false) - Number(x.common ?? false)).slice(0, limit));
+  return presets.filter(preset => chosen.has(preset));
+}
 
 export const TAG_TONE_TITLES: [TagTone, string][] = [["positive", msg("讚賞")], ["neutral", msg("特點")], ["caution", msg("留意")]];
 
@@ -111,6 +129,16 @@ export type TaggableMatch = { a: string; b: string; a2?: string | null; b2?: str
 
 export function matchParticipants(match: TaggableMatch): string[] {
   return [match.a, match.b, match.a2, match.b2].filter((id): id is string => Boolean(id));
+}
+
+/** Who a new tag is most likely about, first: the viewer's opponents, then their partner, then
+ *  themselves. Someone who did not play gets the players as listed. */
+export function tagSubjectOrder(match: TaggableMatch, viewerId: string | undefined): string[] {
+  const all = matchParticipants(match);
+  if (!viewerId || !all.includes(viewerId)) return all;
+  const side = [match.a, match.a2].includes(viewerId) ? [match.a, match.a2] : [match.b, match.b2];
+  const rank = (id: string) => id === viewerId ? 2 : side.includes(id) ? 1 : 0;
+  return [...all].sort((x, y) => rank(x) - rank(y));
 }
 
 /** Only the people who were at the table can tag it: they are the ones who know, and it keeps a
